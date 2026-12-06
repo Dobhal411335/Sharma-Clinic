@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ImageIcon, Plus, Stethoscope, Trash2, UploadCloud, X } from "lucide-react";
 
 import { RichTextEditor } from "@/components/admin/cms/editor/rich-text-editor";
+import { DoctorEmailOtpField } from "@/components/doctors/doctor-email-otp-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +44,17 @@ type DoctorProfileFormProps = {
   editingId: string | null;
   /** Admin can edit fee; doctor self-edit is read-only. */
   feeEditable?: boolean;
+  emailVerification?: {
+    savedEmail: string;
+    verificationToken: string | null;
+    verifiedEmail: string | null;
+    otpSectionVisible: boolean;
+    sendingOtp: boolean;
+    confirmingOtp: boolean;
+    onEmailChange: (nextEmail: string) => void;
+    onSendOtp: () => void;
+    onConfirmOtp: (otp: string) => void;
+  };
   onChange: (values: DoctorProfileFormValues) => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onReset: () => void;
@@ -55,6 +67,7 @@ export function DoctorProfileForm({
   isEditing,
   editingId,
   feeEditable = true,
+  emailVerification,
   onChange,
   onSubmit,
   onReset,
@@ -363,51 +376,134 @@ export function DoctorProfileForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="doctor-phone">
-                  Phone <span className="text-destructive">*</span>
-                </Label>
-                <div className="flex overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-                  <span className="flex select-none items-center border-r border-input bg-muted/60 px-3 text-sm font-medium text-muted-foreground">
-                    +91
-                  </span>
-                  <Input
-                    id="doctor-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    value={values.phone}
-                    placeholder="9876543210"
-                    className="border-0 shadow-none focus-visible:ring-0"
-                    onChange={(event) =>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="doctor-phone">
+                    Phone numbers <span className="text-destructive">*</span>
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
                       onChange({
                         ...values,
-                        phone: event.target.value.replace(/\D/g, "").slice(0, 10),
+                        phones: [...(values.phones ?? []), ""],
                       })
                     }
-                  />
+                    className="h-8 gap-1.5"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden />
+                    Add more
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+                    <span className="flex select-none items-center border-r border-input bg-muted/60 px-3 text-sm font-medium text-muted-foreground">
+                      +91
+                    </span>
+                    <Input
+                      id="doctor-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      value={values.phone}
+                      placeholder="9876543210"
+                      className="border-0 shadow-none focus-visible:ring-0"
+                      onChange={(event) =>
+                        onChange({
+                          ...values,
+                          phone: event.target.value.replace(/\D/g, "").slice(0, 10),
+                        })
+                      }
+                    />
+                  </div>
+                  {(values.phones ?? []).map((extraPhone, extraIndex) => (
+                    <div key={extraIndex} className="flex items-center gap-2">
+                      <div className="flex flex-1 overflow-hidden rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+                        <span className="flex select-none items-center border-r border-input bg-muted/60 px-3 text-sm font-medium text-muted-foreground">
+                          +91
+                        </span>
+                        <Input
+                          type="tel"
+                          inputMode="numeric"
+                          value={extraPhone}
+                          placeholder="9876543210"
+                          className="border-0 shadow-none focus-visible:ring-0"
+                          onChange={(event) => {
+                            const digits = event.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 10);
+                            onChange({
+                              ...values,
+                              phones: (values.phones ?? []).map((item, idx) =>
+                                idx === extraIndex ? digits : item,
+                              ),
+                            });
+                          }}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="shrink-0 text-destructive hover:text-destructive"
+                        onClick={() =>
+                          onChange({
+                            ...values,
+                            phones: (values.phones ?? []).filter(
+                              (_, idx) => idx !== extraIndex,
+                            ),
+                          })
+                        }
+                        aria-label={`Remove phone ${extraIndex + 2}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
                 </div>
                 {errors.phone ? (
                   <p className="text-sm text-destructive">{errors.phone}</p>
                 ) : null}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="doctor-email">
-                  Email <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="doctor-email"
-                  type="email"
-                  value={values.email}
-                  placeholder="doctor@example.com"
-                  readOnly
-                  disabled
-                  aria-readonly="true"
-                  className="cursor-not-allowed bg-muted/50"
-                />
-                {errors.email ? (
-                  <p className="text-sm text-destructive">{errors.email}</p>
+                {errors.phones ? (
+                  <p className="text-sm text-destructive">{errors.phones}</p>
                 ) : null}
               </div>
+
+              {emailVerification ? (
+                <DoctorEmailOtpField
+                  id="doctor-email"
+                  label="Email *"
+                  email={values.email}
+                  savedEmail={emailVerification.savedEmail}
+                  verificationToken={emailVerification.verificationToken}
+                  verifiedEmail={emailVerification.verifiedEmail}
+                  otpSectionVisible={emailVerification.otpSectionVisible}
+                  sendingOtp={emailVerification.sendingOtp}
+                  confirmingOtp={emailVerification.confirmingOtp}
+                  error={errors.email}
+                  onEmailChange={emailVerification.onEmailChange}
+                  onSendOtp={emailVerification.onSendOtp}
+                  onConfirmOtp={emailVerification.onConfirmOtp}
+                />
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="doctor-email">
+                    Email <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="doctor-email"
+                    type="email"
+                    value={values.email}
+                    placeholder="doctor@example.com"
+                    onChange={(event) =>
+                      onChange({ ...values, email: event.target.value })
+                    }
+                  />
+                  {errors.email ? (
+                    <p className="text-sm text-destructive">{errors.email}</p>
+                  ) : null}
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="doctor-location">

@@ -57,10 +57,44 @@ export async function sendDoctorCreateEmailOtp(emailRaw: string): Promise<{
 
   const existingUser = await prisma.user.findUnique({
     where: { email },
+    select: { id: true, role: true },
+  });
+  if (existingUser && existingUser.role === "DOCTOR") {
+    throw new Error("A doctor account with this email already exists.");
+  }
+
+  const otp = String(randomInt(100000, 999999));
+  await prisma.doctorEmailVerification.create({
+    data: {
+      email,
+      otpHash: hashOtp(otp),
+      expiresAt: new Date(Date.now() + OTP_TTL_MS),
+      attempts: 0,
+      verified: false,
+    },
+  });
+
+  await sendDoctorEmailVerificationOtp({ toEmail: email, otp });
+  return { cooldownSeconds: 0 };
+}
+
+export async function sendDoctorUpdateEmailOtp(
+  emailRaw: string,
+  excludeUserId: string,
+): Promise<{
+  cooldownSeconds: number;
+}> {
+  const email = normalizeEmail(emailRaw);
+  if (!email || !email.includes("@")) {
+    throw new Error("Enter a valid email address.");
+  }
+
+  const existingUser = await prisma.user.findFirst({
+    where: { email, NOT: { id: excludeUserId } },
     select: { id: true },
   });
   if (existingUser) {
-    throw new Error("A staff account with this email already exists.");
+    throw new Error("An account with this email already exists.");
   }
 
   const otp = String(randomInt(100000, 999999));

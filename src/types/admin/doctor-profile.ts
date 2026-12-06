@@ -10,6 +10,7 @@ export type DoctorProfileDto = {
   state: string;
   city: string;
   phone: string;
+  phones?: string[];
   email: string;
   location: string;
   qualificationTitle: string;
@@ -31,6 +32,7 @@ export type DoctorProfileFormValues = {
   state: string;
   city: string;
   phone: string;
+  phones: string[];
   email: string;
   location: string;
   qualificationTitle: string;
@@ -51,6 +53,7 @@ export type DoctorProfilePayload = {
   state: string;
   city: string;
   phone: string;
+  phones?: string[];
   email: string;
   location: string;
   qualificationTitle: string;

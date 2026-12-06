@@ -151,6 +151,8 @@ model User {
   isActive               Boolean             @default(true)
   approvalStatus         StaffApprovalStatus @default(APPROVED)
   phone                  String?
+  phones                 String[]            @default([])
+  credentialsEmail       String?
   /// Plainstring passcode for doctor quick login. Never hash (product requirement).
   passcode               String?             @unique
   /// Plaintext password only while PENDING_APPROVAL; cleared after approve hashes it.

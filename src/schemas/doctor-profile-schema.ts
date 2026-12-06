@@ -76,6 +76,14 @@ export function validateDoctorProfileForm(
     errors.phone = "Enter a valid 10-digit mobile number";
   }
 
+  const extraPhones = (values.phones ?? [])
+    .map((item) => item.replace(/\D/g, ""))
+    .filter(Boolean);
+  const invalidExtra = extraPhones.find((digits) => !/^[6-9]\d{9}$/.test(digits));
+  if (invalidExtra) {
+    errors.phones = "Each additional phone number must be a valid 10-digit mobile number";
+  }
+
   if (!values.email.trim()) {
     errors.email = "Email is required";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
@@ -150,6 +158,7 @@ export function validateDoctorProfileForm(
       specializations,
       about: values.about.trim(),
       phone: phoneDigits,
+      phones: extraPhones,
       email: values.email.trim().toLowerCase(),
       location: values.location.trim(),
       qualificationTitle: values.qualificationTitle.trim() || "Qualification",
@@ -168,6 +177,14 @@ export function toDoctorProfilePayload(
   const prefix = values.prefix?.trim() || detectedPrefix || "Dr.";
   const fullName = `${prefix} ${cleanName}`.trim();
 
+  const allPhones = [
+    values.phone.replace(/\D/g, ""),
+    ...(values.phones ?? []).map((item) => item.replace(/\D/g, "")),
+  ]
+    .filter(Boolean)
+    .map((digits) => `+91${digits.slice(-10)}`);
+  const uniquePhones = Array.from(new Set(allPhones));
+
   return {
     name: fullName,
     specializations: values.specializations.map((item) => item.trim()).filter(Boolean),
@@ -175,7 +192,8 @@ export function toDoctorProfilePayload(
     experienceYears: Number(values.experienceYears),
     state: values.state.trim(),
     city: values.city.trim(),
-    phone: `+91 ${values.phone.replace(/\D/g, "")}`,
+    phone: uniquePhones[0] ?? "",
+    phones: uniquePhones,
     email: values.email.trim().toLowerCase(),
     location: values.location.trim(),
     qualificationTitle: values.qualificationTitle.trim() || "Qualification",

@@ -43,6 +43,7 @@ import { storefrontBaseUrl } from "@/lib/storefront-url";
 import {
   approveDoctorAccount,
   disableDoctorAccount,
+  enableDoctorAccount,
   fetchDoctorAccounts,
   sendDoctorCredentials,
 } from "@/services/api/doctor-accounts";
@@ -154,6 +155,16 @@ export function ManageDoctorLoginsPage() {
     }
   };
 
+  const handleEnable = async (doctor: DoctorAccountListItem) => {
+    try {
+      await enableDoctorAccount(doctor.id);
+      showSuccess("Doctor enabled.");
+      await load();
+    } catch (error) {
+      showError(error instanceof ApiError ? error.message : "Could not enable doctor.");
+    }
+  };
+
   const loginUrl = `${storefrontBaseUrl() || ""}/login`.replace(/([^:]\/)\/+/g, "$1");
 
   return (
@@ -258,50 +269,66 @@ export function ManageDoctorLoginsPage() {
                               Edit Doctor
                             </Link>
                           </Button>
-                          {doctor.approvalStatus !== "DISABLED" ? (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  type="button"
-                                  size="icon"
-                                  variant="outline"
-                                  className="rounded-full"
-                                  aria-label={`More actions for ${doctor.name}`}
-                                >
-                                  <MoreHorizontal className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-52">
-                                {doctor.approvalStatus === "PENDING_APPROVAL" ? (
-                                  <DropdownMenuItem
-                                    onClick={() => openApprove(doctor)}
-                                    className="text-sky-700 focus:text-sky-700"
+                          {doctor.approvalStatus === "DISABLED" ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
+                              onClick={() => void handleEnable(doctor)}
+                            >
+                              <CircleCheck className="size-4" aria-hidden />
+                              Enable Doctor
+                            </Button>
+                          ) : (
+                            <>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => void handleDisable(doctor)}
+                              >
+                                <Trash2 className="size-4" aria-hidden />
+                                Disable Doctor
+                              </Button>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="outline"
+                                    className="rounded-full"
+                                    aria-label={`More actions for ${doctor.name}`}
                                   >
-                                    <CircleCheck className="size-4" aria-hidden />
-                                    Approve Doctor
-                                  </DropdownMenuItem>
-                                ) : null}
-                                {doctor.approvalStatus === "APPROVED" ? (
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setSendPasswordPreview(doctor.pendingPassword);
-                                      setSendTarget(doctor);
-                                    }}
-                                  >
-                                    <Mail className="size-4" aria-hidden />
-                                    Send Credentials
-                                  </DropdownMenuItem>
-                                ) : null}
-                                <DropdownMenuItem
-                                  className="text-destructive focus:text-destructive"
-                                  onClick={() => void handleDisable(doctor)}
-                                >
-                                  <Trash2 className="size-4" aria-hidden />
-                                  Disable Doctor
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          ) : null}
+                                    <MoreHorizontal className="size-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-52">
+                                  {doctor.approvalStatus === "PENDING_APPROVAL" ? (
+                                    <DropdownMenuItem
+                                      onClick={() => openApprove(doctor)}
+                                      className="text-sky-700 focus:text-sky-700"
+                                    >
+                                      <CircleCheck className="size-4" aria-hidden />
+                                      Approve Doctor
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                  {doctor.approvalStatus === "APPROVED" ? (
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        setSendPasswordPreview(doctor.pendingPassword);
+                                        setSendTarget(doctor);
+                                      }}
+                                    >
+                                      <Mail className="size-4" aria-hidden />
+                                      Send Credentials
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -435,9 +462,7 @@ export function ManageDoctorLoginsPage() {
             <Button
               type="button"
               className="bg-emerald-600 text-white hover:bg-emerald-700"
-              disabled={
-                sending || (!sendTarget?.pendingPassword && !sendPasswordPreview)
-              }
+              disabled={sending}
               onClick={() => void handleSend()}
             >
               Send Email

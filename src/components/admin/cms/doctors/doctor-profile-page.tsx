@@ -37,6 +37,7 @@ function createEmptyFormValues(): DoctorProfileFormValues {
     state: "",
     city: "",
     phone: "",
+    phones: [],
     email: "",
     location: "",
     qualificationTitle: "Qualification",
@@ -70,6 +71,9 @@ function dtoToFormValues(doctor: DoctorProfileDto): DoctorProfileFormValues {
     state: doctor.state ?? "",
     city: doctor.city ?? "",
     phone: phoneDigits(doctor.phone ?? ""),
+    phones: Array.isArray(doctor.phones)
+      ? doctor.phones.slice(1).map(phoneDigits).filter(Boolean)
+      : [],
     email: doctor.email ?? "",
     location: doctor.location ?? "",
     qualificationTitle: doctor.qualificationTitle || "Qualification",

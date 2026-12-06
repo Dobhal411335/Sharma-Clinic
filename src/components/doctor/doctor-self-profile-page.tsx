@@ -6,7 +6,9 @@ import {
   saveDoctorSelfAvailability,
 } from "@/services/api/doctor-availability";
 import {
+  confirmDoctorSelfEmailVerification,
   fetchDoctorSelfProfile,
+  sendDoctorSelfEmailVerification,
   updateDoctorSelfProfile,
 } from "@/services/api/doctor-self";
 
@@ -18,9 +20,18 @@ export function DoctorSelfProfilePage() {
       saveAccount={(input) =>
         updateDoctorSelfProfile({
           name: input.name,
+          email: input.email,
+          emailVerificationToken: input.emailVerificationToken,
           phone: input.phone,
+          phones: input.phones,
           profile: input.profile,
         }).then(() => undefined)
+      }
+      sendEmailOtp={(email) =>
+        sendDoctorSelfEmailVerification(email).then(() => undefined)
+      }
+      confirmEmailOtp={(email, otp) =>
+        confirmDoctorSelfEmailVerification(email, otp)
       }
       loadAvailability={() => fetchDoctorSelfAvailability()}
       saveAvailability={(payload) =>

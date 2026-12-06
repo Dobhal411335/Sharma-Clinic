@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { DoctorProfileForm } from "@/components/admin/cms/doctors/doctor-profile-form";
+import { DoctorEmailOtpField } from "@/components/doctors/doctor-email-otp-field";
 import { DoctorScheduleForm } from "@/components/doctors/doctor-schedule-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -45,11 +46,16 @@ type DoctorProfileEditorProps = {
   loadAccount: () => Promise<DoctorAccountDetail>;
   saveAccount: (input: {
     name?: string;
+    email?: string;
+    emailVerificationToken?: string;
     phone?: string;
+    phones?: string[];
     password?: string;
     passcode?: string;
     profile?: DoctorAccountDetail["profile"];
   }) => Promise<void>;
+  sendEmailOtp?: (email: string) => Promise<void>;
+  confirmEmailOtp?: (email: string, otp: string) => Promise<{ verificationToken: string }>;
   loadAvailability: () => Promise<DoctorAvailabilityDto>;
   saveAvailability: (payload: DoctorAvailabilityPayload) => Promise<void>;
 };
@@ -93,6 +99,8 @@ export function DoctorProfileEditor({
   backHref,
   loadAccount,
   saveAccount,
+  sendEmailOtp,
+  confirmEmailOtp,
   loadAvailability,
   saveAvailability,
 }: DoctorProfileEditorProps) {
@@ -100,7 +108,14 @@ export function DoctorProfileEditor({
   const [section, setSection] = useState<EditorSection>("login");
   const [values, setValues] = useState<DoctorProfileFormValues | null>(null);
   const [errors, setErrors] = useState<DoctorProfileFormErrors>({});
+  const [savedEmail, setSavedEmail] = useState("");
+  const [verificationToken, setVerificationToken] = useState<string | null>(null);
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [otpSectionVisible, setOtpSectionVisible] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [confirmingOtp, setConfirmingOtp] = useState(false);
   const [password, setPassword] = useState("");
+  const [initialPassword, setInitialPassword] = useState("");
   const [passcode, setPasscode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [canShowPendingPassword, setCanShowPendingPassword] = useState(false);
@@ -117,6 +132,14 @@ export function DoctorProfileEditor({
   const hydrateAccount = useCallback(async () => {
     const account = await loadAccount();
     const { prefix, name } = extractDoctorPrefixAndName(account.profile.name);
+    const allRawPhones =
+      account.profile.phones?.length
+        ? account.profile.phones
+        : account.phones?.length
+          ? account.phones
+          : [account.profile.phone || account.phone].filter(Boolean);
+    const normalizedDigits = allRawPhones.map(phoneDigits).filter(Boolean);
+
     setValues({
       prefix,
       name,
@@ -125,7 +148,8 @@ export function DoctorProfileEditor({
       experienceYears: String(account.profile.experienceYears ?? ""),
       state: account.profile.state,
       city: account.profile.city,
-      phone: phoneDigits(account.profile.phone || account.phone),
+      phone: normalizedDigits[0] ?? "",
+      phones: normalizedDigits.slice(1),
       email: account.email,
       location: account.profile.location,
       qualificationTitle: account.profile.qualificationTitle || "Qualification",
@@ -141,9 +165,14 @@ export function DoctorProfileEditor({
       ),
     });
     setPassword(account.passwordPrefill ?? "");
+    setInitialPassword(account.passwordPrefill ?? "");
     setPasscode(account.passcode);
     setCanShowPendingPassword(account.canShowPendingPassword);
     setApprovalStatus(account.approvalStatus);
+    setSavedEmail(account.email);
+    setVerificationToken(null);
+    setVerifiedEmail(null);
+    setOtpSectionVisible(false);
     setFormKey((key) => key + 1);
   }, [loadAccount]);
 
@@ -189,9 +218,57 @@ export function DoctorProfileEditor({
     }
   }, [section, hydrateAvailability]);
 
+  const handleEmailChange = (nextEmail: string) => {
+    setValues((prev) => (prev ? { ...prev, email: nextEmail } : prev));
+    setVerificationToken(null);
+    setVerifiedEmail(null);
+    setOtpSectionVisible(false);
+  };
+
+  const handleSendOtp = async () => {
+    if (!values || !sendEmailOtp) return;
+    const normalized = values.email.trim().toLowerCase();
+    setSendingOtp(true);
+    try {
+      await sendEmailOtp(normalized);
+      setVerificationToken(null);
+      setVerifiedEmail(null);
+      setOtpSectionVisible(true);
+      showSuccess("Verification code sent to the new email.");
+    } catch (error) {
+      showError(error instanceof ApiError ? error.message : "Could not send code.");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleConfirmOtp = async (otp: string) => {
+    if (!values || !confirmEmailOtp) return;
+    const normalized = values.email.trim().toLowerCase();
+    setConfirmingOtp(true);
+    try {
+      const result = await confirmEmailOtp(normalized, otp);
+      setVerificationToken(result.verificationToken);
+      setVerifiedEmail(normalized);
+      setOtpSectionVisible(false);
+      showSuccess("New email verified.");
+    } catch (error) {
+      showError(error instanceof ApiError ? error.message : "Could not verify email.");
+    } finally {
+      setConfirmingOtp(false);
+    }
+  };
+
   const onSubmitProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!values) return;
+
+    const normalizedEmail = values.email.trim().toLowerCase();
+    const emailChanged = normalizedEmail !== savedEmail.trim().toLowerCase();
+    if (emailChanged && (!verificationToken || verifiedEmail !== normalizedEmail)) {
+      showError("Verify the new email with OTP before saving.");
+      return;
+    }
 
     const validated = validateDoctorProfileForm(values);
     if (!validated.success) {
@@ -207,17 +284,33 @@ export function DoctorProfileEditor({
         validated.data,
         Number(validated.data.order) || 0,
       );
+      const trimmedPassword = password.trim();
+      const passwordChanged = trimmedPassword !== initialPassword.trim();
+      if (credentialsEditable && passwordChanged && trimmedPassword && trimmedPassword.length < 4) {
+        showError("Password must be at least 4 characters.");
+        setIsSubmitting(false);
+        return;
+      }
+
       await saveAccount({
         name: `${validated.data.prefix || "Dr."} ${validated.data.name}`.trim(),
-        phone: validated.data.phone,
+        ...(emailChanged && verificationToken
+          ? {
+              email: normalizedEmail,
+              emailVerificationToken: verificationToken,
+            }
+          : {}),
+        phone: payload.phone,
+        phones: payload.phones,
         ...(credentialsEditable
           ? {
-              password: password.trim() || undefined,
+              password: passwordChanged && trimmedPassword ? trimmedPassword : undefined,
               passcode: passcode.trim() || undefined,
             }
           : {}),
         profile: {
           ...payload,
+          phones: payload.phones ?? [payload.phone],
           prefix: validated.data.prefix || "Dr.",
           order: payload.order ?? 0,
           consultationFeePaise: payload.consultationFeePaise ?? 0,
@@ -235,13 +328,37 @@ export function DoctorProfileEditor({
   };
 
   const onSaveCredentials = async () => {
-    if (!credentialsEditable || !values) return;
+    if (!values) return;
+    const normalizedEmail = values.email.trim().toLowerCase();
+    const emailChanged = normalizedEmail !== savedEmail.trim().toLowerCase();
+    if (emailChanged && (!verificationToken || verifiedEmail !== normalizedEmail)) {
+      showError("Verify the new email with OTP before saving.");
+      return;
+    }
+    if (!credentialsEditable && !emailChanged) return;
+
+    const trimmedPassword = password.trim();
+    const passwordChanged = trimmedPassword !== initialPassword.trim();
+    if (credentialsEditable && trimmedPassword && trimmedPassword.length < 4) {
+      showError("Password must be at least 4 characters.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await saveAccount({
-        password: password.trim() || undefined,
-        passcode: passcode.trim() || undefined,
-        phone: values.phone,
+        ...(emailChanged && verificationToken
+          ? {
+              email: normalizedEmail,
+              emailVerificationToken: verificationToken,
+            }
+          : {}),
+        ...(credentialsEditable
+          ? {
+              password: passwordChanged && trimmedPassword ? trimmedPassword : undefined,
+              passcode: passcode.trim() || undefined,
+            }
+          : {}),
       });
       showSuccess("Login details saved.");
       await hydrateAccount();
@@ -326,9 +443,21 @@ export function DoctorProfileEditor({
                   </p>
                 </CardHeader>
                 <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label>Login email</Label>
-                    <Input value={values.email} readOnly />
+                  <div className="sm:col-span-2">
+                    <DoctorEmailOtpField
+                      id="edit-doctor-login-email"
+                      label="Login email"
+                      email={values.email}
+                      savedEmail={savedEmail}
+                      verificationToken={verificationToken}
+                      verifiedEmail={verifiedEmail}
+                      otpSectionVisible={otpSectionVisible}
+                      sendingOtp={sendingOtp}
+                      confirmingOtp={confirmingOtp}
+                      onEmailChange={handleEmailChange}
+                      onSendOtp={() => void handleSendOtp()}
+                      onConfirmOtp={(otp) => void handleConfirmOtp(otp)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="edit-doctor-password">Password</Label>
@@ -388,7 +517,8 @@ export function DoctorProfileEditor({
                       onChange={(event) => setPasscode(event.target.value)}
                     />
                   </div>
-                  {credentialsEditable ? (
+                  {credentialsEditable ||
+                  values.email.trim().toLowerCase() !== savedEmail.trim().toLowerCase() ? (
                     <div className="sm:col-span-2">
                       <Button
                         type="button"
@@ -412,6 +542,17 @@ export function DoctorProfileEditor({
                 isEditing
                 editingId={mode === "admin" ? "admin-edit" : "doctor-self"}
                 feeEditable={mode === "admin"}
+                emailVerification={{
+                  savedEmail,
+                  verificationToken,
+                  verifiedEmail,
+                  otpSectionVisible,
+                  sendingOtp,
+                  confirmingOtp,
+                  onEmailChange: handleEmailChange,
+                  onSendOtp: () => void handleSendOtp(),
+                  onConfirmOtp: (otp) => void handleConfirmOtp(otp),
+                }}
                 onChange={setValues}
                 onSubmit={onSubmitProfile}
                 onReset={() => void hydrateAccount()}

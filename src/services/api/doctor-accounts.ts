@@ -16,6 +16,7 @@ export function createDoctorAccount(body: {
   name: string;
   email: string;
   phone: string;
+  phones?: string[];
   password: string;
   passcode: string;
   emailVerificationToken: string;
@@ -61,10 +62,17 @@ export function disableDoctorAccount(id: string) {
   );
 }
 
-export function sendDoctorEmailVerification(email: string) {
+export function enableDoctorAccount(id: string) {
+  return adminData<DoctorAccountListItem>(
+    `${base}/${encodeURIComponent(id)}/enable`,
+    jsonBody("POST", {}),
+  );
+}
+
+export function sendDoctorEmailVerification(email: string, userId?: string) {
   return adminData<{ cooldownSeconds: number }>(
     `${base}/verify-email/send`,
-    jsonBody("POST", { email }),
+    jsonBody("POST", userId ? { email, userId } : { email }),
   );
 }
 

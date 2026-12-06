@@ -9,7 +9,9 @@ import {
   saveAdminDoctorAvailability,
 } from "@/services/api/doctor-availability";
 import {
+  confirmDoctorEmailVerification,
   fetchDoctorAccount,
+  sendDoctorEmailVerification,
   updateDoctorAccount,
 } from "@/services/api/doctor-accounts";
 
@@ -32,6 +34,10 @@ export function EditDoctorAccountPage() {
         backHref="/admin/doctors/logins"
         loadAccount={() => fetchDoctorAccount(userId)}
         saveAccount={(input) => updateDoctorAccount(userId, input).then(() => undefined)}
+        sendEmailOtp={(email) =>
+          sendDoctorEmailVerification(email, userId).then(() => undefined)
+        }
+        confirmEmailOtp={(email, otp) => confirmDoctorEmailVerification(email, otp)}
         loadAvailability={() => fetchAdminDoctorAvailability(userId)}
         saveAvailability={(payload) =>
           saveAdminDoctorAvailability(userId, payload).then(() => undefined)

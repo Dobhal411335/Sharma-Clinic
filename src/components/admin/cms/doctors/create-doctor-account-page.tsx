@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
-import { Eye, EyeOff, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export function CreateDoctorAccountPage() {
   const [prefix, setPrefix] = useState<DoctorPrefix>("Dr.");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phones, setPhones] = useState<string[]>([""]);
   const [password, setPassword] = useState("");
   const [passcode, setPasscode] = useState("");
   const [otp, setOtp] = useState("");
@@ -94,12 +94,23 @@ export function CreateDoctorAccountPage() {
       return;
     }
 
+    const formattedPhones = phones
+      .map((item) => item.replace(/\D/g, ""))
+      .filter(Boolean)
+      .map((digits) => `+91${digits.slice(-10)}`);
+    const primaryPhone = formattedPhones[0] ?? "";
+    if (!primaryPhone || primaryPhone.replace(/\D/g, "").length < 12) {
+      showError("Enter a valid 10-digit primary phone number.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       await createDoctorAccount({
         name: `${prefix} ${cleanName}`.trim(),
         email: emailNormalized,
-        phone: phone.trim(),
+        phone: primaryPhone,
+        phones: Array.from(new Set(formattedPhones)),
         password,
         passcode: passcode.trim(),
         emailVerificationToken: verificationToken,
@@ -182,7 +193,7 @@ export function CreateDoctorAccountPage() {
                     setOtpSectionVisible(false);
                     setOtp("");
                   }}
-                  placeholder="doctor@example.com"
+                  placeholder="doctor@example.com or admin@example.com"
                   required
                   className="flex-1"
                 />
@@ -237,14 +248,60 @@ export function CreateDoctorAccountPage() {
             ) : null}
 
             <div className="space-y-2">
-              <Label htmlFor="doctor-account-phone">Phone</Label>
-              <Input
-                id="doctor-account-phone"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                placeholder="9876543210"
-                required
-              />
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="doctor-account-phone-0">Phone numbers</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPhones((prev) => [...prev, ""])}
+                  className="h-8 gap-1.5"
+                >
+                  <Plus className="size-3.5" aria-hidden />
+                  Add more
+                </Button>
+              </div>
+              <div className="space-y-2">
+                {phones.map((value, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <div className="flex flex-1">
+                      <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm font-medium text-muted-foreground">
+                        +91
+                      </span>
+                      <Input
+                        id={`doctor-account-phone-${index}`}
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        className="rounded-l-none"
+                        value={value}
+                        onChange={(event) => {
+                          const digits = event.target.value.replace(/\D/g, "").slice(0, 10);
+                          setPhones((prev) =>
+                            prev.map((item, i) => (i === index ? digits : item)),
+                          );
+                        }}
+                        placeholder="9876543210"
+                        required={index === 0}
+                      />
+                    </div>
+                    {index > 0 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="shrink-0 text-destructive hover:text-destructive"
+                        onClick={() =>
+                          setPhones((prev) => prev.filter((_, i) => i !== index))
+                        }
+                        aria-label={`Remove phone ${index + 1}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -258,7 +315,7 @@ export function CreateDoctorAccountPage() {
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Set a password"
                     required
-                    minLength={8}
+                    minLength={4}
                     className="pr-11"
                   />
                   <button

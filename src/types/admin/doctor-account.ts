@@ -9,6 +9,7 @@ export type DoctorAccountListItem = {
   name: string;
   email: string;
   phone: string;
+  phones: string[];
   passcode: string;
   pendingPassword: string | null;
   approvalStatus: StaffApprovalStatus;
@@ -30,6 +31,7 @@ export type DoctorAccountDetail = DoctorAccountListItem & {
     state: string;
     city: string;
     phone: string;
+    phones: string[];
     email: string;
     location: string;
     qualificationTitle: string;
@@ -46,6 +48,7 @@ export type CreateDoctorAccountInput = {
   name: string;
   email: string;
   phone: string;
+  phones?: string[];
   password: string;
   passcode: string;
   emailVerificationToken: string;
@@ -58,7 +61,10 @@ export type ApproveDoctorAccountInput = {
 
 export type UpdateDoctorAccountInput = {
   name?: string;
+  email?: string;
+  emailVerificationToken?: string;
   phone?: string;
+  phones?: string[];
   password?: string;
   passcode?: string;
   profile?: {
@@ -70,6 +76,7 @@ export type UpdateDoctorAccountInput = {
     state: string;
     city: string;
     phone: string;
+    phones?: string[];
     email: string;
     location: string;
     qualificationTitle: string;

@@ -25,6 +25,7 @@ const profileSchema = z.object({
   state: z.string().trim().max(120).default(""),
   city: z.string().trim().max(120).default(""),
   phone: z.string().trim().max(30).default(""),
+  phones: z.array(z.string().trim().max(30)).max(10).optional(),
   email: z.string().trim().max(320).default(""),
   location: z.string().trim().max(500).default(""),
   qualificationTitle: z.string().trim().max(200).default("Qualification"),
@@ -37,7 +38,10 @@ const profileSchema = z.object({
 
 const updateSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
+  email: z.string().trim().email("Enter a valid email address.").optional(),
+  emailVerificationToken: z.string().trim().optional(),
   phone: z.string().trim().max(30).optional(),
+  phones: z.array(z.string().trim().max(30)).max(10).optional(),
   profile: profileSchema.optional(),
 });
 
@@ -98,7 +102,10 @@ export async function PATCH(request: Request) {
     // Doctors cannot change their own consultation fee (field omitted from schema).
     const data = await updateDoctorAccount(authResult.userId, {
       name: body.name,
+      email: body.email,
+      emailVerificationToken: body.emailVerificationToken,
       phone: body.phone,
+      phones: body.phones,
       profile: body.profile,
     });
     return jsonData(

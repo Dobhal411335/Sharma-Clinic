@@ -10,7 +10,8 @@ const createSchema = z.object({
   name: z.string().trim().min(1, "Doctor name is required.").max(200),
   email: z.string().trim().email("Enter a valid email address."),
   phone: z.string().trim().min(8, "Enter a valid phone number.").max(30),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+  phones: z.array(z.string().trim().max(30)).max(10).optional(),
+  password: z.string().min(4, "Password must be at least 4 characters.").max(200),
   passcode: z.string().trim().min(4, "Passcode must be at least 4 characters.").max(32),
   emailVerificationToken: z.string().trim().min(1, "Verify the doctor email first."),
 });

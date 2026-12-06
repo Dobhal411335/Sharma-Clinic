@@ -1,6 +1,9 @@
 import { ZodError, z } from "zod";
 
-import { sendDoctorCreateEmailOtp } from "@/features/doctors/doctor-email-verification.service";
+import {
+  sendDoctorCreateEmailOtp,
+  sendDoctorUpdateEmailOtp,
+} from "@/features/doctors/doctor-email-verification.service";
 import { jsonData, jsonMessage, readJson, requireCmsAdmin, zodMessage } from "@/features/cms/http";
 import {
   BrevoNotConfiguredError,
@@ -9,6 +12,7 @@ import {
 
 const bodySchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
+  userId: z.string().trim().optional(),
 });
 
 export async function POST(request: Request) {
@@ -20,7 +24,9 @@ export async function POST(request: Request) {
 
   try {
     const body = bodySchema.parse(payload.body);
-    const result = await sendDoctorCreateEmailOtp(body.email);
+    const result = body.userId
+      ? await sendDoctorUpdateEmailOtp(body.email, body.userId)
+      : await sendDoctorCreateEmailOtp(body.email);
     return jsonData(result, "Verification code sent.");
   } catch (error) {
     if (error instanceof ZodError) {

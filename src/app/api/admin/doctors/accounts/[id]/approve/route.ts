@@ -6,7 +6,7 @@ import { jsonData, jsonMessage, readJson, requireCmsAdmin, zodMessage } from "@/
 type RouteContext = { params: Promise<{ id: string }> };
 
 const bodySchema = z.object({
-  password: z.string().min(8).max(200).optional(),
+  password: z.string().min(4, "Password must be at least 4 characters.").max(200).optional(),
   passcode: z.string().trim().min(4).max(32).optional(),
 });
 
