@@ -166,9 +166,17 @@ export function PromoCollectionBannersPage() {
           <PromoCollectionSkeleton />
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList>
-              <TabsTrigger value="promo">Promo banner row</TabsTrigger>
-              <TabsTrigger value="collection">
+            <TabsList className="h-auto gap-1.5 py-5 rounded border border-black bg-background">
+              <TabsTrigger
+                value="promo"
+                className="rounded px-4 py-4 text-sm data-[state=active]:border-2 "
+              >
+                Promo banner row
+              </TabsTrigger>
+              <TabsTrigger
+                value="collection"
+                className="rounded px-4 py-4 text-sm data-[state=active]:border-2 "
+              >
                 Collection / gallery banner
               </TabsTrigger>
             </TabsList>

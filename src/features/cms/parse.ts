@@ -247,6 +247,23 @@ export const activeOrderPatchSchema = z
     message: "Nothing to update",
   });
 
+export const ourServiceBodySchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200),
+  description: z.string().trim().min(1, "Description is required").max(1000),
+  buttonUrl: navUrl.default("/services"),
+  imageUrl: z.string().trim().min(1, "Image is required").max(2000),
+  imagePublicId: z.string().trim().max(500).default(""),
+  active: z.boolean().default(true),
+  order: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+
+export const marqueeItemBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(200),
+  url: navUrl.default(""),
+  active: z.boolean().default(true),
+  order: z.coerce.number().int().min(0).max(10_000).default(0),
+});
+
 export const nameActivePatchSchema = z
   .object({
     name: z.string().trim().min(1).max(200).optional(),

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -65,28 +66,59 @@ function PromoCta({ href, label, className }: { href: string; label: string; cla
 function PromoTile({ item, index }: { item: StorefrontPromoBanner; index: number }) {
   const showCta = Boolean(item.buttonLabel && item.href);
   const tone = PROMO_TONES[index % PROMO_TONES.length]!;
+  const hasImage = Boolean(item.imageUrl);
 
   return (
     <article
-      className={`group relative flex h-full min-h-[10.5rem] overflow-hidden rounded-xl ${tone.card}`}
+      className={`group relative flex h-full min-h-[10.5rem] overflow-hidden rounded-xl ${
+        hasImage ? "bg-[#142230]" : tone.card
+      }`}
     >
-      <div
-        aria-hidden
-        className={`absolute right-0 bottom-0 h-24 w-24 origin-bottom-right rounded-tl-[20px] ${tone.accent} transition-transform duration-300 ease-out group-hover:scale-110 sm:h-28 sm:w-28`}
-      />
+      {hasImage ? (
+        <>
+          <Image
+            src={item.imageUrl!}
+            alt={item.heading || "Promotional banner"}
+            fill
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-black/30"
+          />
+        </>
+      ) : (
+        <div
+          aria-hidden
+          className={`absolute right-0 bottom-0 h-24 w-24 origin-bottom-right rounded-tl-[20px] ${tone.accent} transition-transform duration-300 ease-out group-hover:scale-110 sm:h-28 sm:w-28`}
+        />
+      )}
       <div className="relative z-10 flex max-w-[88%] flex-col justify-center gap-2.5 p-6 sm:max-w-[82%] sm:p-7">
         {item.miniHeading ? (
-          <p className={`text-[12px] font-bold tracking-[0.12em] uppercase ${tone.eyebrow}`}>
+          <p
+            className={`text-[12px] font-bold tracking-[0.12em] uppercase ${
+              hasImage ? "text-white/90" : tone.eyebrow
+            }`}
+          >
             {item.miniHeading}
           </p>
         ) : null}
         {item.heading ? (
-          <h3 className="text-xl leading-snug font-semibold text-[#07151d] sm:text-[1.65rem]">
+          <h3
+            className={`text-xl leading-snug font-semibold sm:text-[1.65rem] ${
+              hasImage ? "text-white" : "text-[#07151d]"
+            }`}
+          >
             {item.heading}
           </h3>
         ) : null}
         {item.description ? (
-          <p className="max-w-[34rem] text-sm leading-relaxed text-[#29404a] sm:text-base">
+          <p
+            className={`max-w-[34rem] text-sm leading-relaxed sm:text-base ${
+              hasImage ? "text-white/85" : "text-[#29404a]"
+            }`}
+          >
             {item.description}
           </p>
         ) : null}

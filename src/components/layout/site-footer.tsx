@@ -189,7 +189,7 @@ export function SiteFooter() {
   const messageHref = primaryEmail ? `mailto:${primaryEmail}` : "/contact";
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface">
+    <footer className="mt-auto border-t border-white/15 bg-[#393c35]">
       <div className="px-10 grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
         <div className="flex flex-col gap-10">
           <div className="rounded-md border border-[#e6e2db] bg-white px-5 py-6 sm:py-7">
@@ -247,7 +247,7 @@ export function SiteFooter() {
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {columns.map((column) => (
               <div key={column.title}>
-                <h2 className="mb-4 text-base font-semibold text-foreground">
+                <h2 className="mb-4 text-base font-semibold text-white">
                   {column.title}
                 </h2>
                 <ul className="space-y-2.5 text-[15px]">
@@ -255,7 +255,7 @@ export function SiteFooter() {
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:underline"
+                        className="text-white/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 hover:underline"
                       >
                         {link.label}
                       </Link>
@@ -335,7 +335,7 @@ export function SiteFooter() {
         </aside>
       </div>
 
-      <Separator />
+      <Separator className="bg-white/20" />
 
       <div className="container-page grid gap-10 py-12 lg:grid-cols-[1.1fr_1.4fr_1fr] lg:items-start lg:gap-12">
         <div>
@@ -350,23 +350,23 @@ export function SiteFooter() {
               />
             </div>
           ) : (
-            <p className="font-display text-3xl font-semibold text-foreground">
+            <p className="font-display text-3xl font-semibold text-white">
               {brandName}
             </p>
           )}
-          <p className="mt-1 text-base font-semibold text-foreground">
+          <p className="mt-1 text-base font-semibold text-[#e8843c]">
             {thankYou}
           </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">
             {description}
           </p>
         </div>
 
         <div className="mx-auto w-full max-w-md text-center lg:max-w-none">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-base font-semibold text-[#e8843c]">
             Subscribe Our Newsletter
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-sm leading-relaxed text-white/85">
             Product updates and store news. Consent required before any live
             signup.
           </p>
@@ -374,7 +374,7 @@ export function SiteFooter() {
             className="mt-5"
             onSubmit={handleSubscribe}
           >
-            <div className="flex items-center gap-1 rounded-full border border-border bg-background p-1.5 shadow-sm">
+            <div className="flex items-center gap-1 rounded-full border border-white/20 bg-white p-1.5 shadow-sm">
               <Input
                 type="email"
                 name="email"
@@ -383,13 +383,13 @@ export function SiteFooter() {
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 disabled={isSubscribing}
-                className="h-10 flex-1 border-0 bg-transparent px-4 shadow-none focus-visible:border-transparent focus-visible:ring-0"
+                className="h-10 flex-1 border-0 bg-transparent px-4 text-[#142230] shadow-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0"
               />
               <Button
                 type="submit"
                 size="lg"
                 disabled={isSubscribing}
-                className="h-10 shrink-0 rounded-full bg-foreground px-5 text-background hover:bg-foreground/90 transition-all flex items-center gap-2"
+                className="h-10 shrink-0 rounded-full bg-[#1b2b34] px-5 text-white hover:bg-[#1b2b34]/90 transition-all flex items-center gap-2"
               >
                 {isSubscribing ? (
                   <>
@@ -407,7 +407,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 lg:items-end lg:text-right">
           {socialLinks.length > 0 ? (
             <div>
-              <p className="text-sm font-medium text-foreground">Follow Us</p>
+              <p className="text-sm font-medium text-[#e8843c]">Follow Us</p>
               <div className="mt-3 flex items-center gap-3 lg:justify-end">
                 {socialLinks.map(({ href, label, Icon }) => (
                   <a
@@ -416,7 +416,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="rounded-md p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-md p-1 text-white transition-colors hover:text-[#e8843c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   >
                     <Icon className="size-5" />
                   </a>
@@ -426,7 +426,7 @@ export function SiteFooter() {
           ) : null}
 
           <div className="space-y-3">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-medium text-[#e8843c]">
               We Accept Payments
             </p>
             <div className="flex flex-nowrap items-center gap-2.5 lg:justify-end">
@@ -451,7 +451,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-gray-500">
-        <p className="py-4 text-center text-sm text-white bg-[#14272E]">
+        <p className="py-4 text-center text-[14px] text-white bg-[#536648]">
           &copy; {new Date().getFullYear()} {brandName}. All Rights Reserved.
         </p>
       </div>

@@ -262,7 +262,7 @@ function DoctorBannerSlide({
   const callHref = telHref(slide.callNumber);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#c5d8e6]">
+    <div className={`relative ${HERO_FRAME} bg-[#c5d8e6]`}>
       {bgSrc ? (
         <Image
           src={bgSrc}
@@ -275,10 +275,10 @@ function DoctorBannerSlide({
       ) : null}
       <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent" />
 
-      <div className="relative z-10 flex min-h-screen w-full items-end px-4 pb-10 pt-28 sm:px-8 sm:pb-12 lg:px-14 lg:pb-16">
-        <div className="flex w-full max-w-xl flex-col gap-4 sm:max-w-5xl lg:w-1/2 lg:max-w-5xl">
+      <div className="relative z-10 flex h-full w-full items-end px-4 pb-11 pt-8 sm:px-8 sm:pb-12 sm:pt-16">
+        <div className="flex w-full max-w-xl flex-col gap-3 sm:max-w-5xl sm:gap-4 lg:w-1/2 lg:max-w-5xl">
           <article
-            className="rounded-[1.75rem] border border-white p-6 shadow-[0_18px_40px_rgba(18,48,72,.16)] sm:rounded-[2rem] sm:p-7 lg:p-8"
+            className="rounded-[1.75rem] border border-white p-4 shadow-[0_18px_40px_rgba(18,48,72,.16)] sm:rounded-[2rem] sm:p-6 lg:p-7"
             style={{
               backgroundColor: "rgba(236, 245, 252, 0.82)",
               backdropFilter: "blur(18px)",
@@ -290,18 +290,18 @@ function DoctorBannerSlide({
                 {slide.miniHeading}
               </p>
             ) : null}
-            <h1 className="mt-3 text-[1.75rem] font-bold leading-[1.12] tracking-[-0.035em] text-[#0f2744] sm:text-[2.1rem]">
+            <h1 className="mt-2 text-[1.5rem] font-bold leading-[1.12] tracking-[-0.035em] text-[#0f2744] sm:mt-3 sm:text-[2.1rem]">
               {slide.mainHeading}
             </h1>
             {slide.description ? (
-              <p className="mt-3 text-sm leading-relaxed text-[#5b6b7a]">
+              <p className="mt-2 text-sm leading-relaxed text-[#5b6b7a] sm:mt-3">
                 {slide.description}
               </p>
             ) : null}
             {slide.buttonLabel ? (
               <Link
                 href={slide.buttonUrl || "/doctors"}
-                className="group mt-6 inline-flex cursor-pointer items-center gap-3 rounded-full bg-primary px-5 py-1.5 pr-5 pl-1.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(22,139,145,0.28)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_14px_28px_rgba(22,139,145,0.34)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45"
+                className="group mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full bg-primary px-5 py-1.5 pr-5 pl-1.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(22,139,145,0.28)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_14px_28px_rgba(22,139,145,0.34)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 sm:mt-5"
               >
                 <span className="flex size-9 items-center justify-center rounded-full bg-white text-primary transition-transform duration-200 ease-out group-hover:scale-110">
                   <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -311,8 +311,8 @@ function DoctorBannerSlide({
             ) : null}
           </article>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <article className="relative min-h-[12.5rem] overflow-hidden rounded-[1.5rem] border-2 border-white bg-white shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[14rem] sm:rounded-[1.75rem]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            <article className="relative min-h-[7rem] overflow-hidden rounded-[1.5rem] border-2 border-white bg-white shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[11.5rem] sm:rounded-[1.75rem] lg:min-h-[12.5rem]">
               {slide.leftImageUrl ? (
                 <Image
                   src={slide.leftImageUrl}
@@ -327,7 +327,7 @@ function DoctorBannerSlide({
             </article>
 
             <article
-              className="relative flex min-h-[12.5rem] flex-col overflow-hidden rounded-[1.5rem] p-1 shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[14rem] sm:rounded-[1.75rem]"
+              className="relative flex min-h-[7rem] flex-col overflow-hidden rounded-[1.5rem] p-1 shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[11.5rem] sm:rounded-[1.75rem] lg:min-h-[12.5rem]"
               style={{
                 backgroundColor: "rgba(232, 245, 239, 0.88)",
                 backdropFilter: "blur(18px)",
@@ -575,9 +575,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
           {slides.map((slide, index) => (
             <CarouselItem
               key={slide.id}
-              className={`pl-0 basis-full ${
-                slide.layoutType === "DOCTOR_BANNER" ? "min-h-screen" : HERO_FRAME
-              }`}
+              className={`pl-0 basis-full ${HERO_FRAME}`}
             >
               <HeroSlideView slide={slide} priority={index === 0} />
             </CarouselItem>
@@ -585,8 +583,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
         </CarouselContent>
       </Carousel>
 
-      {slides[selected]?.layoutType === "DOCTOR_BANNER" ? (
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-[min(28vw,18rem)] items-end justify-center pb-16 lg:flex">
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-[min(28vw,18rem)] items-end justify-center pb-5 lg:flex">
           <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/70 bg-white/45 px-4 py-3 shadow-[0_14px_32px_rgba(18,48,72,.12)] backdrop-blur-xl">
             <button
               type="button"
@@ -606,37 +603,12 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
             </button>
           </div>
         </div>
-      ) : (
-        <>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="absolute top-1/2 left-2 z-20 size-12 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:left-4 sm:size-14"
-            onClick={() => api?.scrollPrev()}
-            aria-label="Previous hero slide"
-          >
-            <ChevronLeft className="size-6 sm:size-7" />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="absolute top-1/2 right-2 z-20 size-12 -translate-y-1/2 rounded-full border-white/60 bg-black/35 text-white shadow-lg hover:bg-black/55 hover:text-white active:not-aria-[haspopup]:translate-y-0 sm:right-4 sm:size-14"
-            onClick={() => api?.scrollNext()}
-            aria-label="Next hero slide"
-          >
-            <ChevronRight className="size-6 sm:size-7" />
-          </Button>
-        </>
-      )}
 
       <div
         className={[
           "absolute z-20 flex items-center gap-2.5",
-          slides[selected]?.layoutType === "DOCTOR_BANNER"
-            ? "bottom-5 left-4 sm:left-8 lg:left-14"
-            : "inset-x-0 bottom-5 justify-center",
+           "bottom-5 left-4 sm:left-8 lg:left-14",
+           "inset-x-0 bottom-5 justify-center",
         ].join(" ")}
         role="tablist"
         aria-label="Hero slides"

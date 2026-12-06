@@ -1,5 +1,6 @@
 export type PromoBannerItemFormValues = {
   clientKey: string;
+  image: { url: string; publicId: string };
   miniHeading: string;
   heading: string;
   description: string;
@@ -14,6 +15,8 @@ export type PromoBannerFormValues = {
 
 export type PromoBannerItemDto = {
   id: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   miniHeading: string;
   heading: string;
   description: string;
@@ -32,6 +35,8 @@ export type PromoBannerConfigDto = {
 
 export type PromoBannerConfigPayload = {
   items: Array<{
+    imageUrl: string;
+    imagePublicId: string;
     miniHeading: string;
     heading: string;
     description: string;

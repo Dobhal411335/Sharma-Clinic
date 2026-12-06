@@ -71,10 +71,6 @@ export const trustItems = [
     title: "Free shipping over ₹999",
     description: "Standard delivery on eligible domestic orders.",
   },
-  {
-    title: "Clear product information",
-    description: "Pack size, usage notes, and ingredients where supplied.",
-  },
 ] as const;
 
 export const trustIcons = [
@@ -156,76 +152,6 @@ export const products: LandingProduct[] = [
     alt: "Dropper bottle of facial serum",
     href: "/doctors",
   },
-  {
-    id: "p2",
-    name: "Hydra Soft Cream",
-    category: "Moisturisers",
-    pricePaise: 99900,
-    image:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80",
-    alt: "Jar of moisturising cream",
-    href: "/doctors",
-  },
-  {
-    id: "p3",
-    name: "Gentle Cleansing Gel",
-    category: "Cleansers",
-    pricePaise: 69900,
-    image:
-      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=800&q=80",
-    alt: "Clear bottle of cleansing gel",
-    href: "/doctors",
-  },
-  {
-    id: "p4",
-    name: "Calming Night Balm",
-    category: "Treatments",
-    pricePaise: 129900,
-    image:
-      "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80",
-    alt: "Night balm tin with soft lighting",
-    href: "/doctors",
-  },
-  {
-    id: "p5",
-    name: "Vitamin C Emulsion",
-    category: "Serums",
-    pricePaise: 159900,
-    image:
-      "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=800&q=80",
-    alt: "Amber bottle of vitamin C emulsion",
-    href: "/doctors",
-  },
-  {
-    id: "p6",
-    name: "SPF Daily Fluid",
-    category: "Sun care",
-    pricePaise: 89900,
-    image:
-      "https://images.unsplash.com/photo-1550572017-edd951aa8f72?auto=format&fit=crop&w=800&q=80",
-    alt: "Sunscreen fluid bottle",
-    href: "/doctors",
-  },
-  {
-    id: "p7",
-    name: "Recovery Essence",
-    category: "Essences",
-    pricePaise: 119900,
-    image:
-      "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=800&q=80",
-    alt: "Laboratory glassware representing formulation care",
-    href: "/doctors",
-  },
-  {
-    id: "p8",
-    name: "Lip Comfort Balm",
-    category: "Lip care",
-    pricePaise: 39900,
-    image:
-      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=800&q=80",
-    alt: "Small lip balm product",
-    href: "/doctors",
-  },
 ];
 
 export const featuredProduct = products[0];
@@ -247,45 +173,6 @@ export const posts: LandingPost[] = [
     alt: "Skincare products arranged for reading labels",
     href: "/blog/reading-ingredients",
   },
-  {
-    id: "b2",
-    title: "Building a simple morning routine",
-    excerpt:
-      "Cleanse, treat, moisturise, protect — a calm sequence you can adapt to your own skin needs.",
-    category: "Wellness tips",
-    date: "02 May 2026",
-    author: "Editorial team",
-    image:
-      "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=800&q=80",
-    alt: "Morning skincare products on a counter",
-    href: "/blog/morning-routine",
-  },
-  {
-    id: "b3",
-    title: "What “clinical calm” means for our packaging",
-    excerpt:
-      "Why we prioritise legible typography, clear pack sizes, and honest product photography.",
-    category: "Brand",
-    date: "20 Apr 2026",
-    author: "Editorial team",
-    image:
-      "https://images.unsplash.com/photo-1620916297397-a4a33220b72c?auto=format&fit=crop&w=800&q=80",
-    alt: "Minimal product packaging photography",
-    href: "/blog/clinical-calm-packaging",
-  },
-  {
-    id: "b4",
-    title: "Storage tips for active formulas",
-    excerpt:
-      "Keep products away from heat and direct sunlight. Always follow the guidance printed on your pack.",
-    category: "Healthy living",
-    date: "08 Apr 2026",
-    author: "Editorial team",
-    image:
-      "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=800&q=80",
-    alt: "Skincare texture close-up",
-    href: "/blog/storage-tips",
-  },
 ];
 
 export const promos: LandingPromo[] = [
@@ -299,26 +186,6 @@ export const promos: LandingPromo[] = [
       "https://images.unsplash.com/photo-1620916297397-a4a33220b72c?auto=format&fit=crop&w=600&q=80",
     alt: "Serum bottle for barrier essentials",
   },
-  {
-    id: "pr2",
-    title: "Precision cleansers",
-    description: "Gentle gels designed for a clear, unfussy start.",
-    href: "/about",
-    tone: "secondary",
-    image:
-      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80",
-    alt: "Cleanser bottles",
-  },
-  {
-    id: "pr3",
-    title: "Night recovery picks",
-    description: "Balms and emulsions for your evening shelf.",
-    href: "/contact",
-    tone: "surface",
-    image:
-      "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=600&q=80",
-    alt: "Night care product bottle",
-  },
 ];
 
 export const testimonials: LandingTestimonial[] = [
@@ -330,33 +197,6 @@ export const testimonials: LandingTestimonial[] = [
     location: "Bengaluru",
     avatar:
       "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
-  },
-  {
-    id: "t2",
-    quote:
-      "The storefront looks calm and trustworthy. Placeholder review for layout demonstration only.",
-    name: "Vikram S.",
-    location: "Pune",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-  },
-  {
-    id: "t3",
-    quote:
-      "I appreciated the straightforward shipping note and policy links in the footer.",
-    name: "Meera K.",
-    location: "Chennai",
-    avatar:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80",
-  },
-  {
-    id: "t4",
-    quote:
-      "Sample UI quote — not a clinical outcome. Useful for testing the testimonials grid.",
-    name: "Rahul D.",
-    location: "Delhi NCR",
-    avatar:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80",
   },
 ];
 
@@ -373,31 +213,6 @@ export const galleryItems: GalleryItem[] = [
     image:
       "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=600&q=80",
     alt: "Skincare lifestyle still life",
-  },
-  {
-    id: "g2",
-    image:
-      "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?auto=format&fit=crop&w=600&q=80",
-    alt: "Product bottle on vanity",
-  },
-  {
-    id: "g3",
-    image:
-      "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
-    alt: "Skincare application moment",
-    featured: true,
-  },
-  {
-    id: "g4",
-    image:
-      "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=600&q=80",
-    alt: "Hands with cream texture",
-  },
-  {
-    id: "g5",
-    image:
-      "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=600&q=80",
-    alt: "Cream texture detail",
   },
 ];
 
@@ -416,24 +231,6 @@ export const faqs: LandingFaq[] = [
     question: "What are your business hours?",
     answer:
       "Customer support is available Monday to Saturday, 10:00–18:00 IST. Order processing times are listed on product and checkout pages when live.",
-  },
-  {
-    id: "f2",
-    question: "Where do you ship?",
-    answer:
-      "This storefront is prepared for domestic India shipping. Exact serviceable pin codes and rates will appear at checkout once fulfilment is connected.",
-  },
-  {
-    id: "f3",
-    question: "How do returns work?",
-    answer:
-      "Return eligibility depends on product type and condition. Full return terms will be published on the Returns policy page before launch.",
-  },
-  {
-    id: "f4",
-    question: "Are product claims medically verified?",
-    answer:
-      "We only publish product information and claims that the business has approved. This site does not diagnose, treat, or prescribe.",
   },
 ];
 

@@ -1,70 +1,92 @@
+import {
+  ArrowRight,
+  CalendarCheck,
+  FileText,
+  MessagesSquare,
+  Stethoscope,
+} from "lucide-react";
+
 const steps = [
   {
-    number: "01",
-    title: "Frame the real question",
+    id: "choose-therapist",
+    title: "Choose a Therapist",
     description:
-      "Align leaders around the decision, value at stake and constraints that matter.",
+      "Browse our licensed psychologists and select the therapist that best fits your needs.",
+    icon: Stethoscope,
   },
   {
-    number: "02",
-    title: "Find the critical insight",
+    id: "complete-details",
+    title: "Complete Your Details",
     description:
-      "Combine data, customer truth and experience to challenge the obvious answer.",
+      "Fill out a short form so we can understand your concerns and preferences.",
+    icon: FileText,
   },
   {
-    number: "03",
-    title: "Design the path",
+    id: "schedule-session",
+    title: "Schedule Your Session",
     description:
-      "Translate ambition into clear choices, initiatives, ownership and economics.",
+      "Select the most convenient date and time for your counseling appointment.",
+    icon: CalendarCheck,
   },
   {
-    number: "04",
-    title: "Deliver and embed",
+    id: "start-session",
+    title: "Start Your Session",
     description:
-      "Work side by side with your team until change becomes new muscle.",
+      "Meet your therapist online or in person and begin your journey toward healing.",
+    icon: MessagesSquare,
   },
 ] as const;
 
 export function HowWeWorkSection() {
   return (
-    <section className="" aria-labelledby="how-we-work-heading">
-      <div className="bg-[#f3e7d5] h-screen  px-6 py-20 sm:px-10 sm:py-16 lg:px-12 lg:py-14">
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end container-page">
-          <div>
-            <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
-              How we work
-            </p>
-            <h2
-              id="how-we-work-heading"
-              className="mt-5 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
-            >
-              A rigorous path from ambiguity to action.
-            </h2>
-            <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-          </div>
+    <section
+      className="bg-white py-16 sm:py-20 lg:py-24"
+      aria-labelledby="how-we-work-heading"
+    >
+      <div className="container-page">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.22em] text-[#e09d82] uppercase">
+            How to start your counseling journey
+          </p>
+          <h2
+            id="how-we-work-heading"
+            className="mt-4 font-serif text-3xl font-normal tracking-[-0.02em] text-[#2b3440] sm:text-4xl lg:text-[2.75rem]"
+          >
+            Follow These Simple Steps
+          </h2>
         </div>
 
-        <div className="relative container-page mt-12 grid gap-10 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:gap-8">
-          {steps.map((step, index) => (
-            <div
-              key={step.number}
-              className={`group relative z-10 text-center ${
-                index < steps.length - 1
-                  ? "lg:after:absolute lg:after:top-5 lg:after:left-1/2 lg:after:block lg:after:h-px lg:after:w-[calc(100%+2rem)] lg:after:bg-[#e1d8c9] lg:after:content-['']"
-                  : ""
-              }`}
-            >
-              <div className="relative z-10 mx-auto flex size-12 items-center justify-center rounded-full border border-[#ded7cb] bg-[#fbfaf6] text-sm font-semibold text-[#b0785d] shadow-[0_2px_8px_rgba(41,48,45,0.05)] transition-all duration-300 group-hover:scale-110 group-hover:border-[#c9784b] group-hover:bg-[#c9784b] group-hover:text-white group-hover:shadow-[0_10px_24px_rgba(201,120,75,0.28)]">
-                {step.number}
+        <div className="mt-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-8">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const hasNext = index < steps.length - 1;
+
+            return (
+              <div
+                key={step.id}
+                className="group relative flex flex-col items-center text-center"
+              >
+                <div className="flex size-12 items-center justify-center text-[#e5a389] transition-transform duration-200 ease-out group-hover:-translate-y-1">
+                  <Icon className="size-10 stroke-[1.75]" aria-hidden="true" />
+                </div>
+
+                <h3 className="mt-5 font-serif text-xl font-medium text-[#2b3440] sm:text-[1.35rem]">
+                  {step.title}
+                </h3>
+
+                <p className="mx-auto mt-3 max-w-[16.5rem] text-sm leading-relaxed text-[#5e6a77]">
+                  {step.description}
+                </p>
+
+                {hasNext ? (
+                  <ArrowRight
+                    className="pointer-events-none absolute top-[5.25rem] -right-6 hidden size-4 text-[#2b3440]/80 lg:block"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </div>
-              <h3 className="mt-6 text-xl font-semibold leading-7 text-[#27383d] transition-colors duration-300 group-hover:text-[#b7653e] sm:text-2xl">
-                {step.title}
-              </h3>
-              <p className="mx-auto mt-3 max-w-[18rem] text-base leading-7 text-[#87908d] sm:text-lg sm:leading-8">
-                {step.description}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

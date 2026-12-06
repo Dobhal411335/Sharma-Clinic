@@ -32,10 +32,10 @@ import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
 import { useNavbarSections } from "@/providers/navbar-sections-provider";
 
 const navTriggerClassName =
-  "relative gap-2 rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white/80 transition-[color,background-color,transform] duration-200 ease-out [&>svg]:ml-0 hover:!bg-transparent hover:text-white focus:!bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:bottom-1 after:left-3 after:right-8 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 data-open:!bg-transparent data-open:text-white data-open:after:scale-x-100 data-open:hover:!bg-transparent data-popup-open:!bg-transparent data-popup-open:text-white data-popup-open:after:scale-x-100 data-popup-open:hover:!bg-transparent";
+  "relative gap-2 rounded-md !bg-transparent px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white transition-[color,background-color,transform] duration-200 ease-out [&>svg]:ml-0 hover:!bg-transparent hover:text-white focus:!bg-transparent focus:text-white active:scale-[0.98] after:pointer-events-none after:absolute after:bottom-1 after:left-3 after:right-8 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 data-open:!bg-transparent data-open:text-white data-open:after:scale-x-100 data-open:hover:!bg-transparent data-popup-open:!bg-transparent data-popup-open:text-white data-popup-open:after:scale-x-100 data-popup-open:hover:!bg-transparent";
 
 const navLinkClassName =
-  "relative rounded-md px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white/80 transition-[color,background-color,transform] duration-200 ease-out hover:bg-transparent hover:text-white focus:bg-transparent active:scale-[0.98] after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100";
+  "relative rounded-md bg-transparent px-3 py-2 text-xs font-semibold tracking-wide uppercase text-white transition-[color,background-color,transform] duration-200 ease-out hover:bg-transparent hover:text-white focus:bg-transparent focus:text-white active:scale-[0.98] after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-[#f28b5b] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100";
 
 export function SiteHeader() {
   const company = useCompanyBasicInfo();
@@ -92,8 +92,8 @@ export function SiteHeader() {
   return (
     <>
       {showUtilityBar && (
-        <div className="border-b border-white/50 bg-primary">
-          <div className="md:px-10 px-5 flex w-full items-center justify-between gap-4 py-2 text-xs text-white">
+        <div className="border-b border-white/25 bg-[#405036]">
+          <div className="md:px-10 px-5 flex w-full items-center justify-between gap-4 py-2 text-[14px] text-white">
             {address ? (
               mapHref ? (
                 <Link
@@ -103,7 +103,7 @@ export function SiteHeader() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{address}</span>
                 </Link>
               ) : (
@@ -111,7 +111,7 @@ export function SiteHeader() {
                   className="inline-flex min-w-0 items-center gap-1.5"
                   aria-label={`Address: ${address}`}
                 >
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{address}</span>
                 </span>
               )
@@ -131,8 +131,8 @@ export function SiteHeader() {
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
                   >
-                    <Icon className="size-3.5" aria-hidden="true" />
-                    <span className="truncate font-serif">{text}</span>
+                    <Icon className="size-4" aria-hidden="true" />
+                    <span className="truncate">{text}</span>
                   </Link>
                 ))}
               </div>
@@ -141,13 +141,13 @@ export function SiteHeader() {
         </div>
       )}
 
-      <header className="sticky top-0 z-40 bg-primary backdrop-blur supports-backdrop-filter:bg-primary border-b border-white/50">
+      <header className="sticky top-0 z-40 border-b border-white/25 bg-[#536648] backdrop-blur supports-backdrop-filter:bg-[#536648]/95">
         <div className="mx-10 flex items-center gap-3 py-3 lg:py-4">
           <MobileNav />
 
           <Link
             href="/"
-            className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-90 sm:text-3xl"
+            className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-90 sm:text-3xl"
             aria-label={brandName}
           >
             {logoUrl ? (
@@ -158,7 +158,7 @@ export function SiteHeader() {
                   fill
                   className="object-contain object-left"
                   sizes="160px"
-                  priority
+                  preload
                 />
               </span>
             ) : (
@@ -245,7 +245,7 @@ export function SiteHeader() {
                               {link.menuHeading || link.label}
                             </h3>
                             {link.menuDescription ? (
-                              <p className="mt-1 line-clamp-2 text-sm text-white/70">
+                              <p className="mt-1 line-clamp-2 text-sm text-white">
                                 {link.menuDescription}
                               </p>
                             ) : null}

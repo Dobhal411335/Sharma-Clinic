@@ -76,6 +76,8 @@ export function toPromoBannerPayload(
 ): PromoBannerConfigPayload {
   return {
     items: values.items.map((item, index) => ({
+      imageUrl: item.image.url.trim(),
+      imagePublicId: item.image.publicId.trim(),
       miniHeading: item.miniHeading.trim(),
       heading: item.heading.trim(),
       description: item.description.trim(),

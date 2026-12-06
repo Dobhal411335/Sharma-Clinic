@@ -35,6 +35,7 @@ export function mapPromoBannerConfigToStorefront(
       const miniHeading = item.miniHeading?.trim() || "";
       return {
         id: item.id,
+        imageUrl: item.imageUrl?.trim() || "",
         miniHeading,
         heading,
         description: item.description?.trim() || "",

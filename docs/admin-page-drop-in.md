@@ -27,7 +27,6 @@ Copy the path from `src/components/admin/sidebar.ts`. The path is the `href` val
 | Manage Doctor Login | `src/app/admin/doctors/logins/page.tsx` |
 | Manage Doctor Profile Page | `src/app/admin/doctors/profiles/page.tsx` |
 | Create Time Day Schedule Or Appointment | `src/app/admin/doctors/schedule/page.tsx` |
-| Service We Provide | `src/app/admin/doctors/services/page.tsx` |
 | Gateway Report / Success | `src/app/admin/reports/gateway/success/page.tsx` |
 | Gateway Report / Failure | `src/app/admin/reports/gateway/failure/page.tsx` |
 | Gateway Report / Booked | `src/app/admin/reports/gateway/booked/page.tsx` |

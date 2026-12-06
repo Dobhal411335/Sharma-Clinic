@@ -44,9 +44,9 @@ export function AnnouncementBar() {
   const item = active[activeIndex % active.length]!;
 
   return (
-    <div className="bg-secondary text-secondary-foreground">
+    <div className="bg-[#648b84] text-white">
       <div
-        className="flex min-h-9 items-center justify-center overflow-hidden px-4 py-2 text-center text-xs tracking-wide sm:text-sm"
+        className="flex min-h-9 items-center justify-center overflow-hidden px-4 py-2 text-center text-[15px] tracking-wide"
         aria-label="Announcements"
         aria-live="polite"
         role="status"

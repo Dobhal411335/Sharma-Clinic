@@ -39,10 +39,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const company = await getCompanyBasicInfo();
 
   return (
-    <html
-    lang="en-IN"
-    className={`${outfit.variable} ${plexMono.variable} ${cormorant.variable} h-full antialiased`}
-  >
+    <html lang="en-IN" className={`${outfit.variable} ${plexMono.variable} ${cormorant.variable} h-full antialiased`}>
       <body className="">
         <CompanyBasicInfoProvider value={company}>
           {children}

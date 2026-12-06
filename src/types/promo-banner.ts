@@ -1,5 +1,7 @@
 export type PromoBannerItemDto = {
   id: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   miniHeading: string;
   heading: string;
   description: string;
@@ -18,6 +20,7 @@ export type PromoBannerConfigDto = {
 
 export type StorefrontPromoBanner = {
   id: string;
+  imageUrl?: string;
   miniHeading: string;
   heading: string;
   description: string;

@@ -14,6 +14,7 @@ export function newClientKey(): string {
 export function createEmptyPromoItem(): PromoBannerItemFormValues {
   return {
     clientKey: newClientKey(),
+    image: { url: "", publicId: "" },
     miniHeading: "",
     heading: "",
     description: "",
@@ -33,6 +34,7 @@ export function promoDtoToFormValues(
   return {
     items: dto.items.map((item) => ({
       clientKey: item.id || newClientKey(),
+      image: { url: item.imageUrl || "", publicId: item.imagePublicId || "" },
       miniHeading: item.miniHeading || "",
       heading: item.heading || "",
       description: item.description || "",

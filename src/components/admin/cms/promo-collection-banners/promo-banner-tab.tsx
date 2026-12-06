@@ -1,10 +1,13 @@
 "use client";
 
+import { useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
+  ImagePlus,
   Plus,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 import {
@@ -22,7 +25,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { showError, showSuccess } from "@/lib/toast";
 import type { PromoBannerFormErrors } from "@/schemas/promo-collection-banners-schema";
+import { uploadMedia } from "@/services/api/admin-fetch";
+import { ApiError } from "@/services/api/errors";
 import type {
   PromoBannerFormValues,
   PromoBannerItemFormValues,
@@ -56,6 +62,33 @@ export function PromoBannerTab({
   formId = "promo-banner-form",
   onSubmit,
 }: PromoBannerTabProps) {
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const handleImageUpload = async (
+    index: number,
+    clientKey: string,
+    file: File | undefined,
+  ) => {
+    if (!file) return;
+    setUploadingKey(clientKey);
+    try {
+      const uploaded = await uploadMedia(file, "single-image");
+      onChange(
+        updateItem(values, index, {
+          image: { url: uploaded.url, publicId: uploaded.publicId },
+        }),
+      );
+      showSuccess("Background image uploaded");
+    } catch (error) {
+      showError(
+        error instanceof ApiError ? error.message : "Failed to upload image",
+      );
+    } finally {
+      setUploadingKey(null);
+    }
+  };
+
   return (
     <form id={formId} onSubmit={onSubmit} className="space-y-6">
       <Card className="overflow-hidden border-border bg-card shadow-sm">
@@ -164,7 +197,78 @@ export function PromoBannerTab({
                 </div>
               </div>
 
-              <div className="grid gap-4">
+              <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+                {/* Background image upload & preview */}
+                <div className="space-y-2.5">
+                  <Label>Background image &amp; preview</Label>
+                  <input
+                    ref={(node) => {
+                      fileInputRefs.current[item.clientKey] = node;
+                    }}
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(event) => {
+                      void handleImageUpload(
+                        index,
+                        item.clientKey,
+                        event.target.files?.[0],
+                      );
+                      event.target.value = "";
+                    }}
+                  />
+                  {item.image.url ? (
+                    <div className="overflow-hidden rounded-lg border border-border bg-background">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- remote uploaded promo image */}
+                      <img
+                        src={item.image.url}
+                        alt={item.heading || `Banner ${index + 1} preview`}
+                        className="h-44 w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background/60 text-muted-foreground">
+                      <ImagePlus className="size-6" />
+                      <span className="text-xs">No image uploaded</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={uploadingKey === item.clientKey}
+                      onClick={() =>
+                        fileInputRefs.current[item.clientKey]?.click()
+                      }
+                    >
+                      <Upload className="mr-2 size-4" />
+                      {uploadingKey === item.clientKey
+                        ? "Uploading..."
+                        : item.image.url
+                          ? "Change image"
+                          : "Upload image"}
+                    </Button>
+                    {item.image.url ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() =>
+                          onChange(
+                            updateItem(values, index, {
+                              image: { url: "", publicId: "" },
+                            }),
+                          )
+                        }
+                      >
+                        Remove
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+
                 <div className="grid gap-4 self-start">
                   <div className="grid gap-2">
                     <Label htmlFor={`promo-mini-heading-${index}`}>

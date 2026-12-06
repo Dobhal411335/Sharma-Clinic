@@ -6,6 +6,16 @@ import { CustomerReviewForm } from "@/components/admin/cms/customer-review/custo
 import { CustomerReviewTable } from "@/components/admin/cms/customer-review/customer-review-table";
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { showError, showSuccess } from "@/lib/toast";
 import {
@@ -58,6 +68,7 @@ export function CustomerReviewPage() {
   const [errors, setErrors] = useState<CustomerReviewFormErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<CustomerReviewDto | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -132,6 +143,7 @@ export function CustomerReviewPage() {
   };
 
   const handleDelete = async (review: CustomerReviewDto) => {
+    setIsDeleting(true);
     try {
       await deleteCustomerReview(review.id);
       showSuccess("Customer review deleted");
@@ -144,6 +156,8 @@ export function CustomerReviewPage() {
       showError(
         error instanceof ApiError ? error.message : "Failed to delete customer review",
       );
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -197,38 +211,8 @@ export function CustomerReviewPage() {
           </Alert>
         ) : null}
 
-        {pendingDelete ? (
-          <Alert>
-            <AlertTitle>Delete review?</AlertTitle>
-            <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span>
-                Delete the review from {pendingDelete.customerName}? This cannot be undone.
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPendingDelete(null)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => void handleDelete(pendingDelete)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
         <div className="space-y-8">
           <CustomerReviewForm
-           
             values={values}
             errors={errors}
             isSubmitting={isSubmitting}
@@ -252,6 +236,37 @@ export function CustomerReviewPage() {
           )}
         </div>
       </div>
+
+      <AlertDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete review?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete the review from {pendingDelete?.customerName}? This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={(event) => {
+                event.preventDefault();
+                if (pendingDelete) {
+                  void handleDelete(pendingDelete);
+                }
+              }}
+            >
+              {isDeleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminAppShell>
   );
 }

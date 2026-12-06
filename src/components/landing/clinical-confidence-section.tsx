@@ -11,9 +11,8 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
       className="border-y border-[#e7e4dc] bg-[#f7f6f2] py-6 sm:py-8"
       aria-labelledby="clinical-confidence-heading"
     >
-      <div className="container-page grid gap-6 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.45fr)_minmax(0,0.72fr)] lg:items-stretch">
-        {cards[0] ? <ConfidenceCard card={cards[0]} showDoctorStat /> : <div />}
-        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-[8px] bg-[#172c34] px-8 py-12 text-white sm:px-10 lg:px-12 lg:py-14">
+      <div className="container-page grid gap-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
+        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-[8px] bg-[#172c34] px-8 py-12 text-white sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
           {config.backgroundImageUrl ? (
             <Image
               src={config.backgroundImageUrl}
@@ -66,6 +65,7 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
             </div>
           </div>
         </div>
+        {cards[0] ? <ConfidenceCard card={cards[0]} showDoctorStat /> : <div />}
         {cards[1] ? <ConfidenceCard card={cards[1]} /> : <div />}
       </div>
     </section>

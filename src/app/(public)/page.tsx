@@ -1,5 +1,6 @@
 import { AboutSplit } from "@/components/landing/about-split";
 import { OurServices } from "@/components/landing/our-services";
+import { OurServicesGrid } from "@/components/landing/our-services-grid";
 import { BlogGrid } from "@/components/landing/blog-grid";
 import { CookieConsentBanner } from "@/components/landing/cookie-consent-banner";
 import { FaqSection } from "@/components/landing/faq-section";
@@ -28,6 +29,8 @@ import { getLandingFaqs } from "@/features/faq/faq.service";
 import { getGalleryItems } from "@/features/gallery/gallery.service";
 import { getHeroBanners } from "@/features/hero-banner/hero-banner.service";
 import { getLandingInsights } from "@/features/insights/insights.service";
+import { getMarqueeBannerItems } from "@/features/marquee-banner/marquee-banner.service";
+import { getOurServicesCards } from "@/features/our-services/our-services.service";
 import { getPromoBanners } from "@/features/promo-banner/promo-banner.service";
 // import {
 //   getLandingProductHighlights,
@@ -51,6 +54,8 @@ export default async function HomePage() {
     clinicalConfidence,
     doctors,
     doctorFacets,
+    ourServicesCards,
+    marqueeBannerItems,
   ] = await Promise.all([
     getSocialPosts(),
     getGalleryItems(),
@@ -66,6 +71,8 @@ export default async function HomePage() {
     getClinicalConfidence(),
     getDoctorProfiles(),
     getDoctorProfileFacets(),
+    getOurServicesCards(),
+    getMarqueeBannerItems(),
   ]);
 
   return (
@@ -75,11 +82,12 @@ export default async function HomePage() {
       <ClinicalConfidenceSection config={clinicalConfidence} />
       <SpecialsHeader promo={aboutUsBanner.promo} />
       <AboutSplit cards={aboutUsBanner.aboutCards} />
+      <OurServicesGrid items={ourServicesCards} />
       <PromoBannerRow items={promoBanners} />
       <OurDoctorsSection
         doctors={doctors}
         specialities={doctorFacets.specialities}
-      />
+      />                                                                                                                                                    
       <OurServices
         servicesHeading={
           aboutUsBanner.servicesHeading ?? "Caring for your child, every step of the way"
@@ -91,14 +99,14 @@ export default async function HomePage() {
       />
       <TestimonialsGrid reviews={customerReviews} />
       <BlogGrid />
-      <FeatureBenefitsBar />
+      {/* <FeatureBenefitsBar /> */}
       <HowWeWorkSection />
       <StyleGallery items={galleryItems} />
       <CollectionBannerSection banner={collectionBanner} />
       <FaqSection items={landingFaqs} />
+      <MarqueeBanner items={marqueeBannerItems} />
       <SocialPostsSection posts={socialPosts} />
-      <MarqueeBanner />
-      <InsightsQaSection items={landingInsights.qaItems} />
+      {/* <InsightsQaSection items={landingInsights.qaItems} /> */}
       <CookieConsentBanner />
     </div>
   );

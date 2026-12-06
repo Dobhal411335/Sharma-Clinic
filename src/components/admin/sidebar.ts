@@ -134,6 +134,18 @@ export const adminNav: AdminNavItem[] = [
         icon: "shield-check",
         description: "The clinical confidence banner.",
       },
+      {
+        title: "Our Services",
+        href: "/admin/banners/ourservices",
+        icon: "briefcase-medical",
+        description: "Service cards shown on the landing page.",
+      },
+      {
+        title: "Marquee Banner",
+        href: "/admin/banners/marquee-banner",
+        icon: "megaphone",
+        description: "Scrolling marquee items on the landing page.",
+      },
     ],
   },
   {
@@ -176,18 +188,6 @@ export const adminNav: AdminNavItem[] = [
         href: "/admin/doctors/profiles",
         icon: "id-card",
         description: "Public doctor profile pages.",
-      },
-      {
-        title: "Create Time Day Schedule Or Appointment",
-        href: "/admin/doctors/schedule",
-        icon: "calendar-clock",
-        description: "Weekly hours and appointment slots.",
-      },
-      {
-        title: "Service We Provide",
-        href: "/admin/doctors/services",
-        icon: "briefcase-medical",
-        description: "Services listed for doctors.",
       },
     ],
   },
