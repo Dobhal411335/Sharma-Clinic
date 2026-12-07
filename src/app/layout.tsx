@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Analytics } from "@vercel/analytics/next";
 import { buildCompanyMetadata } from "@/features/company-basic-info/build-company-metadata";
 import { getCompanyBasicInfo } from "@/features/company-basic-info/company-basic-info.service";
 import { ToastHost } from "@/lib/toast/toast-host";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {children}
           <ToastHost />
         </CompanyBasicInfoProvider>
+        <Analytics />
       </body>
     </html>
   );
