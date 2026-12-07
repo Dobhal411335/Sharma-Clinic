@@ -4,9 +4,11 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -39,7 +41,7 @@ import {
 import { ApiError } from "@/services/api/errors";
 import type {
   BookingOrderDetail,
-  BookingOrderListItem,
+  BookingOrderListResult,
   BookingOrderSummary,
   BookingStatusUpdate,
 } from "@/types/admin/booking-order";
@@ -139,6 +141,46 @@ function statusBadgeClass(status: string): string {
   }
 }
 
+function statusSelectClass(status: string): string {
+  switch (status) {
+    case "ACCEPTED":
+      return "!border-emerald-300 !bg-emerald-100 !text-emerald-900";
+    case "PENDING":
+      return "!border-amber-300 !bg-amber-100 !text-amber-900";
+    case "DECLINED":
+      return "!border-rose-300 !bg-rose-100 !text-rose-900";
+    case "COMPLETED":
+      return "!border-sky-300 !bg-sky-100 !text-sky-900";
+    case "NO_SHOW":
+      return "!border-purple-300 !bg-purple-100 !text-purple-900";
+    default:
+      return "!border-slate-300 !bg-slate-100 !text-slate-800";
+  }
+}
+
+function statusSuccessMessage(status: BookingStatusUpdate): string {
+  switch (status) {
+    case "ACCEPTED":
+      return "Appointment accepted";
+    case "DECLINED":
+      return "Appointment declined";
+    case "COMPLETED":
+      return "Appointment marked completed";
+    case "NO_SHOW":
+      return "Appointment marked as no show";
+    default:
+      return "Status updated";
+  }
+}
+
+const UPDATABLE_STATUSES = new Set<string>([
+  "PENDING",
+  "ACCEPTED",
+  "DECLINED",
+  "COMPLETED",
+  "NO_SHOW",
+]);
+
 const emptySummary: BookingOrderSummary = {
   todayCount: 0,
   paidCount: 0,
@@ -147,19 +189,53 @@ const emptySummary: BookingOrderSummary = {
   pendingPaymentCount: 0,
 };
 
-export function BookingOrderPage() {
+const VALID_STATUS_FILTERS = new Set([
+  "ALL",
+  "PENDING_PAYMENT",
+  "PENDING",
+  "ACCEPTED",
+  "DECLINED",
+  "COMPLETED",
+  "NO_SHOW",
+  "CANCELLED",
+  "EXPIRED",
+]);
+
+const PAGE_SIZE = 25;
+
+export function BookingOrderPage({
+  initialData,
+}: {
+  initialData?: BookingOrderListResult;
+}) {
+  const searchParams = useSearchParams();
+  const initialStatusParam = searchParams.get("status") ?? "ALL";
+  const initialStatus = VALID_STATUS_FILTERS.has(initialStatusParam)
+    ? initialStatusParam
+    : "ALL";
+
   // Empty date = all bookings. Defaulting to "today" hid future appointments
   // (e.g. booked for tomorrow) and looked like missing data.
   const [date, setDate] = useState("");
-  const [status, setStatus] = useState("ALL");
+  const [status, setStatus] = useState(initialStatus);
   const [doctorId, setDoctorId] = useState("ALL");
-  const [items, setItems] = useState<BookingOrderListItem[]>([]);
-  const [summary, setSummary] = useState<BookingOrderSummary>(emptySummary);
-  const [doctors, setDoctors] = useState<Array<{ id: string; name: string }>>(
-    [],
+  const [items, setItems] = useState<BookingOrderDetail[]>(
+    () => initialData?.items ?? [],
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const [summary, setSummary] = useState<BookingOrderSummary>(
+    () => initialData?.summary ?? emptySummary,
+  );
+  const [doctors, setDoctors] = useState<Array<{ id: string; name: string }>>(
+    () => initialData?.doctors ?? [],
+  );
+  const [hasMore, setHasMore] = useState<boolean>(
+    () => Boolean(initialData?.hasMore),
+  );
+  const [isLoading, setIsLoading] = useState(!initialData);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const skipFirstFetchRef = useRef(Boolean(initialData));
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [viewItem, setViewItem] = useState<BookingOrderDetail | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
@@ -167,6 +243,7 @@ export function BookingOrderPage() {
     useState<BookingStatusUpdate>("PENDING");
   const [declineReason, setDeclineReason] = useState("");
   const [saving, setSaving] = useState(false);
+  const [updatingRowId, setUpdatingRowId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -176,10 +253,13 @@ export function BookingOrderPage() {
         date: date || undefined,
         status,
         doctorId: doctorId === "ALL" ? undefined : doctorId,
+        offset: 0,
+        limit: PAGE_SIZE,
       });
       setItems(data.items);
       setSummary(data.summary);
       setDoctors(data.doctors);
+      setHasMore(Boolean(data.hasMore));
     } catch (error) {
       const message =
         error instanceof ApiError ? error.message : "Failed to load bookings";
@@ -190,9 +270,54 @@ export function BookingOrderPage() {
     }
   }, [date, status, doctorId]);
 
+  const loadMore = useCallback(async () => {
+    if (isLoading || isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try {
+      const data = await fetchAdminBookings({
+        date: date || undefined,
+        status,
+        doctorId: doctorId === "ALL" ? undefined : doctorId,
+        offset: items.length,
+        limit: PAGE_SIZE,
+      });
+      setItems((prev) => {
+        const seen = new Set(prev.map((row) => row.id));
+        const next = data.items.filter((row) => !seen.has(row.id));
+        return [...prev, ...next];
+      });
+      setHasMore(Boolean(data.hasMore));
+    } catch (error) {
+      showError(
+        error instanceof ApiError ? error.message : "Failed to load more bookings",
+      );
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [date, status, doctorId, items.length, isLoading, isLoadingMore, hasMore]);
+
   useEffect(() => {
+    if (skipFirstFetchRef.current) {
+      skipFirstFetchRef.current = false;
+      return;
+    }
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadMore();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loadMore]);
 
   const cards = useMemo(
     () => [
@@ -212,10 +337,25 @@ export function BookingOrderPage() {
     [summary, date],
   );
 
-  const openView = async (id: string) => {
+  const openView = async (itemOrId: BookingOrderDetail | string) => {
+    if (typeof itemOrId !== "string") {
+      setViewItem(itemOrId);
+      const nextStatus: BookingStatusUpdate =
+        itemOrId.appointmentStatus === "ACCEPTED" ||
+        itemOrId.appointmentStatus === "DECLINED" ||
+        itemOrId.appointmentStatus === "PENDING" ||
+        itemOrId.appointmentStatus === "COMPLETED" ||
+        itemOrId.appointmentStatus === "NO_SHOW"
+          ? itemOrId.appointmentStatus
+          : "PENDING";
+      setActionStatus(nextStatus);
+      setDeclineReason(itemOrId.cancellationReason ?? "");
+      return;
+    }
+
     setViewLoading(true);
     try {
-      const detail = await fetchAdminBooking(id);
+      const detail = await fetchAdminBooking(itemOrId);
       setViewItem(detail);
       const nextStatus: BookingStatusUpdate =
         detail.appointmentStatus === "ACCEPTED" ||
@@ -246,17 +386,7 @@ export function BookingOrderPage() {
           actionStatus === "DECLINED" ? declineReason.trim() || undefined : undefined,
       });
       setViewItem(updated);
-      showSuccess(
-        actionStatus === "ACCEPTED"
-          ? "Appointment accepted"
-          : actionStatus === "DECLINED"
-            ? "Appointment declined"
-            : actionStatus === "COMPLETED"
-              ? "Appointment marked completed"
-              : actionStatus === "NO_SHOW"
-                ? "Appointment marked as no show"
-                : "Status updated",
-      );
+      showSuccess(statusSuccessMessage(actionStatus));
       await load();
     } catch (error) {
       showError(
@@ -264,6 +394,21 @@ export function BookingOrderPage() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const updateRowStatus = async (id: string, nextStatus: BookingStatusUpdate) => {
+    setUpdatingRowId(id);
+    try {
+      await patchAdminBookingStatus(id, { status: nextStatus });
+      showSuccess(statusSuccessMessage(nextStatus));
+      await load();
+    } catch (error) {
+      showError(
+        error instanceof ApiError ? error.message : "Failed to update status",
+      );
+    } finally {
+      setUpdatingRowId(null);
     }
   };
 
@@ -419,12 +564,64 @@ export function BookingOrderPage() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge
-                        variant="outline"
-                        className={statusBadgeClass(item.appointmentStatus)}
-                      >
-                        {item.appointmentStatus}
-                      </Badge>
+                      {UPDATABLE_STATUSES.has(item.appointmentStatus) ? (
+                        <Select
+                          value={item.appointmentStatus}
+                          disabled={updatingRowId === item.id}
+                          onValueChange={(value) =>
+                            void updateRowStatus(
+                              item.id,
+                              value as BookingStatusUpdate,
+                            )
+                          }
+                        >
+                          <SelectTrigger
+                            className={`h-8 w-[150px] text-xs font-semibold shadow-none ${statusSelectClass(item.appointmentStatus)}`}
+                            aria-label={`Update status for ${item.patientName}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="PENDING">
+                              <span className="inline-flex items-center gap-2 font-medium text-amber-800">
+                                <span className="size-2 rounded-full bg-amber-500" />
+                                Pending
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="ACCEPTED">
+                              <span className="inline-flex items-center gap-2 font-medium text-emerald-800">
+                                <span className="size-2 rounded-full bg-emerald-500" />
+                                Accepted
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="DECLINED">
+                              <span className="inline-flex items-center gap-2 font-medium text-rose-800">
+                                <span className="size-2 rounded-full bg-rose-500" />
+                                Declined
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="COMPLETED">
+                              <span className="inline-flex items-center gap-2 font-medium text-sky-800">
+                                <span className="size-2 rounded-full bg-sky-500" />
+                                Completed
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="NO_SHOW">
+                              <span className="inline-flex items-center gap-2 font-medium text-purple-800">
+                                <span className="size-2 rounded-full bg-purple-500" />
+                                No show
+                              </span>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className={statusBadgeClass(item.appointmentStatus)}
+                        >
+                          {item.appointmentStatus}
+                        </Badge>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <Button
@@ -432,7 +629,7 @@ export function BookingOrderPage() {
                         size="sm"
                         variant="outline"
                         disabled={viewLoading}
-                        onClick={() => void openView(item.id)}
+                        onClick={() => void openView(item)}
                       >
                         View
                       </Button>
@@ -442,6 +639,26 @@ export function BookingOrderPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        <div
+          ref={loadMoreRef}
+          className="flex flex-col items-center justify-center gap-2 py-2 text-xs text-[#626a73]"
+        >
+          {isLoadingMore ? (
+            <span>Loading more bookings…</span>
+          ) : hasMore ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void loadMore()}
+            >
+              Load more bookings
+            </Button>
+          ) : items.length > 0 ? (
+            <span>Showing all {items.length} bookings</span>
+          ) : null}
         </div>
       </div>
 

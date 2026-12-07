@@ -428,8 +428,10 @@ function clinicLocalHmmFromIso(iso: string): string {
 export async function buildDoctorWeekSchedule(input: {
   doctorId: string;
   doctorSlug: string;
-  /** Optional YYYY-MM-DD start; defaults to clinic today (rolling 7 days). */
+  /** Optional YYYY-MM-DD start; defaults to clinic today. */
   weekStart?: string;
+  /** Number of days to include; defaults to 7. */
+  daysCount?: number;
 }): Promise<DoctorWeekSchedule> {
   // Dynamic import avoids circular dependency with bookable-slots.service.
   const { listBookableSlots } = await import(
@@ -437,14 +439,18 @@ export async function buildDoctorWeekSchedule(input: {
   );
 
   const today = clinicTodayIso();
-  // Rolling next 7 days from today (e.g. Thu → Thu…Wed), not calendar Mon–Sun.
+  const totalDays =
+    input.daysCount && Number.isInteger(input.daysCount) && input.daysCount > 0
+      ? Math.min(input.daysCount, 62)
+      : 7;
+  // Rolling next N days from today (e.g. 7 days or 30 days for a month).
   const weekStart =
     input.weekStart && DATE_RE.test(input.weekStart) && input.weekStart >= today
       ? input.weekStart
       : today;
-  const weekEnd = addDaysIso(weekStart, 6);
+  const weekEnd = addDaysIso(weekStart, totalDays - 1);
 
-  const days = Array.from({ length: 7 }, (_, index) => {
+  const days = Array.from({ length: totalDays }, (_, index) => {
     const date = addDaysIso(weekStart, index);
     const weekday = weekdayFromIsoDate(date);
     return {

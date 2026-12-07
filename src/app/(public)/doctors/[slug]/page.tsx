@@ -67,6 +67,7 @@ export default async function DoctorDetailsPage({
       ? await buildDoctorWeekSchedule({
           doctorId: doctor.staffDoctorId,
           doctorSlug: doctorProfileSlug(doctor.name),
+          daysCount: 30,
         })
       : null;
 

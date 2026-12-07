@@ -117,28 +117,28 @@ export function DoctorDashboard({ summary }: { summary: DoctorDashboardSummary }
           icon={<IndianRupee {...iconProps} />}
         />
         <MetricCard
-          href="/doctor/appointments"
+          href="/doctor/appointments?status=PENDING"
           label="Pending acceptance"
           value={String(summary.pendingAcceptance)}
           hint="Waiting for your review"
           icon={<UserRound {...iconProps} />}
         />
         <MetricCard
-          href="/doctor/appointments"
+          href="/doctor/appointments?status=ACCEPTED"
           label="Accepted"
           value={String(summary.acceptedAppointments)}
           hint="Upcoming confirmed visits"
           icon={<CircleCheck {...iconProps} />}
         />
         <MetricCard
-          href="/doctor/appointments"
+          href="/doctor/appointments?status=COMPLETED"
           label="Completed"
           value={String(summary.completedAppointments)}
           hint="Visits finished"
           icon={<Stethoscope {...iconProps} />}
         />
         <MetricCard
-          href="/doctor/appointments"
+          href="/doctor/appointments?status=PENDING_PAYMENT"
           label="Pending payment"
           value={String(summary.pendingPaymentCount)}
           hint="Awaiting patient payment"

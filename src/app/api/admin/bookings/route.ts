@@ -25,6 +25,8 @@ const querySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  offset: z.coerce.number().int().min(0).optional().default(0),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(25),
 });
 
 async function getHandler(request: Request): Promise<Response> {
@@ -36,6 +38,8 @@ async function getHandler(request: Request): Promise<Response> {
     status: url.searchParams.get("status") ?? "ALL",
     doctorId: url.searchParams.get("doctorId") || undefined,
     date: url.searchParams.get("date") || undefined,
+    offset: url.searchParams.get("offset") ?? undefined,
+    limit: url.searchParams.get("limit") ?? undefined,
   });
   if (!parsed.success) {
     return jsonError(400, "INVALID_QUERY", "Invalid booking filters.");

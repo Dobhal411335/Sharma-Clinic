@@ -6,6 +6,8 @@ import { resolveDoctorIdForUser } from "@/features/doctors/doctor-availability.s
 import { getDoctorDashboardSummary } from "@/features/reports/doctor-dashboard-summary";
 import { parseDashboardRange } from "@/features/reports/dashboard-range";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Dashboard",
 };

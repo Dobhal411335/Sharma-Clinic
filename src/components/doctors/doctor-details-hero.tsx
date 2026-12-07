@@ -26,6 +26,15 @@ type DoctorDetailsHeroProps = {
   doctor: DoctorProfile;
 };
 
+const QUALIFICATION_CARD_COLORS = [
+  "bg-[#eef4ff] border-[#dce6f7]",
+  "bg-[#fdf2ee] border-[#f3ded6]",
+  "bg-[#f3effb] border-[#e4dcf5]",
+  "bg-[#fff7e6] border-[#f5e8c2]",
+  "bg-[#fceff4] border-[#f3dbe4]",
+  "bg-[#e9f5f9] border-[#d4eaf2]",
+] as const;
+
 export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
   const displayName = formatDoctorDisplayName(doctor.name);
   const givenName = doctorGivenName(doctor.name);
@@ -152,13 +161,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
             </div>
 
             {isFilledText(about) || qualificationCards.length > 0 ? (
-              <div
-                className={
-                  isFilledText(about) && qualificationCards.length > 0
-                    ? "grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,0.9fr)] lg:gap-6"
-                    : "grid gap-5"
-                }
-              >
+              <div className="grid gap-5 lg:gap-6">
                 {isFilledText(about) ? (
                   <article className="rounded-[24px] bg-[#f6ebe7] px-6 py-7 sm:px-7 sm:py-8">
                     <h2 className="text-xl font-bold tracking-tight text-secondary sm:text-2xl">
@@ -176,40 +179,45 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
                     <h2 className="text-xl font-bold tracking-tight text-secondary sm:text-2xl">
                       {qualificationTitle}
                     </h2>
-                    <div className="mt-5">
-                      {qualificationCards.map((card, index) => (
-                        <div
-                          key={card.id}
-                          className={
-                            index > 0
-                              ? "border-t border-[#cfe0d8] py-4 first:pt-0 last:pb-0"
-                              : "py-4 first:pt-0 last:pb-0"
-                          }
-                        >
-                          {card.heading.trim() ? (
-                            <h3 className="text-sm font-semibold text-secondary">
-                              {card.heading.trim()}
-                            </h3>
-                          ) : null}
+                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                      {qualificationCards.map((card, index) => {
+                        const colorClasses =
+                          QUALIFICATION_CARD_COLORS[
+                            index % QUALIFICATION_CARD_COLORS.length
+                          ];
+
+                        return (
                           <div
-                            className={
-                              card.heading.trim()
-                                ? "mt-1.5 space-y-3"
-                                : "space-y-3"
-                            }
+                            key={card.id}
+                            className={`rounded-2xl border p-5 ${colorClasses}`}
                           >
-                            {card.descriptions
-                              .filter((description) => isFilledText(description))
-                              .map((description, descriptionIndex) => (
-                                <HtmlBlock
-                                  key={`${card.id}-${descriptionIndex}`}
-                                  html={description}
-                                  className="text-sm font-medium leading-relaxed text-[#5b6470]"
-                                />
-                              ))}
+                            {card.heading.trim() ? (
+                              <h3 className="text-base font-semibold text-secondary">
+                                {card.heading.trim()}
+                              </h3>
+                            ) : null}
+                            <div
+                              className={
+                                card.heading.trim()
+                                  ? "mt-2 space-y-3"
+                                  : "space-y-3"
+                              }
+                            >
+                              {card.descriptions
+                                .filter((description) =>
+                                  isFilledText(description),
+                                )
+                                .map((description, descriptionIndex) => (
+                                  <HtmlBlock
+                                    key={`${card.id}-${descriptionIndex}`}
+                                    html={description}
+                                    className="text-sm font-medium leading-relaxed text-[#5b6470]"
+                                  />
+                                ))}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </article>
                 ) : null}

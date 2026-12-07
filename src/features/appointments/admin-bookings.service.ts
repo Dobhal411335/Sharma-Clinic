@@ -79,6 +79,65 @@ function toListItem(
   };
 }
 
+function toDetailItem(row: {
+  id: string;
+  bookingReference: string;
+  patientName: string;
+  patientEmail: string;
+  patientPhone: string | null;
+  doctorId: string;
+  startsAt: Date;
+  endsAt: Date;
+  feeSnapshotPaise: number;
+  currency: string;
+  status: AppointmentStatus;
+  reason: string | null;
+  createdAt: Date;
+  accessToken: string;
+  cancellationReason: string | null;
+  confirmedAt: Date | null;
+  cancelledAt: Date | null;
+  completedAt: Date | null;
+  updatedAt: Date;
+  medicalHistoryImageUrl: string | null;
+  medicalHistoryImagePublicId: string | null;
+  doctor: { displayName: string };
+  payments: Array<{
+    id: string;
+    status: PaymentStatus;
+    amountPaise: number;
+    providerOrderId: string | null;
+    providerPaymentId: string | null;
+    paidAt: Date | null;
+    createdAt: Date;
+  }>;
+}): BookingOrderDetail {
+  const latestPaid =
+    row.payments.find((p) => p.status === "PAID") ?? row.payments[0] ?? null;
+
+  return {
+    ...toListItem(row),
+    accessToken: row.accessToken,
+    cancellationReason: row.cancellationReason,
+    confirmedAt: row.confirmedAt?.toISOString() ?? null,
+    cancelledAt: row.cancelledAt?.toISOString() ?? null,
+    completedAt: row.completedAt?.toISOString() ?? null,
+    updatedAt: row.updatedAt.toISOString(),
+    medicalHistoryImageUrl: row.medicalHistoryImageUrl,
+    medicalHistoryImagePublicId: row.medicalHistoryImagePublicId,
+    payment: latestPaid
+      ? {
+          id: latestPaid.id,
+          status: latestPaid.status as BookingPaymentStatus,
+          amountPaise: latestPaid.amountPaise,
+          providerOrderId: latestPaid.providerOrderId,
+          providerPaymentId: latestPaid.providerPaymentId,
+          paidAt: latestPaid.paidAt?.toISOString() ?? null,
+        }
+      : null,
+  };
+}
+
 async function buildSummary(input: {
   date?: string;
   doctorId?: string;
@@ -93,25 +152,30 @@ async function buildSummary(input: {
     baseWhere.doctorId = input.doctorId.trim();
   }
 
-  const [todayCount, paidCount, pendingAcceptanceCount, declinedCount, pendingPaymentCount] =
-    await Promise.all([
-      prisma.appointment.count({ where: baseWhere }),
-      prisma.appointment.count({
-        where: {
-          ...baseWhere,
-          payments: { some: { status: "PAID" } },
-        },
-      }),
-      prisma.appointment.count({
-        where: { ...baseWhere, status: "PENDING" },
-      }),
-      prisma.appointment.count({
-        where: { ...baseWhere, status: "DECLINED" },
-      }),
-      prisma.appointment.count({
-        where: { ...baseWhere, status: "PENDING_PAYMENT" },
-      }),
-    ]);
+  const [statusGroups, paidCount] = await Promise.all([
+    prisma.appointment.groupBy({
+      by: ["status"],
+      where: baseWhere,
+      _count: { _all: true },
+    }),
+    prisma.appointment.count({
+      where: {
+        ...baseWhere,
+        payments: { some: { status: "PAID" } },
+      },
+    }),
+  ]);
+
+  let todayCount = 0;
+  let pendingAcceptanceCount = 0;
+  let declinedCount = 0;
+  let pendingPaymentCount = 0;
+  for (const row of statusGroups) {
+    todayCount += row._count._all;
+    if (row.status === "PENDING") pendingAcceptanceCount = row._count._all;
+    else if (row.status === "DECLINED") declinedCount = row._count._all;
+    else if (row.status === "PENDING_PAYMENT") pendingPaymentCount = row._count._all;
+  }
 
   return {
     todayCount,
@@ -127,6 +191,8 @@ export type ListAdminBookingsInput = {
   doctorId?: string;
   /** YYYY-MM-DD clinic local; defaults to today */
   date?: string;
+  offset?: number;
+  limit?: number;
 };
 
 function assertStatusTransition(
@@ -200,37 +266,92 @@ export async function listAdminBookings(
   }
 
   const doctorId = input.doctorId?.trim() || undefined;
+  const offset =
+    typeof input.offset === "number" && Number.isInteger(input.offset) && input.offset >= 0
+      ? input.offset
+      : 0;
+  const limit =
+    typeof input.limit === "number" && Number.isInteger(input.limit) && input.limit > 0
+      ? Math.min(input.limit, 100)
+      : 25;
+
+  const emptySummary: BookingOrderSummary = {
+    todayCount: 0,
+    paidCount: 0,
+    pendingAcceptanceCount: 0,
+    declinedCount: 0,
+    pendingPaymentCount: 0,
+  };
 
   const [rows, summary, doctors] = await Promise.all([
     prisma.appointment.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        bookingReference: true,
+        patientName: true,
+        patientEmail: true,
+        patientPhone: true,
+        doctorId: true,
+        startsAt: true,
+        endsAt: true,
+        feeSnapshotPaise: true,
+        currency: true,
+        status: true,
+        reason: true,
+        createdAt: true,
+        accessToken: true,
+        cancellationReason: true,
+        confirmedAt: true,
+        cancelledAt: true,
+        completedAt: true,
+        updatedAt: true,
+        medicalHistoryImageUrl: true,
+        medicalHistoryImagePublicId: true,
         doctor: { select: { displayName: true } },
         payments: {
-          select: { status: true, paidAt: true, createdAt: true },
+          select: {
+            id: true,
+            status: true,
+            amountPaise: true,
+            providerOrderId: true,
+            providerPaymentId: true,
+            paidAt: true,
+            createdAt: true,
+          },
           orderBy: { createdAt: "desc" },
         },
       },
       orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
-      ...(date ? {} : { take: 200 }),
+      skip: offset,
+      take: limit + 1,
     }),
-    buildSummary({ date: date || undefined, doctorId }),
-    doctorId
-      ? prisma.doctor.findMany({
-          where: { id: doctorId },
-          select: { id: true, displayName: true },
-        })
-      : prisma.doctor.findMany({
-          where: { isActive: true },
-          select: { id: true, displayName: true },
-          orderBy: { displayName: "asc" },
-        }),
+    offset === 0
+      ? buildSummary({ date: date || undefined, doctorId })
+      : Promise.resolve(emptySummary),
+    offset === 0
+      ? doctorId
+        ? prisma.doctor.findMany({
+            where: { id: doctorId },
+            select: { id: true, displayName: true },
+          })
+        : prisma.doctor.findMany({
+            where: { isActive: true },
+            select: { id: true, displayName: true },
+            orderBy: { displayName: "asc" },
+          })
+      : Promise.resolve([]),
   ]);
+
+  const hasMore = rows.length > limit;
+  const pageRows = hasMore ? rows.slice(0, limit) : rows;
 
   return {
     summary,
-    items: rows.map(toListItem),
+    items: pageRows.map(toDetailItem),
     doctors: doctors.map((d) => ({ id: d.id, name: d.displayName })),
+    hasMore,
+    nextOffset: hasMore ? offset + pageRows.length : null,
   };
 }
 
@@ -252,30 +373,7 @@ export async function getAdminBooking(
     throw new Error("Booking not found.");
   }
 
-  const latestPaid =
-    row.payments.find((p) => p.status === "PAID") ?? row.payments[0] ?? null;
-
-  return {
-    ...toListItem(row),
-    accessToken: row.accessToken,
-    cancellationReason: row.cancellationReason,
-    confirmedAt: row.confirmedAt?.toISOString() ?? null,
-    cancelledAt: row.cancelledAt?.toISOString() ?? null,
-    completedAt: row.completedAt?.toISOString() ?? null,
-    updatedAt: row.updatedAt.toISOString(),
-    medicalHistoryImageUrl: row.medicalHistoryImageUrl,
-    medicalHistoryImagePublicId: row.medicalHistoryImagePublicId,
-    payment: latestPaid
-      ? {
-          id: latestPaid.id,
-          status: latestPaid.status as BookingPaymentStatus,
-          amountPaise: latestPaid.amountPaise,
-          providerOrderId: latestPaid.providerOrderId,
-          providerPaymentId: latestPaid.providerPaymentId,
-          paidAt: latestPaid.paidAt?.toISOString() ?? null,
-        }
-      : null,
-  };
+  return toDetailItem(row);
 }
 
 export async function updateAdminBookingStatus(input: {

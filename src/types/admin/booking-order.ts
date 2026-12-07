@@ -66,8 +66,10 @@ export type BookingOrderDetail = BookingOrderListItem & {
 
 export type BookingOrderListResult = {
   summary: BookingOrderSummary;
-  items: BookingOrderListItem[];
+  items: BookingOrderDetail[];
   doctors: Array<{ id: string; name: string }>;
+  hasMore?: boolean;
+  nextOffset?: number | null;
 };
 
 export type BookingStatusUpdate =

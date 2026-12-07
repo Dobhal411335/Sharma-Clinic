@@ -115,35 +115,35 @@ export function AdminDashboard({ summary }: { summary: AdminDashboardSummary }) 
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4">
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Clinic totals">
         <MetricCard
-          href="/admin/reports/day/confirm"
+          href="/admin/appointments"
           label="Appointments"
           value={String(summary.totalAppointments)}
           hint="Booked in this range"
           icon={<CalendarCheck {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/revenue"
+          href="/admin/appointments"
           label="Collected"
           value={formatPaiseToInr(summary.paidAmountPaise)}
           hint="Completed payments only"
           icon={<IndianRupee {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/day/confirm"
+          href="/admin/appointments?status=ACCEPTED"
           label="Confirmed"
           value={String(summary.confirmedAppointments)}
           hint="Ready for the day"
           icon={<CircleCheck {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/gateway/booked"
+          href="/admin/appointments?status=PENDING_PAYMENT"
           label="Pending payment"
           value={String(summary.pendingAppointments)}
           hint="Awaiting payment"
           icon={<CalendarClock {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/day/next-day"
+          href="/admin/appointments?status=COMPLETED"
           label="Completed"
           value={String(summary.completedAppointments)}
           hint="Visits finished"
@@ -157,14 +157,14 @@ export function AdminDashboard({ summary }: { summary: AdminDashboardSummary }) 
           icon={<UserRound {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/gateway/failure"
+          href="/admin/appointments"
           label="Failed payments"
           value={String(summary.failedPaymentCount)}
           hint="Failed in this range"
           icon={<CircleX {...iconProps} />}
         />
         <MetricCard
-          href="/admin/reports/gateway/success"
+          href="/admin/appointments"
           label="Paid payments"
           value={String(summary.paidPaymentCount)}
           hint="Paid in this range"
