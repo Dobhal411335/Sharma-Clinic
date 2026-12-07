@@ -105,6 +105,12 @@ export const adminNav: AdminNavItem[] = [
         description: "The popup shown on the public site.",
       },
       {
+        title: "Corner Popup",
+        href: "/admin/banners/corner-popup",
+        icon: "app-window",
+        description: "Left-bottom corner announcement popup on the landing page.",
+      },
+      {
         title: "Top Advertisement Banner",
         href: "/admin/banners/top-advertisement",
         icon: "megaphone",

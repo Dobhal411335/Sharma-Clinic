@@ -4,8 +4,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { companyDisplayName } from "@/data/site";
-import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
 import {
   ChevronDown,
   Globe,
@@ -24,10 +22,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { companyDisplayName } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { showError, showSuccess } from "@/lib/toast";
-import { HtmlBlock } from "@/features/webpages/utils/html-block";
-import { isFilledText } from "@/features/webpages/utils/is-filled-text";
+import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
+import type { StorefrontWebpage, WebpageImageAsset } from "@/features/webpages/webpage.types";
 
 function Facebook({ className }) {
   return (
@@ -108,15 +107,14 @@ function Google({ className }) {
     </svg>
   );
 }
+const isFilledText = (value: unknown): value is string =>
+  typeof value === "string" && value.replace(/<[^>]*>/g, "").trim().length > 0;
 
-const cleanTextArray = (items: readonly unknown[] = []): string[] =>
+const cleanTextArray = (items = []) =>
   items.filter((item) => isFilledText(item));
 
-const cleanObjectArray = <T extends object>(
-  items: readonly T[] = [],
-  keys: readonly (keyof T)[] = [],
-): T[] =>
-  items.filter((item) => keys.some((key) => isFilledText(item[key])));
+const cleanObjectArray = (items = [], keys = []) =>
+  items.filter((item) => keys.some((key) => isFilledText(item?.[key])));
 
 const formatDate = (value) => {
   if (!value) return "";
@@ -129,13 +127,128 @@ const formatDate = (value) => {
   });
 };
 
-const ImageDotsCarousel = ({
-  images = [],
-  alt = "",
+const HtmlBlock = ({ html, className = "" }) => {
+  if (!isFilledText(html)) return null;
+  return (
+    <div
+      className={`rich-html ${className}`.trim()}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+};
+
+const WebpageHeroMini = ({
+  children,
+  light = false,
 }: {
-  images?: Array<{ url?: string } | null | undefined>;
-  alt?: string;
-}) => {
+  children?: string;
+  light?: boolean;
+}) =>
+  children ? (
+    <p
+      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[15px] font-bold uppercase tracking-[.2em] ${light ? "border-[#e6a276] text-[#e6a276]" : "border-[#c96e42] text-[#c96e42]"}`}
+    >
+      <span className="h-px w-9 bg-current" aria-hidden="true" />
+      {children}
+    </p>
+  ) : null;
+
+const WebpageHeroCopy = ({
+  html,
+  light = false,
+  className = "",
+}: {
+  html?: string;
+  light?: boolean;
+  className?: string;
+}) =>
+  isFilledText(html) ? (
+    <HtmlBlock
+      html={html!}
+      className={`${light ? "!text-white [&_p]:!text-white" : "text-[#637179]"} [&_p]:leading-7 ${className}`}
+    />
+  ) : null;
+
+type WebpageHeroProps = {
+  miniHeading?: string;
+  mainHeading?: string;
+  description?: string;
+  desktopImageUrl?: string | null;
+  mobileImageUrl?: string | null;
+};
+
+const WebpageHero = ({
+  miniHeading = "",
+  mainHeading = "",
+  description = "",
+  desktopImageUrl = "",
+  mobileImageUrl = "",
+}: WebpageHeroProps) => {
+  // Prefer the viewport-specific asset; fall back so a single upload still shows.
+  const bannerImageDesktop = desktopImageUrl || mobileImageUrl || "";
+  const bannerImageMobile = mobileImageUrl || desktopImageUrl || "";
+  const hasHeroImage = Boolean(bannerImageDesktop || bannerImageMobile);
+
+  return (
+    <section className="relative flex min-h-screen items-end overflow-hidden bg-[#102a33] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+      {hasHeroImage ? (
+        <>
+          {bannerImageMobile ? (
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-80 md:hidden"
+              style={{ backgroundImage: `url(${bannerImageMobile})` }}
+            />
+          ) : null}
+          {bannerImageDesktop ? (
+            <div
+              className="absolute inset-0 hidden bg-cover bg-center opacity-80 md:block"
+              style={{ backgroundImage: `url(${bannerImageDesktop})` }}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,35,44,.96)_0%,rgba(10,35,44,.72)_45%,rgba(10,35,44,.2)_100%)]" />
+      <div className="relative max-w-4xl pb-2 lg:pb-8">
+        <WebpageHeroMini light>{miniHeading}</WebpageHeroMini>
+        {isFilledText(mainHeading) ? (
+          <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] lg:text-[clamp(4.5rem,7vw,5rem)]">
+            {mainHeading}
+          </h1>
+        ) : null}
+        <WebpageHeroCopy
+          html={description}
+          light
+          className="mt-8 max-w-xl text-md text-white"
+        />
+      </div>
+    </section>
+  );
+};
+
+const ContentImageFrame = ({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <div
+    className={cn(
+      "group relative overflow-hidden rounded-2xl shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(23,45,53,.18)]",
+      className,
+    )}
+  >
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-3 z-20 rounded-xl border-2 border-white/95 transition-opacity duration-500 group-hover:border-white"
+    />
+    <div className="[&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105">
+      {children}
+    </div>
+  </div>
+);
+
+const ImageDotsCarousel = ({ images = [], alt = "" }) => {
   const [api, setApi] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = images.filter((img) => img?.url);
@@ -156,41 +269,47 @@ const ImageDotsCarousel = ({
 
   if (slides.length === 1) {
     return (
-      <div className="overflow-hidden bg-surface rounded-md">
-        <Image
-          src={slides[0].url}
-          alt={alt}
-          width={1200}
-          height={800}
-          className="h-[300px] w-full object-cover md:h-[400px] hover:scale-105 transition-transform duration-300"
-        />
-      </div>
+      <ContentImageFrame>
+        <div className="relative h-[300px] w-full overflow-hidden bg-surface md:h-[400px]">
+          <Image
+            src={slides[0].url}
+            alt={alt}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
+          />
+        </div>
+      </ContentImageFrame>
     );
   }
 
   return (
     <div>
       <Carousel className="w-full" opts={{ loop: true }} setApi={setApi}>
-        <div className="relative overflow-hidden bg-surface rounded-md">
-          <CarouselContent className="-ml-0">
-            {slides.map((img, idx) => (
-              <CarouselItem
-                key={img.key || `${img.url}-${idx}`}
-                className="pl-0"
-              >
-                <Image
-                  src={img.url}
-                  alt={`${alt} ${idx + 1}`}
-                  width={1200}
-                  height={800}
-                  className="h-[300px] w-full object-cover md:h-[400px] hover:scale-105 transition-transform duration-300"
-                />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious className="left-3 z-10 size-9 border-0 bg-card/90 text-heading shadow-sm hover:bg-card disabled:hidden" />
-          <CarouselNext className="right-3 z-10 size-9 border-0 bg-card/90 text-heading shadow-sm hover:bg-card disabled:hidden" />
-        </div>
+        <ContentImageFrame>
+          <div className="relative overflow-hidden bg-surface">
+            <CarouselContent className="-ml-0">
+              {slides.map((img, idx) => (
+                <CarouselItem
+                  key={img.key || `${img.url}-${idx}`}
+                  className="pl-0"
+                >
+                  <div className="relative h-[300px] w-full md:h-[400px]">
+                    <Image
+                      src={img.url}
+                      alt={`${alt} ${idx + 1}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="left-3 z-10 size-9 border-0 bg-card/90 text-heading shadow-sm hover:bg-card disabled:hidden" />
+            <CarouselNext className="right-3 z-10 size-9 border-0 bg-card/90 text-heading shadow-sm hover:bg-card disabled:hidden" />
+          </div>
+        </ContentImageFrame>
       </Carousel>
       <div className="mt-3 flex items-center justify-center gap-2">
         {slides.map((_, idx) => (
@@ -201,7 +320,7 @@ const ImageDotsCarousel = ({
             onClick={() => api?.scrollTo(idx)}
             className={cn(
               "size-2 rounded-full transition-colors",
-              idx === activeIndex ? "bg-black" : "bg-gray-400",
+              idx === activeIndex ? "bg-heading" : "bg-border",
             )}
           />
         ))}
@@ -221,13 +340,15 @@ const StaticSidebarCard = ({ data }) => {
 
   const card = (
     <div className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
-      <Image
-        src={adImage}
-        alt={data.title || "Advertisement"}
-        width={800}
-        height={1000}
-        className="h-full w-full object-contain transition-all duration-300 hover:scale-105"
-      />
+      <div className="relative aspect-[4/5] w-full">
+        <Image
+          src={adImage}
+          alt={data.title || "Advertisement"}
+          fill
+          sizes="(max-width: 768px) 100vw, 320px"
+          className="object-contain transition-all duration-300 hover:scale-105"
+        />
+      </div>
     </div>
   );
 
@@ -357,12 +478,12 @@ const AuthorCard = ({ data }) => {
         )}
         <div>
           <h3 className="font-semibold text-gray-900">{authorName}</h3>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] mt-2 text-gray-800">
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-800">
             {authorRole}
           </p>
         </div>
       </div>
-      <p className="mt-4 text-sm leading-6 text-gray-600 text-justify">
+      <p className="mt-4 text-justify text-sm leading-6 text-gray-600">
         {authorDescription}
       </p>
       <div className="mt-5 flex items-center gap-3">
@@ -398,7 +519,6 @@ const AuthorCard = ({ data }) => {
 };
 
 const ShareCard = ({ slug }) => {
-  const company = useCompanyBasicInfo();
   const shareUrl =
     typeof window !== "undefined" ? `${window.location.origin}/${slug}` : "";
 
@@ -408,7 +528,7 @@ const ShareCard = ({ slug }) => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: companyDisplayName(company.companyName),
+          title: companyDisplayName,
           url: shareUrl,
         });
         return;
@@ -455,14 +575,16 @@ const ShareCard = ({ slug }) => {
   );
 };
 
-
-
 export {
   isFilledText,
   cleanTextArray,
   cleanObjectArray,
   formatDate,
   HtmlBlock,
+  WebpageHero,
+  WebpageHeroMini,
+  WebpageHeroCopy,
+  ContentImageFrame,
   ImageDotsCarousel,
   StaticSidebarCard,
   GetInTouchCard,

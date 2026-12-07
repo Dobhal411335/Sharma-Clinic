@@ -25,7 +25,6 @@ export function Design10Form({
   values,
   setValues,
 }: {
-  
   webpageId: string;
   values: WebpageEditFormValues;
   setValues: React.Dispatch<React.SetStateAction<WebpageEditFormValues>>;
@@ -44,7 +43,8 @@ export function Design10Form({
     </div>
   );
   const rich = (label: string, key: keyof WebpageEditFormValues) => (
-    <RichHtmlField webpageId={webpageId} label={label}
+    <RichHtmlField
+      label={label}
       value={String(values[key] || "")}
       onChange={(html) => patch(key, html as never)}
     />
@@ -120,7 +120,6 @@ export function Design10Form({
         {text("Main heading", "design10HeroMainHeading")}
         {rich("Description", "design10HeroDescription")}
         <ImageAssetField
-         
           webpageId={webpageId}
           inputId="d10-hero"
           label="Full-width background image"
@@ -160,7 +159,8 @@ export function Design10Form({
                   />
                 </div>
               }
-              <RichHtmlField webpageId={webpageId} label="Description"
+              <RichHtmlField
+                label="Description"
                 value={c.description}
                 onChange={(v) =>
                   update("design10DefineCards", values.design10DefineCards, i, {
@@ -177,7 +177,6 @@ export function Design10Form({
         {text("Mini heading", "design10JourneyMiniHeading")}
         {text("Main heading", "design10JourneyMainHeading")}
         <ImageAssetField
-         
           webpageId={webpageId}
           inputId="d10-journey"
           label="Journey banner image"
@@ -220,7 +219,8 @@ export function Design10Form({
                   />
                 </div>
               </div>
-              <RichHtmlField webpageId={webpageId} label="Description"
+              <RichHtmlField
+                label="Description"
                 value={c.description}
                 onChange={(v) =>
                   update(
@@ -246,7 +246,6 @@ export function Design10Form({
           (c, i) => (
             <>
               <ImageAssetField
-               
                 webpageId={webpageId}
                 inputId={`d10-leader-${i}`}
                 label="Leader image"
@@ -337,7 +336,8 @@ export function Design10Form({
                   />
                 </div>
               </div>
-              <RichHtmlField webpageId={webpageId} label="Description"
+              <RichHtmlField
+                label="Description"
                 value={c.description}
                 onChange={(v) =>
                   update("design10GlobalCards", values.design10GlobalCards, i, {
@@ -349,7 +349,6 @@ export function Design10Form({
           ),
         )}
         <ImageAssetField
-         
           webpageId={webpageId}
           inputId="d10-global"
           label="Global presence banner image"
@@ -381,7 +380,8 @@ export function Design10Form({
                   }
                 />
               </div>
-              <RichHtmlField webpageId={webpageId} label="Description"
+              <RichHtmlField
+                label="Description"
                 value={c.description}
                 onChange={(v) =>
                   update(

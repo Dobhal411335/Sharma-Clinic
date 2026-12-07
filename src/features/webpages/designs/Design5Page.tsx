@@ -1,11 +1,30 @@
+// @ts-nocheck — ported from Hotel WebPage.jsx; keep visual parity.
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Quote,
+} from "lucide-react";
+import {
+  AuthorCard,
+  ContentImageFrame,
+  GetInTouchCard,
+  HtmlBlock,
+  ImageDotsCarousel,
+  ShareCard,
+  StaticSidebarCard,
+  WebpageHero,
+  cleanObjectArray,
+  cleanTextArray,
+  formatDate,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
-import { ArrowUpRightIcon } from "lucide-react";
+import Image from "next/image";
 
 
 
@@ -22,38 +41,23 @@ export function Design5Page({ data }: { data: StorefrontWebpage }) {
     data.bannerImage?.url ||
     data.imageFirst?.url ||
     "";
+
 return (
-      <div className="min-h-screen bg-background font-semibold text-gray-900">
-        {/* Top Banner */}
-        <div className="relative h-[450px] md:h-[550px] w-full flex items-end pb-10 pl-6 md:pl-20">
-          {designHeaderMobile ? (
-            <div
-              className="absolute inset-0 bg-contain bg-no-repeat bg-center md:hidden"
-              style={{ backgroundImage: `url(${designHeaderMobile})` }}
-            />
-          ) : null}
-          {designHeaderDesktop ? (
-            <div
-              className="absolute inset-0 hidden bg-cover bg-center md:block"
-              style={{ backgroundImage: `url(${designHeaderDesktop})` }}
-            />
-          ) : null}
-          <div className="relative z-10 text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 text-white">
-              {data.secondTitle || ""}
-            </h1>
-            <p className="text-md text-white md:text-lg font-semibold">
-              {data.firstTitle || ""}
-            </p>
-          </div>
-        </div>
+      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+        <WebpageHero
+          miniHeading={data.heroMiniHeading}
+          mainHeading={data.heroMainHeading}
+          description={data.heroDescription}
+          desktopImageUrl={designHeaderDesktop}
+          mobileImageUrl={designHeaderMobile}
+        />
 
         {/* Main Content Area */}
-        <div className="mx-auto max-w-7xl md:py-16 py-8 px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           {/* Top Text Section */}
           <div className="mb-12 max-w-3xl">
             {isFilledText(data.design5Chip) && (
-              <div className="inline-block border border-gray-400 rounded-full px-4 py-1 text-sm font-medium text-gray-600 mb-2">
+              <div className="inline-block border border-gray-400 rounded-full px-4 py-1 text-sm font-medium text-gray-600 mb-6">
                 {data.design5Chip}
               </div>
             )}
@@ -70,40 +74,58 @@ return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
               {data.gridCards.map((card, idx) => (
                 <div key={idx} className="group flex flex-col cursor-pointer">
-                  <div className="relative mb-6 h-64 w-full rounded-md overflow-hidden md:h-80">
+                  <div className="mb-6 w-full">
                     {card.image?.url ? (
-                      <Image
-                        src={card.image.url}
-                        alt={card.title || "Card image"}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) :null}
+                      <ContentImageFrame className="h-64 md:h-80">
+                        <Image
+                          src={card.image.url}
+                          alt={card.title || "Card image"}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover"
+                        />
+                      </ContentImageFrame>
+                    ) : (
+                      <div className="flex h-64 w-full items-center justify-center bg-gray-200 text-gray-400 md:h-80">
+                        No Image
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-3">
+                  <div className="flex justify-between items-start">
+                    <div>
                       {isFilledText(card.chipName) && (
-                        <div className="inline-block border border-gray-400 rounded-full px-3 py-0.5 text-xs font-medium text-gray-600">
+                        <div className="inline-block border border-gray-400 rounded-full px-3 py-0.5 text-xs font-medium text-gray-600 mb-4">
                           {card.chipName}
                         </div>
                       )}
 
-                      {isFilledText(card.link) && (
-                        <a
-                          href={card.link}
-                          className="ml-auto flex shrink-0 items-center gap-1 text-sx font-semibold px-5 py-2 bg-primary text-white rounded-md"
-                        >
-                          Explore More
-                          <ArrowUpRightIcon className="w-4 h-4" />
-                        </a>
-                      )}
+                      <h3 className="text-xl md:text-2xl font-semibold text-gray-800">
+                        {card.title}
+                      </h3>
                     </div>
 
-                    <h3 className="text-xl md:text-2xl font-semibold text-gray-800">
-                      {card.title}
-                    </h3>
+                    {isFilledText(card.link) && (
+                      <a
+                        href={card.link}
+                        className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-black mt-2"
+                      >
+                        Explore More
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M17 8l4 4m0 0l-4 4m4-4H3"
+                          />
+                        </svg>
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}

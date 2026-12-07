@@ -1,17 +1,15 @@
+// @ts-nocheck — ported from Hotel WebPage.jsx; keep visual parity.
 "use client";
+
 import {
+  HtmlBlock,
   ImageDotsCarousel,
+  WebpageHero,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
-import { HtmlBlock } from "@/features/webpages/utils/html-block";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 
 export function Design9Page({ data }: { data: StorefrontWebpage }) {
-  const bannerImageDesktop =
-    data.bannerImage?.url || data.bannerImageMobile?.url;
-  const bannerImageMobile =
-    data.bannerImageMobile?.url || data.bannerImage?.url;
-
   const contentCards = (data.design9Cards || []).filter(
     (card) =>
       isFilledText(card?.heading) ||
@@ -20,75 +18,48 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
   );
 
   return (
-    <div className="min-h-screen bg-background font-body text-heading">
-      {(bannerImageMobile || bannerImageDesktop) && (
-        <div className="relative h-[500px] md:h-[550px] w-full">
-          {bannerImageMobile ? (
-            <div
-              className="absolute inset-0 bg-contain bg-no-repeat bg-center md:hidden"
-              style={{ backgroundImage: `url(${bannerImageMobile})` }}
-            />
-          ) : null}
-          {bannerImageDesktop ? (
-            <div
-              className="absolute inset-0 hidden bg-cover bg-center md:block"
-              style={{ backgroundImage: `url(${bannerImageDesktop})` }}
-            />
-          ) : null}
-        </div>
-      )}
+    <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+      <WebpageHero
+        miniHeading={data.design9MiniHeading}
+        mainHeading={data.design9MainHeading}
+        description={data.design9Description}
+        desktopImageUrl={data.bannerImage?.url || data.imageFirst?.url || ""}
+        mobileImageUrl={
+          data.bannerImageMobile?.url || data.imageFirstMobile?.url || ""
+        }
+      />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 bg-background">
-        {(isFilledText(data.design9MiniHeading) ||
-          isFilledText(data.design9MainHeading) ||
-          isFilledText(data.design9Description)) && (
-          <section className="grid gap-2 lg:grid-cols-2 lg:items-start lg:gap-16">
-            <div>
-              {isFilledText(data.design9MiniHeading) && (
-                <p className="font-ui text-xs font-semibold uppercase tracking-[0.18em] text-black">
-                  {data.design9MiniHeading}
-                </p>
-              )}
-              {isFilledText(data.design9MainHeading) && (
-                <h1 className=" font-heading text-4xl leading-tight text-heading md:text-5xl">
-                  {data.design9MainHeading}
-                </h1>
-              )}
-            </div>
-            {isFilledText(data.design9Description) && (
-              <HtmlBlock
-                html={data.design9Description}
-                className="font-body text-muted [&_p]:text-base [&_p]:leading-8"
-              />
-            )}
-          </section>
-        )}
-
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {contentCards.length > 0 && (
-          <div className="mt-20 space-y-20 bg-background">
+          <div className="space-y-16 md:space-y-20">
             {contentCards.map((card, idx) => {
               const reverse = idx % 2 === 1;
               return (
                 <section
                   key={`${card.heading}-${idx}`}
-                  className="grid items-center gap-5 lg:grid-cols-2 lg:gap-16"
+                  className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-12"
                 >
-                  <div className={reverse ? "lg:order-2" : undefined}>
+                  <div
+                    className={`min-w-0 flex-1 ${reverse ? "lg:order-2" : "lg:order-1"}`}
+                  >
                     {isFilledText(card.heading) && (
-                      <h2 className="font-heading text-3xl text-heading">
+                      <h2 className="text-3xl font-semibold tracking-[-.03em] text-[#172d35]">
                         {card.heading}
                       </h2>
                     )}
                     {isFilledText(card.description) && (
                       <HtmlBlock
                         html={card.description}
-                        className="mt-4 font-body text-muted [&_p]:text-base [&_p]:leading-8"
+                        className="mt-4 text-[#637179] [&_p]:text-base [&_p]:leading-8"
                       />
                     )}
                   </div>
-                  <div className={reverse ? "lg:order-1" : undefined}>
+
+                  <div
+                    className={`w-full shrink-0 lg:sticky lg:top-28 lg:w-[min(100%,520px)] ${reverse ? "lg:order-1" : "lg:order-2"}`}
+                  >
                     <ImageDotsCarousel
-                      images={card.images || []}
+                      images={card.images}
                       alt={card.heading || data.title || "Section image"}
                     />
                   </div>

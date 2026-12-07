@@ -77,6 +77,20 @@ export type WebpageTeamCard = {
   instagram: string;
   youtube: string;
 };
+export type WebpageDesign6LeadershipCard = {
+  miniHeading: string;
+  mainHeading: string;
+  designationLabel: string;
+  designationValue: string;
+  email: string;
+  phone: string;
+  description: string;
+  highlights: string[];
+  blockquote: string;
+  googleReviews: string;
+  trustpilotReviews: string;
+  image: WebpageImageAsset;
+};
 export type WebpageDesign9Card = {
   heading: string;
   description: string;
@@ -123,6 +137,9 @@ export type WebpageDto = WebpageListDto & {
   keywords: string[];
   firstTitle: string;
   secondTitle: string;
+  heroMiniHeading: string;
+  heroMainHeading: string;
+  heroDescription: string;
   imageFirst: WebpageImageAsset | null;
   imageFirstMobile: WebpageImageAsset | null;
   bannerImage: WebpageImageAsset | null;
@@ -165,6 +182,9 @@ export type WebpageDto = WebpageListDto & {
   design6Author: string;
   design6MidHeading: string;
   design6MidLink: string;
+  design6LeadershipCards: WebpageDesign6LeadershipCard[];
+  design6TeamMiniHeading: string;
+  design6TeamMainHeading: string;
   teamCards: WebpageTeamCard[];
   design7Chip: string;
   design7ExploreLink: string;
@@ -235,6 +255,9 @@ export type WebpageEditFormValues = {
   keywords: string[];
   firstTitle: string;
   secondTitle: string;
+  heroMiniHeading: string;
+  heroMainHeading: string;
+  heroDescription: string;
   imageFirst: WebpageImageAsset;
   imageFirstMobile: WebpageImageAsset;
   bannerImage: WebpageImageAsset;
@@ -277,6 +300,9 @@ export type WebpageEditFormValues = {
   design6Author: string;
   design6MidHeading: string;
   design6MidLink: string;
+  design6LeadershipCards: WebpageDesign6LeadershipCard[];
+  design6TeamMiniHeading: string;
+  design6TeamMainHeading: string;
   teamCards: WebpageTeamCard[];
   design7Chip: string;
   design7ExploreLink: string;

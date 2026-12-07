@@ -6,6 +6,7 @@ import type {
   WebpageDesign13TimelineItem, WebpageDesign13FaqItem, WebpageDesign13ExploreCard,
   WebpageDesign14SectorCard, WebpageDesign14TextCard, WebpageDesign14ExploreCard,
   WebpageDesign15FaqItem, WebpageDesign15ExploreCard,
+  WebpageDesign6LeadershipCard,
   WebpageDto,
   WebpageEditFormValues,
   WebpageGridCard,
@@ -50,6 +51,22 @@ export const createEmptyTeamCard = (): WebpageTeamCard => ({
   instagram: "",
   youtube: "",
 });
+
+export const createEmptyDesign6LeadershipCard =
+  (): WebpageDesign6LeadershipCard => ({
+    miniHeading: "",
+    mainHeading: "",
+    designationLabel: "Designation",
+    designationValue: "",
+    email: "",
+    phone: "",
+    description: "",
+    highlights: [""],
+    blockquote: "",
+    googleReviews: "",
+    trustpilotReviews: "",
+    image: emptyImage(),
+  });
 
 export const createEmptyDesign9Card = (): WebpageDesign9Card => ({
   heading: "",
@@ -201,6 +218,41 @@ function normalizeDesign9Cards(value: unknown): WebpageDesign9Card[] {
     };
   });
 }
+
+function normalizeDesign6LeadershipCards(
+  value: unknown,
+): WebpageDesign6LeadershipCard[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return [createEmptyDesign6LeadershipCard()];
+  }
+  return value.map((card) => {
+    const row = (card ?? {}) as Record<string, unknown>;
+    const highlights =
+      Array.isArray(row.highlights) && row.highlights.length > 0
+        ? row.highlights.map((h) => (typeof h === "string" ? h : ""))
+        : [""];
+    return {
+      miniHeading: typeof row.miniHeading === "string" ? row.miniHeading : "",
+      mainHeading: typeof row.mainHeading === "string" ? row.mainHeading : "",
+      designationLabel:
+        typeof row.designationLabel === "string"
+          ? row.designationLabel
+          : "Designation",
+      designationValue:
+        typeof row.designationValue === "string" ? row.designationValue : "",
+      email: typeof row.email === "string" ? row.email : "",
+      phone: typeof row.phone === "string" ? row.phone : "",
+      description: typeof row.description === "string" ? row.description : "",
+      highlights,
+      blockquote: typeof row.blockquote === "string" ? row.blockquote : "",
+      googleReviews:
+        typeof row.googleReviews === "string" ? row.googleReviews : "",
+      trustpilotReviews:
+        typeof row.trustpilotReviews === "string" ? row.trustpilotReviews : "",
+      image: asImage(row.image),
+    };
+  });
+}
 function rows<T>(value: unknown, create: () => T, map: (row: Record<string, unknown>) => T): T[] {
   if (!Array.isArray(value) || value.length === 0) return [create()];
   return value.map((item) => map(item && typeof item === "object" ? item as Record<string, unknown> : {}));
@@ -258,6 +310,9 @@ export function createEmptyEditValues(
     keywords: [""],
     firstTitle: "",
     secondTitle: "",
+    heroMiniHeading: "",
+    heroMainHeading: "",
+    heroDescription: "",
     imageFirst: emptyImage(),
     imageFirstMobile: emptyImage(),
     bannerImage: emptyImage(),
@@ -300,6 +355,9 @@ export function createEmptyEditValues(
     design6Author: "",
     design6MidHeading: "",
     design6MidLink: "",
+    design6LeadershipCards: [createEmptyDesign6LeadershipCard()],
+    design6TeamMiniHeading: "",
+    design6TeamMainHeading: "",
     teamCards: [createEmptyTeamCard()],
     design7Chip: "",
     design7ExploreLink: "",
@@ -375,6 +433,9 @@ export function dtoToEditValues(data: WebpageDto): WebpageEditFormValues {
     keywords: keywords.length > 0 ? keywords : [""],
     firstTitle: data.firstTitle || "",
     secondTitle: data.secondTitle || "",
+    heroMiniHeading: data.heroMiniHeading || "",
+    heroMainHeading: data.heroMainHeading || "",
+    heroDescription: data.heroDescription || "",
     imageFirst: asImage(data.imageFirst),
     imageFirstMobile: asImage(data.imageFirstMobile),
     bannerImage: asImage(data.bannerImage),
@@ -454,6 +515,11 @@ export function dtoToEditValues(data: WebpageDto): WebpageEditFormValues {
     design6Author: data.design6Author || "",
     design6MidHeading: data.design6MidHeading || "",
     design6MidLink: data.design6MidLink || "",
+    design6LeadershipCards: normalizeDesign6LeadershipCards(
+      data.design6LeadershipCards,
+    ),
+    design6TeamMiniHeading: data.design6TeamMiniHeading || "",
+    design6TeamMainHeading: data.design6TeamMainHeading || "",
     teamCards: normalizeTeamCards(data.teamCards),
     design7Chip: data.design7Chip || "",
     design7ExploreLink: data.design7ExploreLink || "",
@@ -535,6 +601,9 @@ export function buildContentPayload(
     keywords: values.keywords.map((k) => k.trim()).filter(Boolean),
     firstTitle: values.firstTitle ?? "",
     secondTitle: values.secondTitle ?? "",
+    heroMiniHeading: values.heroMiniHeading ?? "",
+    heroMainHeading: values.heroMainHeading ?? "",
+    heroDescription: values.heroDescription ?? "",
     imageFirst: normalizeImageForPayload(values.imageFirst),
     imageFirstMobile: normalizeImageForPayload(values.imageFirstMobile),
     bannerImage: normalizeImageForPayload(values.bannerImage),
@@ -581,6 +650,12 @@ export function buildContentPayload(
     design6Author: values.design6Author ?? "",
     design6MidHeading: values.design6MidHeading ?? "",
     design6MidLink: values.design6MidLink ?? "",
+    design6LeadershipCards: values.design6LeadershipCards.map((card) => ({
+      ...card,
+      image: normalizeImageForPayload(card.image),
+    })),
+    design6TeamMiniHeading: values.design6TeamMiniHeading ?? "",
+    design6TeamMainHeading: values.design6TeamMainHeading ?? "",
     teamCards: values.teamCards,
     design7Chip: values.design7Chip ?? "",
     design7ExploreLink: values.design7ExploreLink ?? "",

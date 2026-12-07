@@ -12,7 +12,11 @@ type WebpageSlugPageProps = {
 
 function descriptionFromWebpage(page: StorefrontWebpage): string {
   const candidates: string[] = [];
+  if (page.heroDescription?.trim()) {
+    candidates.push(page.heroDescription.replace(/<[^>]+>/g, " ").trim());
+  }
   if (page.secondTitle?.trim()) candidates.push(page.secondTitle.trim());
+  if (page.heroMainHeading?.trim()) candidates.push(page.heroMainHeading.trim());
   if (page.design9Description?.trim()) {
     candidates.push(page.design9Description.replace(/<[^>]+>/g, " ").trim());
   }

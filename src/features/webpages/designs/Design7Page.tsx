@@ -1,14 +1,30 @@
 // @ts-nocheck — ported from Hotel WebPage.jsx; keep visual parity.
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Quote,
+} from "lucide-react";
+import {
+  AuthorCard,
+  ContentImageFrame,
+  GetInTouchCard,
+  HtmlBlock,
+  ImageDotsCarousel,
+  ShareCard,
+  StaticSidebarCard,
+  WebpageHero,
+  cleanObjectArray,
+  cleanTextArray,
+  formatDate,
   isFilledText,
 } from "@/features/webpages/webpage-shared";
-import { HtmlBlock } from "@/features/webpages/utils/html-block";
 import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
+import Image from "next/image";
 
 
 
@@ -27,34 +43,17 @@ export function Design7Page({ data }: { data: StorefrontWebpage }) {
     "";
 
 return (
-      <div className="min-h-screen bg-background font-semibold text-gray-900">
-        {/* Top Banner */}
-        <div className="relative h-[450px] md:h-[550px] w-full flex items-end pb-10 pl-6 md:pl-20">
-          {designHeaderMobile ? (
-            <div
-              className="absolute inset-0 bg-contain bg-no-repeat bg-center md:hidden"
-              style={{ backgroundImage: `url(${designHeaderMobile})` }}
-            />
-          ) : null}
-          {designHeaderDesktop ? (
-            <div
-              className="absolute inset-0 hidden bg-cover bg-center bg-no-repeat md:block"
-              style={{ backgroundImage: `url(${designHeaderDesktop})` }}
-            />
-          ) : null}
-          {/* <div className="absolute inset-0 bg-black/40"></div> */}
-          <div className="relative z-10 text-white">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 text-white">
-              {data.secondTitle || ""}
-            </h1>
-            <p className="text-md md:text-lg font-semibold text-white">
-              {data.firstTitle || ""}
-            </p>
-          </div>
-        </div>
+      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+        <WebpageHero
+          miniHeading={data.heroMiniHeading}
+          mainHeading={data.heroMainHeading}
+          description={data.heroDescription}
+          desktopImageUrl={designHeaderDesktop}
+          mobileImageUrl={designHeaderMobile}
+        />
 
         {/* Main Content Area */}
-        <div className="mx-auto max-w-7xl md:py-16 py-8 px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           {/* Top Section */}
           <div className="mb-12 max-w-7xl">
             <div className="flex justify-between items-start mb-6">
@@ -87,11 +86,12 @@ return (
             </div>
 
             {isFilledText(data.design7MainHeading) && (
-              <h2 className="text-3xl md:text-4xl font-serif text-gray-800 leading-tight mb-6 max-w-3xl">
+              <h2 className="text-3xl md:text-5xl font-serif text-gray-800 leading-tight mb-6 max-w-3xl">
                 {data.design7MainHeading}
               </h2>
             )}
-            <hr className="my-5 border-gray-300" />
+
+            <hr className="my-10 border-gray-300" />
           </div>
 
           {/* Gallery Grid */}
@@ -100,45 +100,43 @@ return (
               {data.gridCards.map((card, idx) => (
                 <div
                   key={idx}
-                  className="relative group overflow-hidden border border-gray-300 rounded-md bg-gray-100 aspect-3/4"
+                  className="group relative aspect-3/4 bg-gray-100"
                 >
                   {card.image?.url ? (
-                    <Image
-                      src={card.image.url}
-                      alt={card.title || "Gallery card"}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
-                    />
-                  ) : null}
+                    <ContentImageFrame className="absolute inset-0 h-full">
+                      <Image
+                        src={card.image.url}
+                        alt={card.title || "Gallery image"}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover"
+                      />
+                    </ContentImageFrame>
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-gray-400">
+                      No Image
+                    </div>
+                  )}
 
                   {/* Hover Overlay Box */}
-                  <div className="absolute bottom-0 left-0 w-[90%] bg-white p-5 transform translate-y-full transition-transform duration-500 ease-in-out group-hover:translate-y-0 shadow-lg">
+                  <div className="absolute bottom-0 left-0 z-30 w-[90%] bg-white p-5 transform translate-y-full transition-transform duration-500 ease-in-out group-hover:translate-y-0 shadow-lg">
                     {isFilledText(card.chipName) && (
                       <div className="inline-block border border-gray-400 rounded px-3 py-0.5 text-xs font-medium text-gray-600 mb-2">
                         {card.chipName}
                       </div>
                     )}
                     {isFilledText(card.title) && (
-                      card.gallerySlug ? (
-                        <Link
-                          href={`/gallery/${card.gallerySlug}`}
-                          className="block font-serif text-lg text-[#3b438c] hover:text-black"
-                        >
-                          {card.title}
-                        </Link>
-                      ) : (
-                        <span className="block font-serif text-lg text-[#3b438c]">
-                          {card.title}
-                        </span>
-                      )
+                      <a
+                        href={
+                          card.gallerySlug
+                            ? `/gallery/${card.gallerySlug}`
+                            : "#"
+                        }
+                        className="block text-lg font-serif text-[#3b438c] hover:text-black"
+                      >
+                        {card.title}
+                      </a>
                     )}
-                    {isFilledText(card.galleryDescription) ? (
-                      <HtmlBlock
-                        html={card.galleryDescription}
-                        className="mt-2 text-sm text-gray-700"
-                      />
-                    ) : null}
                   </div>
                 </div>
               ))}

@@ -7,6 +7,7 @@ import {
   ImageAssetField,
   Input,
   Label,
+  RichHtmlField,
   SectionCard,
   Select,
   SelectContent,
@@ -14,10 +15,11 @@ import {
   SelectTrigger,
   SelectValue,
   SeoKeywordsField,
-  RichHtmlField,
+  Textarea,
 } from "@/components/admin/cms/webpages/webpage-form-fields";
 import { ClassicArticleSections } from "@/components/admin/cms/webpages/designs/classic-article-sections";
 import { emptyImage } from "@/components/admin/cms/webpages/webpage-form-state";
+import { uploadWebpageImage } from "@/services/api/webpages";
 import type { WebpageEditFormValues } from "@/types/admin/webpages";
 
 /**
@@ -33,6 +35,10 @@ export function Design4Form({
   values: WebpageEditFormValues;
   setValues: React.Dispatch<React.SetStateAction<WebpageEditFormValues>>;
 }) {
+  const uploadInline = async (file: File) => {
+    const uploaded = await uploadWebpageImage(file, webpageId);
+    return uploaded.url;
+  };
   const patch = <K extends keyof WebpageEditFormValues>(
     key: K,
     value: WebpageEditFormValues[K],
@@ -47,6 +53,51 @@ export function Design4Form({
           onTitleLineChange={(v) => patch("titleLine", v)}
           onKeywordsChange={(v) => patch("keywords", v)}
         />
+        <div className="space-y-4">
+          <h3 className="text-base font-semibold">Hero section</h3>
+          <div className="space-y-2">
+            <Label>Mini heading</Label>
+            <Input
+              value={values.heroMiniHeading}
+              onChange={(e) => patch("heroMiniHeading", e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Main heading</Label>
+            <Input
+              value={values.heroMainHeading}
+              onChange={(e) => patch("heroMainHeading", e.target.value)}
+            />
+          </div>
+          <RichHtmlField
+            label="Description"
+            value={values.heroDescription}
+            onChange={(html) => patch("heroDescription", html)}
+            onUploadImage={uploadInline}
+          />
+          <ImageAssetField
+            webpageId={webpageId}
+            inputId="d4-hero-banner"
+            label="Full-width background image (laptop)"
+            value={
+              values.bannerImage?.url
+                ? values.bannerImage
+                : values.imageFirst || emptyImage()
+            }
+            onChange={(v) => patch("bannerImage", v)}
+          />
+          <ImageAssetField
+            webpageId={webpageId}
+            inputId="d4-hero-banner-mobile"
+            label="Full-width background image (mobile)"
+            value={
+              values.bannerImageMobile?.url
+                ? values.bannerImageMobile
+                : values.imageFirstMobile || emptyImage()
+            }
+            onChange={(v) => patch("bannerImageMobile", v)}
+          />
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Main top tag line</Label>
@@ -63,23 +114,8 @@ export function Design4Form({
             />
           </div>
         </div>
-        <ImageAssetField
-         
-          webpageId={webpageId}
-          inputId="d4-image-first"
-          label="Main top image (laptop)"
-          value={values.imageFirst}
-          onChange={(v) => patch("imageFirst", v)}
-        />
-        <ImageAssetField
-         
-          webpageId={webpageId}
-          inputId="d4-image-first-mobile"
-          label="Main top image (mobile)"
-          value={values.imageFirstMobile}
-          onChange={(v) => patch("imageFirstMobile", v)}
-        />
       </SectionCard>
+
       <SectionCard title="Page notices" icon={<Info className="size-4" />}>
         <div className="space-y-4">
           {values.notices.map((row, index) => (
@@ -156,19 +192,20 @@ export function Design4Form({
                   </Select>
                 </div>
               </div>
-              <RichHtmlField
-                webpageId={webpageId}
-                label="Notice description"
-                value={row.description}
-                onChange={(html) => {
-                  const next = [...values.notices];
-                  next[index] = {
-                    ...next[index],
-                    description: html,
-                  };
-                  patch("notices", next);
-                }}
-              />
+              <div className="space-y-2">
+                <Label>Notice description</Label>
+                <Textarea
+                  value={row.description}
+                  onChange={(e) => {
+                    const next = [...values.notices];
+                    next[index] = {
+                      ...next[index],
+                      description: e.target.value,
+                    };
+                    patch("notices", next);
+                  }}
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -294,7 +331,6 @@ export function Design4Form({
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <ImageAssetField
-                 
                   webpageId={webpageId}
                   inputId={`d4-ad-${index}`}
                   label="Banner image"
@@ -323,10 +359,13 @@ export function Design4Form({
         </div>
       </SectionCard>
 
+      {/* Reuse highlights / paragraphs / table / blockquote from classic (variant design3 hides sidebar) */}
       <ClassicArticleSections
         webpageId={webpageId}
         values={values}
         setValues={setValues}
+        variant="design3"
+        includePageSettings={false}
       />
     </>
   );

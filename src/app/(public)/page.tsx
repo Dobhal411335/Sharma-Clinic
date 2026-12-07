@@ -3,6 +3,7 @@ import { OurServices } from "@/components/landing/our-services";
 import { OurServicesGrid } from "@/components/landing/our-services-grid";
 import { BlogGrid } from "@/components/landing/blog-grid";
 import { CookieConsentBanner } from "@/components/landing/cookie-consent-banner";
+import { CornerPopup } from "@/components/landing/corner-popup";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FeatureBenefitsBar } from "@/components/landing/feature-benefits-bar";
 import { HeroSection } from "@/components/landing/hero-section";
@@ -20,6 +21,7 @@ import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
 import { getAboutUsBanner } from "@/features/about-us-banner/about-us-banner.service";
 import { getCollectionBanner } from "@/features/collection-banner/collection-banner.service";
 import { getClinicalConfidence } from "@/features/clinical-confidence/clinical-confidence.service";
+import { getCornerPopup } from "@/features/corner-popup/corner-popup.service";
 import { getCustomerReviews } from "@/features/customer-reviews/customer-reviews.service";
 import {
   getDoctorProfileFacets,
@@ -56,6 +58,7 @@ export default async function HomePage() {
     doctorFacets,
     ourServicesCards,
     marqueeBannerItems,
+    cornerPopup,
   ] = await Promise.all([
     getSocialPosts(),
     getGalleryItems(),
@@ -73,6 +76,7 @@ export default async function HomePage() {
     getDoctorProfileFacets(),
     getOurServicesCards(),
     getMarqueeBannerItems(),
+    getCornerPopup(),
   ]);
 
   return (
@@ -107,6 +111,7 @@ export default async function HomePage() {
       <MarqueeBanner items={marqueeBannerItems} />
       <SocialPostsSection posts={socialPosts} />
       {/* <InsightsQaSection items={landingInsights.qaItems} /> */}
+      <CornerPopup data={cornerPopup} />
       <CookieConsentBanner />
     </div>
   );
