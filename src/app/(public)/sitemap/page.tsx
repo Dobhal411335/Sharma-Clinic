@@ -4,6 +4,8 @@ import { SitemapPageView } from "@/components/sitemap/sitemap-page-view";
 import { pageSeo } from "@/data/site";
 import { getSitemapGroups } from "@/features/sitemap/storefront-sitemap";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: pageSeo.sitemap.title,
   description: pageSeo.sitemap.description,

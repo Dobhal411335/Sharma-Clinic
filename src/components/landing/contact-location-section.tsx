@@ -16,10 +16,18 @@ export function ContactLocationSection() {
     company.googleMapLink?.trim() ||
     company.googleUrl?.trim() ||
     "https://www.google.com/maps/search/?api=1&query=E-16+Har+Gyan+Singh+Arya+Marg+South+Extension+I+New+Delhi+110049";
+  const isEmbedUrl = /google\.com\/maps\/embed/i.test(
+    company.googleMapLink || "",
+  );
+  const embedUrl = isEmbedUrl
+    ? company.googleMapLink!.trim()
+    : `https://maps.google.com/maps?q=${encodeURIComponent(
+      `Sharma Multispeciality Clinic, ${address}`,
+    )}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <section id="contact" className="bg-surface py-16 lg:py-20">
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="mb-12 max-w-2xl">
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             VISIT OR REACH OUT
@@ -86,173 +94,25 @@ export function ContactLocationSection() {
             </div>
           </div>
 
-          {/* Right Architectural Street Map of South Extension I */}
+          {/* Right Live Google Map of South Extension I */}
           <div className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-soft-mint p-6 lg:col-span-6">
-            <div className="relative min-h-[300px] flex-1 overflow-hidden rounded-lg border border-border bg-warm-cream">
-              <svg
-                viewBox="0 0 600 360"
-                className="block h-full w-full object-cover"
-                role="img"
-                aria-label="Street map of Sharma Multispeciality Clinic at E-16, Har Gyan Singh Arya Marg, South Extension I, New Delhi"
-              >
-                <rect width="600" height="360" fill="#F8F6EF" />
-                <rect
-                  x="42"
-                  y="34"
-                  width="110"
-                  height="72"
-                  rx="8"
-                  fill="#E7F2ED"
-                  stroke="#D5E3DC"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="428"
-                  y="218"
-                  width="128"
-                  height="92"
-                  rx="8"
-                  fill="#E7F2ED"
-                  stroke="#D5E3DC"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="195"
-                  y="42"
-                  width="145"
-                  height="68"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#E5EAE6"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="372"
-                  y="42"
-                  width="170"
-                  height="68"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#E5EAE6"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="42"
-                  y="148"
-                  width="120"
-                  height="90"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#E5EAE6"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="195"
-                  y="148"
-                  width="198"
-                  height="106"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#E5EAE6"
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="42"
-                  y="268"
-                  width="350"
-                  height="58"
-                  rx="6"
-                  fill="#FFFFFF"
-                  stroke="#E5EAE6"
-                  strokeWidth="1.5"
-                />
-                <path d="M0 128 H600" stroke="#E5EAE6" strokeWidth="18" />
-                <path d="M0 128 H600" stroke="#FFFFFF" strokeWidth="12" />
-                <path d="M178 0 V360" stroke="#E5EAE6" strokeWidth="16" />
-                <path d="M178 0 V360" stroke="#FFFFFF" strokeWidth="10" />
-                <path d="M408 0 V360" stroke="#E5EAE6" strokeWidth="14" />
-                <path d="M408 0 V360" stroke="#FFFFFF" strokeWidth="8" />
-                <path d="M0 264 H600" stroke="#E5EAE6" strokeWidth="12" />
-                <path d="M0 264 H600" stroke="#FFFFFF" strokeWidth="7" />
-                <text
-                  x="295"
-                  y="132"
-                  textAnchor="middle"
-                  fill="#65716D"
-                  fontFamily="Inter, sans-serif"
-                  fontSize="11"
-                  fontWeight="600"
-                  letterSpacing="0.06em"
-                >
-                  HAR GYAN SINGH ARYA MARG
-                </text>
-                <text
-                  x="178"
-                  y="210"
-                  textAnchor="middle"
-                  transform="rotate(-90 178 210)"
-                  fill="#65716D"
-                  fontFamily="Inter, sans-serif"
-                  fontSize="10"
-                  fontWeight="600"
-                  letterSpacing="0.06em"
-                >
-                  SOUTH EX I BLOCK E
-                </text>
-                <text
-                  x="115"
-                  y="268"
-                  textAnchor="middle"
-                  fill="#65716D"
-                  fontFamily="Inter, sans-serif"
-                  fontSize="10"
-                  fontWeight="600"
-                >
-                  RING ROAD (MAHATMA GANDHI MARG)
-                </text>
-                <circle cx="96" cy="264" r="6" fill="#237C70" />
-                <text
-                  x="108"
-                  y="253"
-                  fill="#173F38"
-                  fontFamily="Inter, sans-serif"
-                  fontSize="10"
-                  fontWeight="600"
-                >
-                  South Extension Metro
-                </text>
-                <text
-                  x="97"
-                  y="74"
-                  textAnchor="middle"
-                  fill="#237C70"
-                  fontFamily="Inter, sans-serif"
-                  fontSize="10"
-                  fontWeight="600"
-                >
-                  Block E Park
-                </text>
-                <circle
-                  cx="294"
-                  cy="186"
-                  r="24"
-                  fill="#237C70"
-                  fillOpacity="0.16"
-                />
-                <path
-                  d="M294 152 C280 152 270 162 270 175 C270 192 294 214 294 214 C294 214 318 192 318 175 C318 162 308 152 294 152 Z"
-                  fill="#173F38"
-                />
-                <circle cx="294" cy="175" r="7" fill="#FFFFFF" />
-              </svg>
+            <div className="relative min-h-[340px] flex-1 overflow-hidden rounded-lg border border-border bg-warm-cream">
+              <iframe
+                title="Sharma Multispeciality Clinic location on Google Maps"
+                src={embedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="block h-full min-h-[340px] w-full border-0"
+              />
 
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-4 rounded-lg border border-border bg-surface/95 px-4 py-3 shadow-sm backdrop-blur-sm sm:right-auto">
+              <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-4 rounded-lg border border-border bg-surface/95 px-4 py-3 shadow-sm backdrop-blur-sm sm:right-auto">
                 <div>
                   <p className="font-display text-[17px] font-semibold leading-tight text-primary">
-                    Sharma Multispeciality Clinic
+                    {company.companyName?.trim() || "Sharma Multispeciality Clinic"}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-on-surface-muted">
-                    E-16, South Extension I, New Delhi 110049
+                  <p className="mt-0.5 line-clamp-1 max-w-[260px] text-[13px] text-on-surface-muted">
+                    {address}
                   </p>
                 </div>
                 <span className="shrink-0 rounded bg-soft-mint px-2.5 py-1 text-[12px] font-semibold text-primary">

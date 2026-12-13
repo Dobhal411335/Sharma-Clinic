@@ -235,46 +235,46 @@ export function Design13ContactSection() {
   };
 
   return (
-    <section className="bg-[#f8f5ee] px-6 py-24 border-t border-[#f7debb] sm:px-10 md:px-16 lg:px-[9%] lg:py-28">
+    <section className="border-t border-border bg-warm-cream px-6 py-24 sm:px-10 md:px-16 lg:px-[9%] lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 md:items-start md:gap-12 lg:gap-16">
         <aside className="order-2 space-y-8 md:order-1">
           <div>
-            <p className="inline-flex items-center gap-3 border-b border-[#bd6d4b] pb-2 font-ui text-[10px] font-bold uppercase tracking-[.2em] text-[#bd6d4b]">
+            <p className="inline-flex items-center gap-3 border-b border-secondary pb-2 font-label text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
               <span className="h-px w-8 bg-current" />
               Reach out
             </p>
-            <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-[.94] tracking-[-.05em] text-[#172d35] sm:text-5xl">
+            <h2 className="mt-5 max-w-xl font-display text-4xl font-bold leading-[1.02] tracking-tight text-primary sm:text-5xl">
               Begin with a{" "}
-              <em className="font-medium text-[#8f6a4d]">quiet hello</em>
+              <em className="font-medium text-secondary">quiet hello</em>
               .
             </h2>
-            <p className="mt-5 max-w-md text-base leading-7 text-[#637179]">
+            <p className="mt-5 max-w-md font-body text-base leading-7 text-on-surface-muted">
               Send us a note or call us if it&apos;s easier. We answer ourselves —
               no bots, no rush.
             </p>
           </div>
           {phones.length > 0 ? (
             <div className="space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#8f6a4d]">
+              <p className="font-label text-[11px] font-bold uppercase tracking-[0.18em] text-secondary">
                 WhatsApp / Call
               </p>
               <ul className="space-y-3">
                 {phones.map((number) => (
                   <li key={number} className="space-y-1">
-                    <p className="text-lg font-medium text-[#172d35]">{number}</p>
-                    <div className="flex flex-wrap gap-3 text-sm text-[#637179]">
+                    <p className="font-title text-lg font-medium text-primary">{number}</p>
+                    <div className="flex flex-wrap gap-3 font-body text-sm text-on-surface-muted">
                       <a
                         href={waHref(number)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 underline-offset-2 hover:text-[#bd6d4b] hover:underline"
+                        className="inline-flex items-center gap-1.5 underline-offset-2 hover:text-secondary hover:underline"
                       >
                         <Phone className="size-3.5" />
                         WhatsApp
                       </a>
                       <a
                         href={telHref(number)}
-                        className="inline-flex items-center gap-1.5 underline-offset-2 hover:text-[#bd6d4b] hover:underline"
+                        className="inline-flex items-center gap-1.5 underline-offset-2 hover:text-secondary hover:underline"
                       >
                         <Phone className="size-3.5" />
                         Call
@@ -288,7 +288,7 @@ export function Design13ContactSection() {
 
           {company.emails.length > 0 ? (
             <div className="space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#8f6a4d]">
+              <p className="font-label text-[11px] font-bold uppercase tracking-[0.18em] text-secondary">
                 Write to us
               </p>
               <ul className="space-y-2">
@@ -296,9 +296,9 @@ export function Design13ContactSection() {
                   <li key={address}>
                     <a
                       href={`mailto:${address}`}
-                      className="inline-flex items-center gap-2 text-[#172d35] underline-offset-2 hover:text-[#bd6d4b] hover:underline"
+                      className="inline-flex items-center gap-2 font-body text-primary underline-offset-2 hover:text-secondary hover:underline"
                     >
-                      <Mail className="size-4 shrink-0 text-[#bd6d4b]" />
+                      <Mail className="size-4 shrink-0 text-secondary" />
                       {address}
                     </a>
                   </li>
@@ -542,7 +542,7 @@ export function Design13ContactSection() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#8f6a4d] px-6 text-sm font-semibold text-white transition hover:bg-[#7a593f] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded bg-primary px-6 font-label text-sm font-semibold text-on-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <Send className="size-4" />
                 {submitting ? "Sending…" : "Send enquiry"}

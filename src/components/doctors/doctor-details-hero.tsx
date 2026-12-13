@@ -60,7 +60,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
         className="border-b border-border bg-warm-cream py-10 lg:py-14"
         aria-labelledby="doctor-details-heading"
       >
-        <div className="mx-auto max-w-[1240px] px-6">
+        <div className="mx-auto max-w-[1400px] px-6">
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-[13px] text-on-surface-muted"
@@ -220,7 +220,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
       {/* About the Doctor + Qualifications */}
       {isFilledText(about) || qualificationCards.length > 0 ? (
         <section className="border-b border-border bg-surface py-14 lg:py-16">
-          <div className="mx-auto flex max-w-[1240px] flex-col gap-10 px-6">
+          <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-6">
             {isFilledText(about) ? (
               <div className="flex flex-col gap-4">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">

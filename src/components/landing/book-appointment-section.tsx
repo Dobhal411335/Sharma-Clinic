@@ -85,7 +85,7 @@ export function BookAppointmentSection({
 
   return (
     <section id="book-appointment" className="bg-warm-cream py-16 lg:py-20">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12">
         {/* Left Info */}
         <div className="flex flex-col gap-6 lg:col-span-5">
           <div>
@@ -175,11 +175,10 @@ export function BookAppointmentSection({
                       if (errors.fullName) setErrors((p) => ({ ...p, fullName: false }));
                     }}
                     placeholder="Enter your full name"
-                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-soft-mint ${
-                      errors.fullName
+                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-soft-mint ${errors.fullName
                         ? "border-error"
                         : "border-border focus:border-secondary"
-                    }`}
+                      }`}
                   />
                   {errors.fullName ? (
                     <span role="alert" className="text-[13px] text-error">
@@ -202,11 +201,10 @@ export function BookAppointmentSection({
                       if (errors.phone) setErrors((p) => ({ ...p, phone: false }));
                     }}
                     placeholder="+91 98XXX XXXXX"
-                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-soft-mint ${
-                      errors.phone
+                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-soft-mint ${errors.phone
                         ? "border-error"
                         : "border-border focus:border-secondary"
-                    }`}
+                      }`}
                   />
                   {errors.phone ? (
                     <span role="alert" className="text-[13px] text-error">
@@ -253,11 +251,10 @@ export function BookAppointmentSection({
                       if (errors.speciality)
                         setErrors((p) => ({ ...p, speciality: false }));
                     }}
-                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${
-                      errors.speciality
+                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${errors.speciality
                         ? "border-error"
                         : "border-border focus:border-secondary"
-                    }`}
+                      }`}
                   >
                     <option value="">Choose a speciality</option>
                     {specialityOptions.map((item) => (
@@ -306,11 +303,10 @@ export function BookAppointmentSection({
                       if (errors.preferredDate)
                         setErrors((p) => ({ ...p, preferredDate: false }));
                     }}
-                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${
-                      errors.preferredDate
+                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${errors.preferredDate
                         ? "border-error"
                         : "border-border focus:border-secondary"
-                    }`}
+                      }`}
                   />
                   {errors.preferredDate ? (
                     <span role="alert" className="text-[13px] text-error">
@@ -331,11 +327,10 @@ export function BookAppointmentSection({
                       if (errors.timeSlot)
                         setErrors((p) => ({ ...p, timeSlot: false }));
                     }}
-                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${
-                      errors.timeSlot
+                    className={`w-full rounded border bg-surface px-4 py-2.5 text-[15px] text-on-surface focus:outline-none focus:ring-2 focus:ring-soft-mint ${errors.timeSlot
                         ? "border-error"
                         : "border-border focus:border-secondary"
-                    }`}
+                      }`}
                   >
                     <option value="">Select slot</option>
                     {TIME_SLOTS.map((slot) => (

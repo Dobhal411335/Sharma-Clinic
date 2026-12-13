@@ -111,7 +111,7 @@ export function MonthlyAvailabilitySection({
       id="availability"
       className="border-t border-border bg-warm-cream py-16 lg:py-20"
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
@@ -136,11 +136,10 @@ export function MonthlyAvailabilitySection({
               role="tab"
               aria-selected={viewMode === "calendar"}
               onClick={() => setViewMode("calendar")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
-                viewMode === "calendar"
+              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${viewMode === "calendar"
                   ? "bg-primary text-on-primary"
                   : "text-on-surface hover:bg-soft-mint"
-              }`}
+                }`}
             >
               Calendar View
             </button>
@@ -149,11 +148,10 @@ export function MonthlyAvailabilitySection({
               role="tab"
               aria-selected={viewMode === "doctor"}
               onClick={() => setViewMode("doctor")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
-                viewMode === "doctor"
+              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${viewMode === "doctor"
                   ? "bg-primary text-on-primary"
                   : "text-on-surface hover:bg-soft-mint"
-              }`}
+                }`}
             >
               Doctor View
             </button>
@@ -231,11 +229,10 @@ export function MonthlyAvailabilitySection({
                       key={iso}
                       type="button"
                       onClick={() => setSelectedDate(iso)}
-                      className={`flex flex-col items-center gap-1 rounded-lg p-2 text-[12px] font-semibold transition-colors ${
-                        isSelected
+                      className={`flex flex-col items-center gap-1 rounded-lg p-2 text-[12px] font-semibold transition-colors ${isSelected
                           ? "bg-primary text-on-primary"
                           : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
-                      }`}
+                        }`}
                     >
                       <span>{day}</span>
                       <span
@@ -292,10 +289,10 @@ export function MonthlyAvailabilitySection({
                   onChange={(e) =>
                     setSelectedTime(
                       e.target.value as
-                        | "all"
-                        | "morning"
-                        | "afternoon"
-                        | "evening",
+                      | "all"
+                      | "morning"
+                      | "afternoon"
+                      | "evening",
                     )
                   }
                   aria-label="Time of day filter"
@@ -325,10 +322,10 @@ export function MonthlyAvailabilitySection({
                           : selectedTime === "evening"
                             ? DEFAULT_EVENING
                             : [
-                                ...DEFAULT_MORNING,
-                                ...DEFAULT_AFTERNOON,
-                                ...DEFAULT_EVENING.slice(0, 1),
-                              ];
+                              ...DEFAULT_MORNING,
+                              ...DEFAULT_AFTERNOON,
+                              ...DEFAULT_EVENING.slice(0, 1),
+                            ];
 
                     return (
                       <div

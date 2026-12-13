@@ -59,15 +59,15 @@ export function Design7GalleryPage({
     galleryCard.chipName || webpage.design7Chip || "News & Insight";
 
   return (
-    <div className="min-h-screen bg-background font-geist text-gray-900">
+    <div className="min-h-screen bg-warm-cream text-on-surface">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <div className="inline-block rounded-full border border-gray-400 px-4 py-1 text-sm font-medium text-gray-600">
+          <div className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-wider text-primary uppercase">
             {chipLabel}
           </div>
           <Link
             href={`/${webpage.slug}`}
-            className="flex items-center gap-1 rounded-md border border-gray-200 bg-white px-4 py-1 text-sm font-semibold text-gray-700 hover:text-black"
+            className="inline-flex items-center gap-1.5 rounded border border-primary bg-surface px-4 py-2 font-label text-sm font-semibold text-primary transition-colors hover:bg-soft-mint"
           >
             Back To Gallery
             <svg
@@ -87,46 +87,46 @@ export function Design7GalleryPage({
         </div>
 
         <div className="mb-12">
-          <h1 className="mb-8 max-w-3xl font-serif text-3xl leading-tight text-gray-800 md:text-5xl">
+          <h1 className="mb-8 max-w-3xl font-display text-3xl leading-tight font-bold text-primary md:text-5xl">
             {galleryCard.title || "Gallery"}
           </h1>
 
-          <div className="mb-4 flex items-center justify-end text-sm font-semibold text-gray-800">
+          <div className="mb-4 flex items-center justify-end font-label text-sm font-semibold text-primary">
             {isFilledText(galleryCard.galleryDate) ? (
               <span className="mr-3">Date : {galleryCard.galleryDate}</span>
             ) : null}
             {isFilledText(galleryCard.galleryDate) &&
             isFilledText(galleryCard.postedBy) ? (
-              <span className="mx-2">|</span>
+              <span className="mx-2 text-outline">|</span>
             ) : null}
             {isFilledText(galleryCard.postedBy) ? (
               <span className="ml-3">Posted By : {galleryCard.postedBy}</span>
             ) : null}
           </div>
 
-          <hr className="mb-8 border-gray-300" />
+          <hr className="mb-8 border-border" />
 
           {isFilledText(galleryCard.galleryDescription) ? (
             <HtmlBlock
               html={galleryCard.galleryDescription}
-              className="max-w-2xl text-lg text-gray-600"
+              className="max-w-2xl font-body text-lg text-on-surface-muted"
             />
           ) : null}
         </div>
 
         <div className="mb-20">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-gray-200 group md:col-span-1 md:row-span-2 md:min-h-[420px] md:aspect-auto">
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-soft-mint md:col-span-1 md:row-span-2 md:aspect-auto md:min-h-[420px]">
               {galleryCard.image?.url ? (
                 <Image
                   src={galleryCard.image.url}
                   alt={galleryCard.title || "Main gallery"}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-gray-400">
+                <div className="flex h-full w-full items-center justify-center text-on-surface-muted">
                   Main Image
                 </div>
               )}
@@ -134,7 +134,7 @@ export function Design7GalleryPage({
                 <button
                   type="button"
                   onClick={() => setShowGallery(true)}
-                  className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-all hover:bg-black/80"
+                  className="absolute bottom-4 left-4 flex cursor-pointer items-center gap-2 rounded bg-primary/90 px-3.5 py-2 font-label text-xs font-semibold text-on-primary backdrop-blur-sm transition-colors hover:bg-secondary"
                 >
                   <svg
                     className="h-4 w-4"

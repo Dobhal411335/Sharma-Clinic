@@ -10,31 +10,34 @@ type SitemapPageViewProps = {
 
 export function SitemapPageView({ groups }: SitemapPageViewProps) {
   return (
-    <section className="bg-white" aria-labelledby="sitemap-heading">
-      <div className="container-page section-space sm:py-16 lg:py-20">
-        <nav className="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground">
+    <section className="bg-warm-cream" aria-labelledby="sitemap-heading">
+      <div className="container-page section-space py-12 sm:py-16 lg:py-20">
+        <nav className="mb-8 font-body text-sm text-on-surface-muted" aria-label="Breadcrumb">
+          <Link href="/" className="transition-colors hover:text-primary">
             Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-foreground">Sitemap</span>
+          <span className="font-medium text-primary">Sitemap</span>
         </nav>
 
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
+          <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
             Explore
-          </p>
+          </span>
           <h1
             id="sitemap-heading"
-            className="mt-5 text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+            className="mt-4 font-display text-4xl leading-[1.05] font-bold tracking-tight text-primary sm:text-5xl"
           >
             Sitemap
           </h1>
-          <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-          <p className="mt-5 text-base leading-relaxed text-[#34475c]">
-            Public pages for the clinic, including doctors, articles, and company information.
+          <div className="mt-5 h-1 w-20 rounded bg-primary" />
+          <p className="mt-5 font-body text-base leading-relaxed text-on-surface-muted">
+            Public pages for the clinic, including doctors, articles, and clinic information.
           </p>
-          <Button className="mt-6 py-5" asChild>
+          <Button
+            className="mt-6 rounded bg-primary px-6 py-5 font-label text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-secondary"
+            asChild
+          >
             <a href="/sitemap.xml" download="sitemap.xml">
               <Download aria-hidden />
               Download sitemap.xml
@@ -42,21 +45,25 @@ export function SitemapPageView({ groups }: SitemapPageViewProps) {
           </Button>
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div className="mt-12 grid gap-8 lg:grid-cols-2">
           {groups.map((group) => (
-            <section key={group.title} aria-labelledby={`sitemap-${group.title}`}>
+            <section
+              key={group.title}
+              aria-labelledby={`sitemap-${group.title}`}
+              className="rounded-xl border border-border bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-7"
+            >
               <h2
                 id={`sitemap-${group.title}`}
-                className="text-lg font-semibold text-[#17283d]"
+                className="border-b border-border pb-3 font-title text-lg font-semibold text-primary"
               >
                 {group.title}
               </h2>
               <ul className="mt-4 columns-1 gap-x-8 sm:columns-2">
                 {group.links.map((link) => (
-                  <li key={link.href} className="mb-2 break-inside-avoid">
+                  <li key={link.href} className="mb-2.5 break-inside-avoid">
                     <Link
                       href={link.href}
-                      className="text-md text-[#34475c] underline-offset-4 hover:text-primary hover:underline"
+                      className="font-body text-sm text-on-surface-muted underline-offset-4 transition-colors hover:text-secondary hover:underline"
                     >
                       {link.label}
                     </Link>

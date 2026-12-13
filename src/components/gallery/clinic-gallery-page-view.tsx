@@ -65,7 +65,7 @@ export function ClinicGalleryPageView() {
       } else if (lightboxIndex !== null && e.key === "ArrowLeft") {
         setLightboxIndex(
           (lightboxIndex - 1 + CLINIC_GALLERY_ITEMS.length) %
-            CLINIC_GALLERY_ITEMS.length,
+          CLINIC_GALLERY_ITEMS.length,
         );
       } else if (lightboxIndex !== null && e.key === "ArrowRight") {
         setLightboxIndex((lightboxIndex + 1) % CLINIC_GALLERY_ITEMS.length);
@@ -79,7 +79,7 @@ export function ClinicGalleryPageView() {
     <div id="gallery-main">
       {/* Breadcrumb & Hero */}
       <section className="border-b border-border bg-warm-cream py-12 lg:py-16">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-5 px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-5 px-6">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-[13px] text-on-surface-muted"
@@ -119,7 +119,7 @@ export function ClinicGalleryPageView() {
 
       {/* Category Filters & Full Asymmetric Gallery Grid */}
       <section className="bg-surface py-14 lg:py-16">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
           <div
             className="flex flex-wrap items-center gap-2.5"
             role="tablist"
@@ -137,11 +137,10 @@ export function ClinicGalleryPageView() {
                     setActiveCategory(cat.id);
                     setLimit(8);
                   }}
-                  className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors ${
-                    isActive
+                  className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors ${isActive
                       ? "bg-primary text-on-primary"
                       : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint"
-                  }`}
+                    }`}
                 >
                   {cat.label}
                 </button>
@@ -241,7 +240,7 @@ export function ClinicGalleryPageView() {
 
       {/* Clinic Walkthrough Video Section */}
       <section className="border-t border-border bg-warm-cream py-16">
-        <div className="mx-auto max-w-[1240px] px-6">
+        <div className="mx-auto max-w-[1400px] px-6">
           <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-2xl border border-border bg-surface p-8 shadow-sm lg:grid-cols-12">
             <div className="flex flex-col items-start gap-3 lg:col-span-5">
               <span className="rounded-sm bg-soft-mint px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
@@ -346,7 +345,7 @@ export function ClinicGalleryPageView() {
                 onClick={() =>
                   setLightboxIndex(
                     ((lightboxIndex ?? 0) - 1 + CLINIC_GALLERY_ITEMS.length) %
-                      CLINIC_GALLERY_ITEMS.length,
+                    CLINIC_GALLERY_ITEMS.length,
                   )
                 }
                 aria-label="Previous image"

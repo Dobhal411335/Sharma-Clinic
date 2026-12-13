@@ -123,6 +123,7 @@ export default async function HomePage() {
       <ClinicGallerySection />
       {/* Section 12: Instagram / Social Media */}
       <SocialPostsSection posts={socialPosts} />
+      <MarqueeBanner items={marqueeBannerItems} />
 
       {/* Section 13: Contact and Clinic Location */}
       <ContactLocationSection />
@@ -137,7 +138,6 @@ export default async function HomePage() {
       /> */}
       {/* <StyleGallery items={galleryItems} /> */}
       {/* <CollectionBannerSection banner={collectionBanner} /> */}
-      <MarqueeBanner items={marqueeBannerItems} />
       <CornerPopup data={cornerPopup} />
       <CookieConsentBanner />
     </div>

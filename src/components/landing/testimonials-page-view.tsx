@@ -12,7 +12,7 @@ function QuoteMark() {
     <svg
       aria-hidden
       viewBox="0 0 64 48"
-      className="h-9 w-9 text-[#1b2744] transition-transform duration-300 group-hover:scale-110"
+      className="h-9 w-9 text-secondary transition-transform duration-300 ease-out group-hover:scale-110"
     >
       <path
         fill="currentColor"
@@ -31,24 +31,24 @@ function TestimonialCard({ review }: { review: CustomerReview }) {
     .join("");
 
   return (
-    <figure className="group flex h-full flex-col rounded-[1.75rem] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 sm:p-8">
+    <figure className="group flex h-full flex-col rounded-xl border border-border bg-surface p-7 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md sm:p-8">
       <QuoteMark />
-      <blockquote className="mt-6 flex-1 text-base leading-relaxed text-[#1b2744] sm:text-[1.05rem]">
+      <blockquote className="mt-6 flex-1 font-body text-base leading-relaxed text-on-surface sm:text-[1.05rem]">
         “{review.description}”
       </blockquote>
-      <figcaption className="mt-8 flex items-center gap-3">
-        <Avatar size="lg" className="ring-2 ring-white">
+      <figcaption className="mt-8 flex items-center gap-3 border-t border-border pt-5">
+        <Avatar size="lg" className="overflow-hidden ring-2 ring-soft-mint transition-transform duration-300 ease-out group-hover:scale-105">
           <AvatarImage src={review.imageUrl} alt={review.customerName} />
-          <AvatarFallback className="bg-white text-xs font-semibold text-[#1b2744]">
+          <AvatarFallback className="bg-soft-mint text-xs font-semibold text-primary">
             {initials || "CU"}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold tracking-[0.08em] text-[#1b2744] uppercase">
+          <p className="truncate font-label text-sm font-bold tracking-[0.06em] text-primary uppercase">
             {review.customerName}
           </p>
           {review.designation ? (
-            <p className="truncate text-sm text-[#6d7585]">{review.designation}</p>
+            <p className="truncate font-body text-sm text-on-surface-muted">{review.designation}</p>
           ) : null}
         </div>
       </figcaption>
@@ -58,31 +58,31 @@ function TestimonialCard({ review }: { review: CustomerReview }) {
 
 export function TestimonialsPageView({ reviews }: TestimonialsPageViewProps) {
   return (
-    <section className="bg-[#f8f5ee]" aria-labelledby="all-testimonials-heading">
+    <section className="bg-warm-cream" aria-labelledby="all-testimonials-heading">
       <div className="container-page section-space py-12 sm:py-16 lg:py-20">
-        <nav className="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground">
+        <nav className="mb-8 font-body text-sm text-on-surface-muted" aria-label="Breadcrumb">
+          <Link href="/" className="transition-colors hover:text-primary">
             Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-foreground">Testimonials</span>
+          <span className="font-medium text-primary">Testimonials</span>
         </nav>
 
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
+          <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
             Community voices
-          </p>
+          </span>
           <h1
             id="all-testimonials-heading"
-            className="mt-5 text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+            className="mt-4 font-display text-4xl leading-[1.05] font-bold tracking-tight text-primary sm:text-5xl"
           >
-            What our customers say
+            What our patients say
           </h1>
-          <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+          <div className="mt-5 h-1 w-20 rounded bg-primary" />
         </div>
 
         {reviews.length === 0 ? (
-          <p className="mt-12 text-base text-[#657487]">No testimonials to show yet.</p>
+          <p className="mt-12 font-body text-base text-on-surface-muted">No testimonials to show yet.</p>
         ) : (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review) => (

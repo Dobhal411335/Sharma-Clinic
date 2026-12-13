@@ -53,7 +53,7 @@ function LeaderDescription({ html }: { html: string }) {
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#c7923e] hover:underline lg:hidden"
+          className="mt-2 inline-flex items-center gap-1 font-label text-xs font-semibold text-secondary hover:underline lg:hidden"
           aria-expanded={expanded}
         >
           <span>{expanded ? "Read less" : "Read more"}</span>
@@ -181,48 +181,48 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                       <div>
                         {isFilledText(leader.miniHeading) && (
                           <div className="flex items-center gap-3">
-                            <p className="text-base font-semibold text-[#c7923e]">
+                            <p className="font-label text-sm font-semibold uppercase tracking-wider text-secondary">
                               {leader.miniHeading}
                             </p>
                             <span
-                              className="h-px w-20 bg-[#c7923e]/60"
+                              className="h-px w-20 bg-secondary/50"
                               aria-hidden="true"
                             />
                           </div>
                         )}
 
                         {isFilledText(leader.mainHeading) && (
-                          <h2 className="mt-1 text-3xl font-bold tracking-tight text-[#0d2f36] sm:text-4xl lg:text-[42px]">
+                          <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl lg:text-[42px]">
                             {leader.mainHeading}
                           </h2>
                         )}
 
                         {isFilledText(leader.designationValue) && (
-                          <p className="mt-2 text-[15px] font-semibold text-[#172d35]">
+                          <p className="mt-2 font-body text-[15px] font-semibold text-on-surface">
                             {isFilledText(leader.designationLabel)
                               ? `${leader.designationLabel} : `
                               : ""}
-                            <span className="font-medium">
+                            <span className="font-medium text-on-surface-muted">
                               {leader.designationValue}
                             </span>
                           </p>
                         )}
 
                         {(isFilledText(leader.email) || isFilledText(leader.phone)) && (
-                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-[#c7923e]">
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-body text-sm font-medium text-secondary">
                             {isFilledText(leader.email) && (
                               <a
                                 href={`mailto:${leader.email.trim()}`}
                                 className="inline-flex items-center gap-2 hover:underline"
                               >
-                                <Mail className="size-4 text-[#172d35]" />
+                                <Mail className="size-4 text-primary" />
                                 <span>{leader.email}</span>
                               </a>
                             )}
                             {isFilledText(leader.email) &&
                               isFilledText(leader.phone) && (
                                 <span
-                                  className="hidden h-4 w-px bg-[#c7923e]/50 sm:inline-block"
+                                  className="hidden h-4 w-px bg-border sm:inline-block"
                                   aria-hidden="true"
                                 />
                               )}
@@ -231,7 +231,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                                 href={`tel:${leader.phone.replace(/[^0-9+]/g, "")}`}
                                 className="inline-flex items-center gap-2 hover:underline"
                               >
-                                <Phone className="size-4 text-[#172d35]" />
+                                <Phone className="size-4 text-primary" />
                                 <span>{leader.phone}</span>
                               </a>
                             )}
@@ -244,7 +244,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                           {highlights.map((tag, hIdx) => (
                             <span
                               key={hIdx}
-                              className="inline-flex items-center justify-center rounded-md border border-[#d6b36a] bg-white/85 px-5 py-2 text-center text-xs font-medium text-[#172d35] shadow-2xs"
+                              className="inline-flex items-center justify-center rounded-sm border border-border bg-soft-mint px-5 py-2 text-center font-label text-xs font-semibold text-primary"
                             >
                               {tag}
                             </span>
@@ -261,21 +261,21 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                     {/* Overlapping Blockquote & Clients Reviews Card */}
                     {hasQuoteOrReviews && (
                       <div
-                        className={`relative z-20 rounded-2xl border border-white/80 bg-[#e8e8f4] p-5 shadow-sm sm:p-6 lg:mb-4 `}
+                        className="relative z-20 rounded-xl border border-border bg-soft-mint p-5 shadow-sm sm:p-6 lg:mb-4"
                       >
                         <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_auto]">
                           <div>
                             {isFilledText(leader.blockquote) && (
                               <>
                                 <span
-                                  className="block font-serif text-5xl leading-none text-[#c7923e]"
+                                  className="block font-serif text-5xl leading-none text-secondary"
                                   aria-hidden="true"
                                 >
                                   &ldquo;
                                 </span>
                                 <HtmlBlock
                                   html={leader.blockquote}
-                                  className="text-base font-medium leading-relaxed text-[#172d35] sm:text-lg [&_p+p]:mt-2"
+                                  className="font-body text-base font-medium leading-relaxed text-primary sm:text-lg [&_p+p]:mt-2"
                                 />
                               </>
                             )}
@@ -283,38 +283,38 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
 
                           {isFilledText(leader.blockquote) && hasReviews && (
                             <div
-                              className="hidden h-28 w-px bg-[#d6b36a]/60 md:block"
+                              className="hidden h-28 w-px bg-outline md:block"
                               aria-hidden="true"
                             />
                           )}
 
                           {hasReviews && (
                             <div className="flex min-w-[200px] flex-col gap-2.5">
-                              <p className="text-center text-xs font-bold uppercase tracking-wider text-[#172d35]">
+                              <p className="text-center font-label text-xs font-bold uppercase tracking-wider text-primary">
                                 CLIENTS REVIEWS
                               </p>
                               {googleCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="rounded-lg border border-border bg-surface px-4 py-2.5 text-center shadow-2xs">
                                   <div className="flex items-center justify-center gap-2">
                                     <GoogleGIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-primary">
                                       {googleCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 font-label text-[10px] font-semibold uppercase tracking-wider text-on-surface-muted">
                                     GOOGLE REVIEWS
                                   </p>
                                 </div>
                               )}
                               {trustpilotCount && (
-                                <div className="rounded-xl border border-[#e5cfa0] bg-[#fdfaf3] px-4 py-2.5 text-center shadow-2xs">
+                                <div className="rounded-lg border border-border bg-surface px-4 py-2.5 text-center shadow-2xs">
                                   <div className="flex items-center justify-center gap-2">
                                     <TrustpilotStarIcon className="size-5" />
-                                    <span className="text-xl font-bold text-[#172d35]">
+                                    <span className="text-xl font-bold text-primary">
                                       {trustpilotCount}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#4b5563]">
+                                  <p className="mt-0.5 font-label text-[10px] font-semibold uppercase tracking-wider text-on-surface-muted">
                                     TRUSTPILOT REVIEWS
                                   </p>
                                 </div>
@@ -371,16 +371,16 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
             isFilledText(data.design6TeamMainHeading)) && (
             <div>
               {isFilledText(data.design6TeamMiniHeading) && (
-                <p className="inline-flex items-center gap-3 border-b border-[#c7923e]/60 pb-2 text-sm font-semibold uppercase tracking-[0.14em] text-[#c7923e]">
+                <p className="inline-flex items-center gap-3 border-b border-secondary/60 pb-2 font-label text-sm font-semibold uppercase tracking-[0.14em] text-secondary">
                   <span
-                    className="h-px w-8 bg-[#c7923e]"
+                    className="h-px w-8 bg-secondary"
                     aria-hidden="true"
                   />
                   {data.design6TeamMiniHeading}
                 </p>
               )}
               {isFilledText(data.design6TeamMainHeading) && (
-                <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-[#0d2f36] sm:text-4xl">
+                <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-tight text-primary sm:text-4xl">
                   {data.design6TeamMainHeading}
                 </h2>
               )}
@@ -392,7 +392,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
               {teamMembers.map((card, idx) => (
                 <article
                   key={idx}
-                  className="group relative overflow-hidden rounded-2xl border border-[#c7923e]/70 bg-[#0a363c] shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                  className="group relative overflow-hidden rounded-xl border border-border bg-primary shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
                 >
                   <div className="relative aspect-[3/3.6] overflow-hidden">
                     {card.image?.url ? (
@@ -401,29 +401,23 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                         alt={card.name || "Team member"}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-[#0a363c] text-sm text-white/50">
+                      <div className="flex h-full w-full items-center justify-center bg-primary text-sm text-soft-mint/60">
                         No Image
                       </div>
                     )}
 
-                    {/* Thin white border inside and on top of image */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-2.5 z-10 rounded-xl border border-white/60 transition-colors duration-300 group-hover:border-white"
-                    />
-
                     {/* Bottom gradient + Name & Designation */}
-                    <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#07292e] via-[#07292e]/75 to-transparent px-4 pb-5 pt-14 text-center">
+                    <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-primary via-primary/75 to-transparent px-4 pb-5 pt-14 text-center">
                       {isFilledText(card.name) && (
-                        <h3 className="text-base font-bold text-white">
+                        <h3 className="font-title text-base font-bold text-on-primary">
                           {card.name}
                         </h3>
                       )}
                       {isFilledText(card.designation) && (
-                        <p className="mt-0.5 text-xs text-white/85">
+                        <p className="mt-0.5 font-body text-xs text-soft-mint">
                           {card.designation}
                         </p>
                       )}

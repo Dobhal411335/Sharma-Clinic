@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { DoctorShowcaseCard } from "@/components/doctors/doctor-showcase-card";
@@ -43,7 +43,7 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
       className="border-t border-border bg-surface py-16 lg:py-20"
       aria-labelledby="our-doctors-heading"
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
@@ -66,7 +66,7 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
             className="inline-flex items-center gap-2 self-start rounded-lg border border-border bg-warm-cream px-5 py-2.5 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint lg:self-end"
           >
             <span>View All Doctors</span>
-            <ArrowRight className="h-4 w-4 text-secondary" aria-hidden="true" />
+            <ArrowUpRight className="h-4 w-4 text-secondary" aria-hidden="true" />
           </Link>
         </div>
 

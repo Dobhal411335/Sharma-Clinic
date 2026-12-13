@@ -64,7 +64,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
   return (
     <>
-      <article className="bg-[#f8f5ee]">
+      <article className="bg-warm-cream">
         <div className="container-page section-space py-12 sm:py-16 lg:py-20">
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.55fr)] lg:gap-10">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -82,58 +82,58 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
             </div>
 
             <div className="min-w-0 space-y-6">
-              <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(40,30,20,0.04)] sm:p-8 lg:p-10">
+              <div className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8 lg:p-10">
                 <nav
-                  className="text-sm font-medium text-[#7a858b]"
+                  className="font-body text-sm font-medium text-on-surface-muted"
                   aria-label="Breadcrumb"
                 >
                   <Link
                     href="/"
-                    className="transition-colors hover:text-[#1d262b] underline decoration-[#c97852] decoration-1 underline-offset-4"
+                    className="underline decoration-secondary decoration-1 underline-offset-4 transition-colors hover:text-primary"
                   >
                     Home
                   </Link>
                   <span className="mx-2">/</span>
                   <Link
                     href="/blog"
-                    className="transition-colors hover:text-[#1d262b] underline decoration-[#c97852] decoration-1 underline-offset-4"
+                    className="underline decoration-secondary decoration-1 underline-offset-4 transition-colors hover:text-primary"
                   >
                     Blog
                   </Link>
                   <span className="mx-2">/</span>
-                  <span className="text-[#1d262b]">{post.title}</span>
+                  <span className="font-medium text-primary">{post.title}</span>
                 </nav>
 
-                <p className="mt-6 text-[11px] font-semibold tracking-[0.16em] text-[#c97852] uppercase">
+                <span className="mt-6 inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-[11px] font-semibold tracking-[0.75px] text-primary uppercase">
                   {post.category}
-                </p>
-                <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#1d262b] sm:text-4xl sm:leading-tight">
+                </span>
+                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl sm:leading-tight">
                   {post.title}
                 </h1>
-                <p className="mt-3 text-sm tracking-wide text-[#6d787e] uppercase">
+                <p className="mt-3 font-body text-sm tracking-wide text-on-surface-muted uppercase">
                   {formatBlogDate(post.publishedAt)}
                   {post.createdBy ? ` · ${post.createdBy}` : ""}
                 </p>
 
-                <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-md bg-[#f3ebe1]">
+                <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-lg border border-border bg-soft-mint">
                   <Image
                     src={imageSrc}
                     alt={post.title}
                     fill
                     priority
-                    className="rounded-md object-cover"
+                    className="object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
                     sizes="(max-width: 1024px) 100vw, 70vw"
                   />
                 </div>
 
                 {post.blockquote ? (
-                  <blockquote className="mt-8 flex items-start gap-4 rounded-2xl bg-[#f7f1ea] px-6 py-7 sm:gap-5 sm:px-8 sm:py-8">
+                  <blockquote className="mt-8 flex items-start gap-4 rounded-xl border border-border bg-soft-mint px-6 py-7 sm:gap-5 sm:px-8 sm:py-8">
                     <Quote
-                      className="mt-0.5 size-7 shrink-0 text-[#c97852] sm:size-8"
+                      className="mt-0.5 size-7 shrink-0 text-secondary sm:size-8"
                       strokeWidth={2.25}
                       aria-hidden
                     />
-                    <p className="text-base leading-snug font-semibold text-[#1d262b] sm:text-lg">
+                    <p className="font-title text-base leading-snug font-semibold text-primary sm:text-lg">
                       {formatBlockquoteText(post.blockquote)}
                     </p>
                   </blockquote>
@@ -143,11 +143,11 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
                 {post.description ? (
                   <div
-                    className="rich-html mt-8 max-w-none text-sm leading-relaxed text-[#6d787e] sm:text-base [&_a]:text-[#c97852] [&_h1]:text-[#1d262b] [&_h2]:text-[#1d262b] [&_h3]:text-[#1d262b] [&_img]:rounded-md [&_strong]:text-[#1d262b]"
+                    className="rich-html mt-8 max-w-none font-body text-sm leading-relaxed text-on-surface-muted sm:text-base [&_a]:text-secondary [&_h1]:text-primary [&_h2]:text-primary [&_h3]:text-primary [&_img]:rounded-md [&_strong]:text-primary"
                     dangerouslySetInnerHTML={{ __html: post.description }}
                   />
                 ) : (
-                  <p className="mt-8 text-sm text-[#6d787e]">
+                  <p className="mt-8 font-body text-sm text-on-surface-muted">
                     This article does not have content yet.
                   </p>
                 )}

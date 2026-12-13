@@ -146,7 +146,7 @@ const WebpageHeroMini = ({
 }) =>
   children ? (
     <p
-      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[15px] font-bold uppercase tracking-[.2em] ${light ? "border-[#e6a276] text-[#e6a276]" : "border-[#c96e42] text-[#c96e42]"}`}
+      className={`inline-flex items-center gap-3 border-b pb-2 font-label text-xs font-semibold uppercase tracking-[0.2em] ${light ? "border-soft-mint/60 text-soft-mint" : "border-secondary text-secondary"}`}
     >
       <span className="h-px w-9 bg-current" aria-hidden="true" />
       {children}
@@ -165,7 +165,7 @@ const WebpageHeroCopy = ({
   isFilledText(html) ? (
     <HtmlBlock
       html={html!}
-      className={`${light ? "!text-white [&_p]:!text-white" : "text-[#637179]"} [&_p]:leading-7 ${className}`}
+      className={`${light ? "!text-on-primary [&_p]:!text-soft-mint" : "text-on-surface-muted"} [&_p]:leading-7 ${className}`}
     />
   ) : null;
 
@@ -190,7 +190,7 @@ const WebpageHero = ({
   const hasHeroImage = Boolean(bannerImageDesktop || bannerImageMobile);
 
   return (
-    <section className="relative flex min-h-screen items-end overflow-hidden bg-[#102a33] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+    <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-primary px-6 py-20 text-on-primary sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
       {hasHeroImage ? (
         <>
           {bannerImageMobile ? (
@@ -207,18 +207,18 @@ const WebpageHero = ({
           ) : null}
         </>
       ) : null}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,35,44,.96)_0%,rgba(10,35,44,.72)_45%,rgba(10,35,44,.2)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(23,63,56,0.94)_0%,rgba(23,63,56,0.72)_45%,rgba(23,63,56,0.25)_100%)]" />
       <div className="relative max-w-4xl pb-2 lg:pb-8">
         <WebpageHeroMini light>{miniHeading}</WebpageHeroMini>
         {isFilledText(mainHeading) ? (
-          <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] lg:text-[clamp(4.5rem,7vw,5rem)]">
+          <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-[clamp(3.25rem,5.5vw,4.5rem)]">
             {mainHeading}
           </h1>
         ) : null}
         <WebpageHeroCopy
           html={description}
           light
-          className="mt-8 max-w-xl text-md text-white"
+          className="mt-8 max-w-xl text-base text-soft-mint"
         />
       </div>
     </section>
@@ -234,15 +234,11 @@ const ContentImageFrame = ({
 }) => (
   <div
     className={cn(
-      "group relative overflow-hidden rounded-2xl shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(23,45,53,.18)]",
+      "group relative overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md",
       className,
     )}
   >
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-3 z-20 rounded-xl border-2 border-white/95 transition-opacity duration-500 group-hover:border-white"
-    />
-    <div className="[&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-105">
+    <div className="[&_img]:transition-transform [&_img]:duration-300 [&_img]:ease-out group-hover:[&_img]:scale-[1.03]">
       {children}
     </div>
   </div>
@@ -339,14 +335,14 @@ const StaticSidebarCard = ({ data }) => {
   if (!adImage) return null;
 
   const card = (
-    <div className="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
-      <div className="relative aspect-[4/5] w-full">
+    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <div className="relative aspect-[4/5] w-full overflow-hidden">
         <Image
           src={adImage}
           alt={data.title || "Advertisement"}
           fill
           sizes="(max-width: 768px) 100vw, 320px"
-          className="object-contain transition-all duration-300 hover:scale-105"
+          className="object-contain transition-transform duration-300 ease-out hover:scale-[1.03]"
         />
       </div>
     </div>
@@ -390,11 +386,11 @@ const GetInTouchCard = ({ pageTitle = "" }) => {
   ].join("\n");
 
   return (
-    <div className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
-      <h3 className="font-heading text-xl font-semibold text-heading">
+    <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+      <h3 className="font-title text-xl font-semibold text-primary">
         Get in Touch Instantly
       </h3>
-      <p className="mt-3 font-body text-sm leading-6 text-heading">
+      <p className="mt-3 font-body text-sm leading-6 text-on-surface-muted">
         Connect with us right away for quick support, inquiries, or assistance.
         Whether you prefer a direct call, a quick message, or a live chat, our
         team is always ready to help you get the answers you need without any
@@ -402,8 +398,8 @@ const GetInTouchCard = ({ pageTitle = "" }) => {
       </p>
 
       <Link
-        href="/contact"
-        className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-primary px-4 font-ui text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        href="/contact-with-us"
+        className="mt-5 flex h-11 w-full items-center justify-center rounded bg-primary px-4 font-label text-sm font-semibold text-on-primary transition-colors hover:bg-secondary"
       >
         Make an enquiry
       </Link>
@@ -412,7 +408,7 @@ const GetInTouchCard = ({ pageTitle = "" }) => {
         {phoneNumber ? (
           <Link
             href={`tel:+${phoneNumber}`}
-            className="flex items-center justify-center rounded-full border border-border bg-white p-3 text-heading transition-colors hover:bg-surface"
+            className="flex items-center justify-center rounded border border-border bg-surface p-3 text-primary transition-colors hover:bg-soft-mint"
             aria-label="Call us"
           >
             <Phone className="size-4" />
@@ -423,7 +419,7 @@ const GetInTouchCard = ({ pageTitle = "" }) => {
             href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-success py-2.5 font-ui text-xs font-semibold text-white transition-colors hover:bg-success/90"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded bg-success py-2.5 font-label text-xs font-semibold text-on-success transition-colors hover:bg-success/90"
           >
             <MessageCircle className="size-4" />
             WhatsApp
@@ -458,8 +454,8 @@ const AuthorCard = ({ data }) => {
   ].filter(Boolean);
 
   return (
-    <div className="rounded-md border border-gray-400 bg-white p-5 shadow-sm">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gray-800">
+    <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+      <p className="font-label text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
         About
       </p>
       <div className="mt-4 flex items-start gap-3">
@@ -469,24 +465,24 @@ const AuthorCard = ({ data }) => {
             alt={authorName}
             width={48}
             height={48}
-            className="h-12 w-12 rounded-full object-cover"
+            className="h-12 w-12 rounded-full object-cover transition-transform duration-300 hover:scale-105"
           />
         ) : (
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#ebe7ff] text-base font-bold text-[#4f46e5]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-soft-mint text-base font-bold text-primary">
             {authorName.charAt(0)}
           </div>
         )}
         <div>
-          <h3 className="font-semibold text-gray-900">{authorName}</h3>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-800">
+          <h3 className="font-title font-semibold text-primary">{authorName}</h3>
+          <p className="mt-1 font-label text-xs font-semibold uppercase tracking-[0.12em] text-on-surface-muted">
             {authorRole}
           </p>
         </div>
       </div>
-      <p className="mt-4 text-justify text-sm leading-6 text-gray-600">
+      <p className="mt-4 text-justify font-body text-sm leading-6 text-on-surface-muted">
         {authorDescription}
       </p>
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-2.5">
         {socials.length > 0 ? (
           socials.map(({ href, label, icon: Icon }) => (
             <a
@@ -494,7 +490,7 @@ const AuthorCard = ({ data }) => {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-[#4f46e5] hover:text-[#4f46e5]"
+              className="flex h-9 w-9 items-center justify-center rounded border border-border bg-surface text-primary transition-colors hover:border-secondary hover:bg-soft-mint hover:text-secondary"
               aria-label={label}
             >
               <Icon className="h-4 w-4" />
@@ -502,13 +498,13 @@ const AuthorCard = ({ data }) => {
           ))
         ) : (
           <>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+            <span className="flex h-9 w-9 items-center justify-center rounded border border-border text-on-surface-muted">
               <Globe className="h-4 w-4" />
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+            <span className="flex h-9 w-9 items-center justify-center rounded border border-border text-on-surface-muted">
               <Instagram className="h-4 w-4" />
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600">
+            <span className="flex h-9 w-9 items-center justify-center rounded border border-border text-on-surface-muted">
               <Google className="h-4 w-4" />
             </span>
           </>
@@ -553,21 +549,23 @@ const ShareCard = ({ slug }) => {
   };
 
   return (
-    <div className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm font-semibold text-gray-900">Share this page</p>
+    <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+      <p className="font-title text-sm font-semibold text-primary">Share this page</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <button
+          type="button"
           onClick={sharePage}
-          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded border border-border bg-surface px-4 py-2.5 font-label text-sm font-medium text-primary transition-colors hover:bg-soft-mint"
         >
-          <Share2 className="h-4 w-4" />
+          <Share2 className="h-4 w-4 text-secondary" />
           Share
         </button>
         <button
+          type="button"
           onClick={copyLink}
-          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-2 py-3 text-sm font-medium text-gray-700"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded border border-border bg-surface px-2 py-2.5 font-label text-sm font-medium text-primary transition-colors hover:bg-soft-mint"
         >
-          <LinkIcon className="h-4 w-4" />
+          <LinkIcon className="h-4 w-4 text-secondary" />
           Copy Link
         </button>
       </div>

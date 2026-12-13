@@ -34,38 +34,38 @@ export function BlogListItem({ post }: BlogListItemProps) {
   const readMinutes = estimateReadMinutes(post.description || post.title);
 
   return (
-    <article className="overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(40,30,20,0.04)]">
+    <article className="group overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
         <Link
           href={`/blog/${post.slug}`}
-          className="relative block aspect-[4/3] overflow-hidden bg-[#f3ebe1] md:aspect-auto md:min-h-[260px]"
+          className="relative block aspect-[4/3] overflow-hidden bg-soft-mint md:aspect-auto md:min-h-[260px]"
         >
           <Image
             src={imageSrc}
             alt={post.title}
             fill
-            className="object-cover transition-transform duration-300 hover:scale-105"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             sizes="(max-width: 768px) 100vw, 40vw"
           />
         </Link>
 
         <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-9">
-          <div className="flex items-center justify-between gap-3 text-[11px] font-semibold tracking-[0.16em] text-[#c97852] uppercase">
+          <div className="flex items-center justify-between gap-3 font-label text-[11px] font-semibold tracking-[0.75px] text-secondary uppercase">
             <span>{post.category || "Blog"}</span>
             <span>{readMinutes} min read</span>
           </div>
 
-          <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#1d262b] sm:text-[1.75rem] sm:leading-tight">
+          <h2 className="mt-4 font-title text-2xl font-semibold tracking-tight text-primary sm:text-[1.75rem] sm:leading-tight">
             <Link
               href={`/blog/${post.slug}`}
-              className="transition-colors hover:text-[#c97852] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c97852]"
+              className="transition-colors hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
             >
               {post.title}
             </Link>
           </h2>
 
           {excerpt ? (
-            <p className="mt-4 text-sm leading-relaxed text-[#6d787e] sm:text-[15px]">
+            <p className="mt-4 font-body text-sm leading-relaxed text-on-surface-muted sm:text-[15px]">
               {excerpt}
               {excerpt.length >= 180 ? "…" : ""}
             </p>
@@ -73,10 +73,10 @@ export function BlogListItem({ post }: BlogListItemProps) {
 
           <Link
             href={`/blog/${post.slug}`}
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#c97852] transition-colors hover:text-[#b56742] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c97852]"
+            className="mt-6 inline-flex items-center gap-2 font-label text-sm font-semibold text-primary transition-colors hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
           >
             Read the article
-            <ArrowRight className="size-4" aria-hidden />
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
           </Link>
         </div>
       </div>

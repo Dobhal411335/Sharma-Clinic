@@ -55,7 +55,7 @@ export function AboutSplit({
 
   return (
     <section className="bg-surface py-16 lg:py-20" aria-labelledby="about-heading">
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="mb-10 max-w-3xl sm:mb-14">
           <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             About us

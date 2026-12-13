@@ -102,7 +102,7 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
       className="overflow-hidden bg-warm-cream py-16 lg:py-20"
       aria-labelledby="testimonials-heading"
     >
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <Carousel setApi={setApi} opts={{ align: "start", loop: true }} className="w-full">
           <div className="relative mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div className="max-w-2xl">

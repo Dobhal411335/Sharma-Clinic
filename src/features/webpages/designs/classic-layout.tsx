@@ -115,7 +115,7 @@ function ClassicWebpageLayout({
     "";
 
   return (
-    <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+    <div className="min-h-screen bg-warm-cream text-on-surface">
       {isBannerOnlyTop ? (
         <div className="relative w-full overflow-hidden">
           {bannerImageMobile ? (
@@ -194,7 +194,7 @@ function ClassicWebpageLayout({
                     {designOneLeadParagraphImages.map((image, index) => (
                       <div
                         key={`${image}-${index}`}
-                        className="overflow-hidden rounded-md bg-[#f8f5ef]"
+                        className="overflow-hidden rounded-lg border border-border bg-soft-mint"
                       >
                         <img
                           src={image}
@@ -202,7 +202,7 @@ function ClassicWebpageLayout({
                             designOneLeadParagraph.title ||
                             `Lead image ${index + 1}`
                           }
-                          className="md:h-[350px] w-full object-cover sm:h-[200px]"
+                          className="w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03] sm:h-[200px] md:h-[350px]"
                         />
                       </div>
                     ))}

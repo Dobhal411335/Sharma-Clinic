@@ -43,7 +43,7 @@ export function Design5Page({ data }: { data: StorefrontWebpage }) {
     "";
 
 return (
-      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+      <div className="min-h-screen bg-warm-cream text-on-surface">
         <WebpageHero
           miniHeading={data.heroMiniHeading}
           mainHeading={data.heroMainHeading}
@@ -57,13 +57,13 @@ return (
           {/* Top Text Section */}
           <div className="mb-12 max-w-3xl">
             {isFilledText(data.design5Chip) && (
-              <div className="inline-block border border-gray-400 rounded-full px-4 py-1 text-sm font-medium text-gray-600 mb-6">
+              <div className="mb-6 inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-wider text-primary uppercase">
                 {data.design5Chip}
               </div>
             )}
 
             {isFilledText(data.design5MainHeading) && (
-              <h2 className="text-2xl md:text-4xl font-serif text-gray-800 leading-snug">
+              <h2 className="font-display text-2xl leading-snug font-bold text-primary md:text-4xl">
                 {data.design5MainHeading}
               </h2>
             )}
@@ -71,9 +71,9 @@ return (
 
           {/* Grid Cards Section */}
           {data.gridCards?.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
               {data.gridCards.map((card, idx) => (
-                <div key={idx} className="group flex flex-col cursor-pointer">
+                <div key={idx} className="group flex flex-col">
                   <div className="mb-6 w-full">
                     {card.image?.url ? (
                       <ContentImageFrame className="h-64 md:h-80">
@@ -86,21 +86,21 @@ return (
                         />
                       </ContentImageFrame>
                     ) : (
-                      <div className="flex h-64 w-full items-center justify-center bg-gray-200 text-gray-400 md:h-80">
+                      <div className="flex h-64 w-full items-center justify-center rounded-xl border border-border bg-soft-mint text-on-surface-muted md:h-80">
                         No Image
                       </div>
                     )}
                   </div>
 
-                  <div className="flex justify-between items-start">
+                  <div className="flex items-start justify-between gap-4">
                     <div>
                       {isFilledText(card.chipName) && (
-                        <div className="inline-block border border-gray-400 rounded-full px-3 py-0.5 text-xs font-medium text-gray-600 mb-4">
+                        <div className="mb-3 inline-block rounded-sm bg-soft-mint px-3 py-0.5 font-label text-xs font-semibold text-primary">
                           {card.chipName}
                         </div>
                       )}
 
-                      <h3 className="text-xl md:text-2xl font-semibold text-gray-800">
+                      <h3 className="font-title text-xl font-semibold text-primary md:text-2xl">
                         {card.title}
                       </h3>
                     </div>
@@ -108,11 +108,11 @@ return (
                     {isFilledText(card.link) && (
                       <a
                         href={card.link}
-                        className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-black mt-2"
+                        className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded bg-primary px-4 py-2 font-label text-xs font-semibold text-on-primary transition-colors hover:bg-secondary"
                       >
                         Explore More
                         <svg
-                          className="w-4 h-4"
+                          className="h-4 w-4"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -132,8 +132,6 @@ return (
             </div>
           )}
         </div>
-
-        {/* <PopularDestinations /> */}
       </div>
     );
   

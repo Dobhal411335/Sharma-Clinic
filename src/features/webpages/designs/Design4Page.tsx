@@ -58,7 +58,7 @@ export function Design4Page({ data }: { data: StorefrontWebpage }) {
     [data.highlights],
   );
 return (
-      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+      <div className="min-h-screen bg-warm-cream text-on-surface">
         <WebpageHero
           miniHeading={data.heroMiniHeading}
           mainHeading={data.heroMainHeading}
@@ -68,16 +68,16 @@ return (
         />
 
         {/* Main Content Area */}
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_320px] lg:px-8">
           {/* Left Column */}
-          <div className="space-y-8 border-r border-gray-900 px-5">
+          <div className="space-y-8 px-2 lg:border-r lg:border-border lg:pr-8">
             {/* Blockquote Tags */}
             {blockquoteTags.length > 0 && (
-              <div className="flex flex-wrap gap-2 justify-center">
+              <div className="flex flex-wrap justify-center gap-2">
                 {blockquoteTags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="bg-white text-gray-700 text-[12px] font-semibold px-5 py-2 rounded-full border border-gray-200 shadow-sm"
+                    className="rounded-sm border border-border bg-soft-mint px-4 py-1.5 font-label text-xs font-semibold text-primary"
                   >
                     {tag}
                   </span>
@@ -95,7 +95,7 @@ return (
               return (
                 <section
                   key={paraIdx}
-                  className="mb-10 rounded-xl border border-gray-600 bg-background p-6 md:p-8 shadow-sm"
+                  className="mb-10 rounded-xl border border-border bg-surface p-6 shadow-sm md:p-8"
                 >
                   {/* Heading */}
                   {isFilledText(para.title) && (
@@ -266,26 +266,26 @@ return (
             {(isFilledText(data.blockquoteDescription) ||
               isFilledText(data.blockquoteLeftTitle) ||
               isFilledText(data.blockquoteMainTitle)) && (
-              <div className="relative my-12 rounded-xl border border-gray-100 bg-[#dbe7bc] p-8 md:p-10 shadow-sm">
+              <div className="relative my-12 rounded-xl border border-border bg-soft-mint p-8 shadow-sm md:p-10">
                 {/* Overlapping top-left quote bubble */}
-                <div className="absolute -top-5 left-6 md:left-8 flex h-10 w-10 items-center justify-center rounded-full bg-[#1e40af] text-white shadow-md">
+                <div className="absolute -top-5 left-6 flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-on-primary shadow-md md:left-8">
                   <Quote className="h-5 w-5 fill-current" />
                 </div>
 
-                <div className="flex flex-col items-start text-left mt-2">
+                <div className="mt-2 flex flex-col items-start text-left">
                   {isFilledText(data.blockquoteMainTitle) && (
-                    <h3 className="mb-4 text-xl font-bold text-gray-900">
+                    <h3 className="mb-4 font-title text-xl font-bold text-primary">
                       {data.blockquoteMainTitle}
                     </h3>
                   )}
 
-                  <div className="max-w-4xl text-lg leading-relaxed text-gray-700 font-medium prose prose-gray">
+                  <div className="prose prose-gray max-w-4xl font-body text-lg font-medium leading-relaxed text-on-soft-mint">
                     <HtmlBlock html={data.blockquoteDescription} />
                   </div>
 
                   {isFilledText(data.blockquoteLeftTitle) && (
-                    <div className="mt-6 flex items-center gap-3 text-sm font-bold text-gray-800">
-                      <span className="h-[2px] w-8 bg-[#1e40af]/60" />
+                    <div className="mt-6 flex items-center gap-3 font-label text-sm font-bold text-primary">
+                      <span className="h-[2px] w-8 bg-secondary" />
                       <span>{data.blockquoteLeftTitle}</span>
                     </div>
                   )}

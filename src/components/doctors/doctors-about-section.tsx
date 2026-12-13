@@ -27,7 +27,7 @@ export function DoctorsAboutSection({ config }: DoctorsAboutSectionProps) {
       className="border-b border-border bg-warm-cream py-12 lg:py-16"
       aria-labelledby="doctors-about-heading"
     >
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex items-center gap-2 text-[13px] text-on-surface-muted"

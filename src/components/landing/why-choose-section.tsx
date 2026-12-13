@@ -30,7 +30,7 @@ const REASONS = [
 export function WhyChooseSection() {
   return (
     <section className="bg-surface py-16 lg:py-20">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-xl border border-border bg-warm-cream shadow-sm">
             {/* eslint-disable-next-line @next/next/no-img-element */}

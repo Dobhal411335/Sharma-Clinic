@@ -43,7 +43,7 @@ export function FeaturedServicesSection() {
       id="featured-services"
       className="border-t border-border bg-warm-cream py-16 lg:py-20"
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-14 px-6">
         <div className="flex max-w-2xl flex-col gap-2">
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             FEATURED SERVICES

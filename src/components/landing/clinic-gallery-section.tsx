@@ -61,7 +61,7 @@ export function ClinicGallerySection() {
       } else if (lightboxIndex !== null && e.key === "ArrowLeft") {
         setLightboxIndex(
           (lightboxIndex - 1 + CLINIC_GALLERY_ITEMS.length) %
-            CLINIC_GALLERY_ITEMS.length,
+          CLINIC_GALLERY_ITEMS.length,
         );
       } else if (lightboxIndex !== null && e.key === "ArrowRight") {
         setLightboxIndex((lightboxIndex + 1) % CLINIC_GALLERY_ITEMS.length);
@@ -73,7 +73,7 @@ export function ClinicGallerySection() {
 
   return (
     <section id="gallery" className="border-t border-border bg-surface py-16 lg:py-20">
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
         {/* 1. Gallery Introduction */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
@@ -112,11 +112,10 @@ export function ClinicGallerySection() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors ${
-                  isActive
+                className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors ${isActive
                     ? "bg-primary text-on-primary"
                     : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint"
-                }`}
+                  }`}
               >
                 {cat.label}
               </button>
@@ -144,15 +143,13 @@ export function ClinicGallerySection() {
                   key={item.id}
                   type="button"
                   onClick={() => setLightboxIndex(globalIndex)}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border p-5 text-left shadow-sm ${spanClass} ${
-                    isMint ? "bg-soft-mint" : "bg-warm-cream"
-                  }`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border p-5 text-left shadow-sm ${spanClass} ${isMint ? "bg-soft-mint" : "bg-warm-cream"
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`rounded px-2.5 py-1 text-[12px] font-semibold uppercase text-primary ${
-                        isMint ? "bg-surface" : "bg-soft-mint"
-                      }`}
+                      className={`rounded px-2.5 py-1 text-[12px] font-semibold uppercase text-primary ${isMint ? "bg-surface" : "bg-soft-mint"
+                        }`}
                     >
                       {item.label}
                     </span>
@@ -163,11 +160,10 @@ export function ClinicGallerySection() {
 
                   <div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
-                        isMint
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${isMint
                           ? "bg-surface text-secondary"
                           : "bg-soft-mint text-primary"
-                      }`}
+                        }`}
                     >
                       <PlaceholderIcon icon={item.icon} />
                     </div>
@@ -331,7 +327,7 @@ export function ClinicGallerySection() {
                 onClick={() =>
                   setLightboxIndex(
                     ((lightboxIndex ?? 0) - 1 + CLINIC_GALLERY_ITEMS.length) %
-                      CLINIC_GALLERY_ITEMS.length,
+                    CLINIC_GALLERY_ITEMS.length,
                   )
                 }
                 aria-label="Previous image"

@@ -190,18 +190,18 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto bg-primary text-on-primary pt-16 pb-8">
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="grid grid-cols-1 gap-10 border-b border-on-primary/20 pb-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Col 1: Brand & Actions */}
           <div className="flex flex-col gap-4 lg:col-span-4">
             <div className="flex items-center gap-3">
               {footerLogoSrc ? (
-                <div className="relative h-10 w-[160px] rounded bg-white/95 px-2 py-1">
+                <div className="relative h-10 w-[350px] rounded px-2 py-1">
                   <Image
                     src={footerLogoSrc}
                     alt={brandName}
                     fill
-                    className="object-contain object-left p-1"
+                    className="object-contain object-left"
                     sizes="160px"
                   />
                 </div>
@@ -387,10 +387,10 @@ export function SiteFooter() {
               ))}
             </div>
             <div className="flex items-center gap-5 text-[13px]">
-              <Link href="/privacy-policy" className="transition-colors hover:text-on-primary">
+              <Link href="/our-privacy-policy" className="transition-colors hover:text-on-primary">
                 Privacy Policy
               </Link>
-              <Link href="/terms-and-conditions" className="transition-colors hover:text-on-primary">
+              <Link href="/terms-conditions-policy-sharma-multispecialty-clinic-south-extension" className="transition-colors hover:text-on-primary">
                 Terms &amp; Conditions
               </Link>
             </div>

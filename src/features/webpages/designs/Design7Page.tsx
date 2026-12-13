@@ -43,7 +43,7 @@ export function Design7Page({ data }: { data: StorefrontWebpage }) {
     "";
 
 return (
-      <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+      <div className="min-h-screen bg-warm-cream text-on-surface">
         <WebpageHero
           miniHeading={data.heroMiniHeading}
           mainHeading={data.heroMainHeading}
@@ -56,20 +56,20 @@ return (
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           {/* Top Section */}
           <div className="mb-12 max-w-7xl">
-            <div className="flex justify-between items-start mb-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               {isFilledText(data.design7Chip) && (
-                <div className="inline-block border border-gray-400 rounded-full px-4 py-1 text-sm font-medium text-gray-600">
+                <div className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-wider text-primary uppercase">
                   {data.design7Chip}
                 </div>
               )}
               {isFilledText(data.design7ExploreLink) && (
                 <a
                   href={data.design7ExploreLink}
-                  className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-black border border-gray-900 px-6 py-2 rounded-md"
+                  className="inline-flex items-center gap-1.5 rounded bg-primary px-6 py-2.5 font-label text-sm font-semibold text-on-primary transition-colors hover:bg-secondary"
                 >
                   Explore Area
                   <svg
-                    className="w-4 h-4 ml-1 transform -rotate-45"
+                    className="ml-1 h-4 w-4 -rotate-45"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -86,24 +86,24 @@ return (
             </div>
 
             {isFilledText(data.design7MainHeading) && (
-              <h2 className="text-3xl md:text-5xl font-serif text-gray-800 leading-tight mb-6 max-w-3xl">
+              <h2 className="mb-6 max-w-3xl font-display text-3xl leading-tight font-bold text-primary md:text-5xl">
                 {data.design7MainHeading}
               </h2>
             )}
 
-            <hr className="my-10 border-gray-300" />
+            <hr className="my-10 border-border" />
           </div>
 
           {/* Gallery Grid */}
           {data.gridCards?.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {data.gridCards.map((card, idx) => (
                 <div
                   key={idx}
-                  className="group relative aspect-3/4 bg-gray-100"
+                  className="group relative aspect-3/4 overflow-hidden rounded-xl border border-border bg-soft-mint"
                 >
                   {card.image?.url ? (
-                    <ContentImageFrame className="absolute inset-0 h-full">
+                    <ContentImageFrame className="absolute inset-0 h-full border-0">
                       <Image
                         src={card.image.url}
                         alt={card.title || "Gallery image"}
@@ -113,15 +113,15 @@ return (
                       />
                     </ContentImageFrame>
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-gray-400">
+                    <div className="flex h-full w-full items-center justify-center text-on-surface-muted">
                       No Image
                     </div>
                   )}
 
                   {/* Hover Overlay Box */}
-                  <div className="absolute bottom-0 left-0 z-30 w-[90%] bg-white p-5 transform translate-y-full transition-transform duration-500 ease-in-out group-hover:translate-y-0 shadow-lg">
+                  <div className="absolute bottom-0 left-0 z-30 w-[90%] translate-y-full border-t border-r border-border bg-surface p-5 shadow-lg transition-transform duration-300 ease-out group-hover:translate-y-0">
                     {isFilledText(card.chipName) && (
-                      <div className="inline-block border border-gray-400 rounded px-3 py-0.5 text-xs font-medium text-gray-600 mb-2">
+                      <div className="mb-2 inline-block rounded-sm bg-soft-mint px-2.5 py-0.5 font-label text-xs font-semibold text-primary">
                         {card.chipName}
                       </div>
                     )}
@@ -132,7 +132,7 @@ return (
                             ? `/gallery/${card.gallerySlug}`
                             : "#"
                         }
-                        className="block text-lg font-serif text-[#3b438c] hover:text-black"
+                        className="block font-title text-lg font-semibold text-primary transition-colors hover:text-secondary"
                       >
                         {card.title}
                       </a>
@@ -143,8 +143,6 @@ return (
             </div>
           )}
         </div>
-
-        {/* <PopularDestinations /> */}
       </div>
     );
   

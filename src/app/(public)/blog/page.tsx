@@ -35,23 +35,23 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
   return (
     <>
-      <div className="bg-[#f8f5ee]">
+      <div className="bg-warm-cream">
         <div className="container-page section-space py-12 sm:py-16 lg:py-20">
           <div className="mb-10 max-w-2xl">
-            <nav className="text-sm font-medium text-[#7a858b]" aria-label="Breadcrumb">
+            <nav className="font-body text-sm font-medium text-on-surface-muted" aria-label="Breadcrumb">
               <Link
                 href="/"
-                className="transition-colors hover:text-[#1d262b] underline decoration-[#c97852] decoration-1 underline-offset-4"
+                className="underline decoration-secondary decoration-1 underline-offset-4 transition-colors hover:text-primary"
               >
                 Home
               </Link>
               <span className="mx-2">/</span>
-              <span className="text-[#1d262b]">Blog</span>
+              <span className="font-medium text-primary">Blog</span>
             </nav>
-            <h1 className="mt-4 text-4xl font-semibold tracking-wide text-[#1d262b] uppercase sm:text-5xl">
+            <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-primary uppercase sm:text-5xl">
               Blogs
             </h1>
-            <div className="mt-2 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+            <div className="mt-3 h-1 w-20 rounded bg-primary" />
           </div>
 
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.55fr)] lg:gap-10">
@@ -75,8 +75,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
             <div className="space-y-6">
               {filteredBlogs.length === 0 ? (
-                <div className="rounded-[28px] bg-white px-8 py-14 text-center shadow-[0_8px_30px_rgba(40,30,20,0.04)]">
-                  <p className="text-sm text-[#6d787e]">
+                <div className="rounded-xl border border-border bg-surface px-8 py-14 text-center shadow-sm">
+                  <p className="font-body text-sm text-on-surface-muted">
                     {query
                       ? "No articles match your search."
                       : category

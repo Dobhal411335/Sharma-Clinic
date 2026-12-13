@@ -49,8 +49,8 @@ export function BlogSidebar({
 
   return (
     <aside className="space-y-5">
-      <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(40,30,20,0.04)] sm:p-7">
-        <h2 className="text-xl font-semibold tracking-tight text-[#1d262b]">Search insights</h2>
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-7">
+        <h2 className="font-title text-xl font-semibold tracking-tight text-primary">Search insights</h2>
         <form onSubmit={onSearch} className="mt-5 flex items-stretch gap-2">
           <Input
             type="search"
@@ -59,12 +59,12 @@ export function BlogSidebar({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search articles"
             aria-label="Search articles"
-            className="h-12 rounded-xl border-[#e6ddd2] bg-[#faf7f2] text-[#1d262b] placeholder:text-[#9aa3a8] focus-visible:border-[#c97852] focus-visible:ring-[#c97852]/25"
+            className="h-12 rounded border-border bg-warm-cream text-on-surface placeholder:text-on-surface-muted focus-visible:border-secondary focus-visible:ring-secondary/25"
           />
           <Button
             type="submit"
             size="icon"
-            className="size-12 shrink-0 rounded-xl bg-[#c97852] text-white hover:bg-[#b56742]"
+            className="size-12 shrink-0 rounded bg-primary text-on-primary transition-colors hover:bg-secondary"
             aria-label="Search"
           >
             <Search className="size-4" aria-hidden />
@@ -72,22 +72,22 @@ export function BlogSidebar({
         </form>
       </div>
 
-      <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(40,30,20,0.04)] sm:p-7">
-        <h2 className="text-xl font-semibold tracking-tight text-[#1d262b]">Categories</h2>
-        <ul className="mt-5 divide-y divide-[#eee6db]">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-7">
+        <h2 className="font-title text-xl font-semibold tracking-tight text-primary">Categories</h2>
+        <ul className="mt-5 divide-y divide-border">
           <li>
             <Link
               href={searchQuery ? `/blog?q=${encodeURIComponent(searchQuery)}` : "/blog"}
               className={cn(
-                "flex items-center justify-between gap-3 py-3.5 text-sm transition-colors hover:text-[#c97852]",
-                !activeCategory ? "font-semibold text-[#1d262b]" : "text-[#6d787e]",
+                "flex items-center justify-between gap-3 py-3.5 font-body text-sm transition-colors hover:text-secondary",
+                !activeCategory ? "font-semibold text-primary" : "text-on-surface-muted",
               )}
             >
               <span>All</span>
             </Link>
           </li>
           {categories.length === 0 ? (
-            <li className="py-3.5 text-sm text-[#6d787e]">No categories yet.</li>
+            <li className="py-3.5 font-body text-sm text-on-surface-muted">No categories yet.</li>
           ) : (
             categories.map((category) => {
               const isActive =
@@ -100,12 +100,12 @@ export function BlogSidebar({
                   <Link
                     href={href}
                     className={cn(
-                      "flex items-center justify-between gap-3 py-3.5 text-sm transition-colors hover:text-[#c97852]",
-                      isActive ? "font-semibold text-[#1d262b]" : "text-[#6d787e]",
+                      "flex items-center justify-between gap-3 py-3.5 font-body text-sm transition-colors hover:text-secondary",
+                      isActive ? "font-semibold text-primary" : "text-on-surface-muted",
                     )}
                   >
                     <span>{category.name}</span>
-                    <span className="font-semibold text-[#c97852]">{padCount(category.count)}</span>
+                    <span className="font-semibold text-secondary">{padCount(category.count)}</span>
                   </Link>
                 </li>
               );
@@ -114,12 +114,12 @@ export function BlogSidebar({
         </ul>
       </div>
 
-      <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(40,30,20,0.04)] sm:p-7">
-        <h2 className="text-xl font-semibold tracking-tight text-[#1d262b]">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-7">
+        <h2 className="font-title text-xl font-semibold tracking-tight text-primary">
           Recent perspectives
         </h2>
         {recent.length === 0 ? (
-          <p className="mt-5 text-sm text-[#6d787e]">No recent articles.</p>
+          <p className="mt-5 font-body text-sm text-on-surface-muted">No recent articles.</p>
         ) : (
           <ul className="mt-5 space-y-5">
             {recent.map((post) => {
@@ -129,22 +129,22 @@ export function BlogSidebar({
                 <li key={post.id}>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="group flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c97852]"
+                    className="group flex items-start gap-3 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
                   >
-                    <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-[#f3ebe1]">
+                    <span className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-soft-mint">
                       <Image
                         src={imageSrc}
                         alt=""
                         fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                         sizes="64px"
                       />
                     </span>
                     <span className="min-w-0 pt-0.5">
-                      <span className="block text-[11px] font-semibold tracking-[0.14em] text-[#c97852] uppercase">
+                      <span className="block font-label text-[11px] font-semibold tracking-[0.75px] text-secondary uppercase">
                         {post.category || "Blog"}
                       </span>
-                      <span className="mt-1.5 block line-clamp-2 text-sm font-semibold leading-snug text-[#1d262b] transition-colors group-hover:text-[#c97852]">
+                      <span className="mt-1.5 line-clamp-2 block font-title text-sm leading-snug font-semibold text-primary transition-colors group-hover:text-secondary">
                         {post.title}
                       </span>
                     </span>
@@ -157,12 +157,12 @@ export function BlogSidebar({
       </div>
 
       {share ? (
-        <div className="rounded-[28px] bg-white px-6 py-4 shadow-[0_8px_30px_rgba(40,30,20,0.04)]">
+        <div className="rounded-xl border border-border bg-surface px-6 py-4 shadow-sm">
           <ShareButton
             share={share}
             label={`Share ${share.title}`}
             variant="labeled"
-            className="text-[#1d262b] hover:text-[#c97852]"
+            className="text-primary hover:text-secondary"
           />
         </div>
       ) : null}

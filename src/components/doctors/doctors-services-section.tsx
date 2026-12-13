@@ -23,7 +23,7 @@ export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) 
       className="border-t border-border bg-warm-cream py-14 md:py-16"
       aria-labelledby="doctors-services-heading"
     >
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div className="mb-10 flex flex-col gap-4 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">

@@ -65,7 +65,7 @@ export function OurServicesGrid({ items }: OurServicesGridProps) {
       className="border-t border-border bg-surface py-16 lg:py-20"
       aria-label="Our medical specialities"
     >
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-10 px-6">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-6">
         <div className="flex max-w-2xl flex-col gap-2">
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             MEDICAL SPECIALITIES

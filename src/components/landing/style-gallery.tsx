@@ -263,7 +263,7 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
       className="bg-warm-cream py-16 lg:py-20"
       aria-labelledby="gallery-heading"
     >
-      <div className="mx-auto max-w-[1240px] px-6">
+      <div className="mx-auto max-w-[1400px] px-6">
         <div>
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             CLINIC GALLERY

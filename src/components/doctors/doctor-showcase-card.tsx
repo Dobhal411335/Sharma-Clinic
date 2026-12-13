@@ -51,7 +51,6 @@ export function DoctorShowcaseCard({ doctor }: DoctorShowcaseCardProps) {
             />
           </Link>
 
-          {/* Quick View Button: visible by default on mobile; slides up from below image to bottom-2.5 (10px) on desktop hover */}
           <div className="pointer-events-auto absolute inset-x-3 bottom-2.5 z-10 flex justify-center transition-all duration-300 ease-out md:pointer-events-none md:translate-y-14 md:opacity-0 md:group-hover/card:pointer-events-auto md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:group-focus-within/card:pointer-events-auto md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100">
             <button
               type="button"

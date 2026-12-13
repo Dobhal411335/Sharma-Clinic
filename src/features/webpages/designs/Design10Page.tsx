@@ -10,7 +10,7 @@ import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 const Mini = ({ children, light = false }: { children?: string; light?: boolean }) =>
   children ? (
     <p
-      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[12px] font-bold uppercase tracking-[.2em] ${light ? "border-[#e6a276] text-[#e6a276]" : "border-[#c96e42] text-[#c96e42]"}`}
+      className={`inline-flex items-center gap-3 border-b pb-2 font-label text-xs font-semibold uppercase tracking-[0.18em] ${light ? "border-soft-mint/60 text-soft-mint" : "border-secondary text-secondary"}`}
     >
       <span className="h-px w-9 bg-current" aria-hidden="true" />
       {children}
@@ -28,7 +28,7 @@ const Mini = ({ children, light = false }: { children?: string; light?: boolean 
     isFilledText(html) ? (
       <HtmlBlock
         html={html!}
-        className={`${light ? "!text-white [&_p]:!text-white" : "text-[#637179]"} [&_p]:leading-7 ${className}`}
+        className={`${light ? "!text-on-primary [&_p]:!text-soft-mint" : "text-on-surface-muted"} [&_p]:leading-7 ${className}`}
       />
     ) : null;
 
@@ -41,15 +41,15 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
   const maxLeaderIndex = Math.max(0, leaders.length - 4);
 
   return (
-    <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
-      <section className="relative flex min-h-screen items-end overflow-hidden bg-[#102a33] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+    <div className="min-h-screen bg-warm-cream text-on-surface">
+      <section className="relative flex min-h-[75vh] items-end overflow-hidden bg-primary px-6 py-20 text-on-primary sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
         {data.design10HeroImage?.url && (
           <div
             className="absolute inset-0 bg-cover bg-center opacity-80"
             style={{ backgroundImage: `url(${data.design10HeroImage.url})` }}
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,35,44,.96)_0%,rgba(10,35,44,.72)_15%,rgba(10,35,44,.2)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(23,63,56,0.95)_0%,rgba(23,63,56,0.72)_30%,rgba(23,63,56,0.2)_100%)]" />
         <div className="relative max-w-4xl pb-2 lg:pb-8">
           <Mini light>{data.design10HeroMiniHeading}</Mini>
           <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] lg:text-[clamp(4.5rem,7vw,6rem)]">
@@ -94,30 +94,30 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
               .map((card, i) => (
                 <article
                   key={i}
-                  className="group relative min-h-[300px] overflow-hidden rounded-[28px] border border-white/80 bg-[#fcfaf8] px-5 py-9 text-[#071c2b] shadow-[0_15px_35px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-2 hover:border-[#cf7b52] hover:bg-[#cf7b52] hover:text-white "
+                  className="group relative min-h-[300px] overflow-hidden rounded-xl border border-border bg-surface px-5 py-9 text-primary shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-on-primary hover:shadow-md"
                 >
-                  <span className="relative z-10 flex h-9 w-full items-center rounded-full border border-[#f1d8c8] bg-[#f8ede7] px-3 text-md font-bold text-[#a84f31] transition-colors duration-300 group-hover:border-white/30 group-hover:bg-white/15 group-hover:text-white">
+                  <span className="relative z-10 inline-flex h-8 items-center rounded-sm border border-border bg-soft-mint px-3 font-label text-sm font-bold text-primary transition-colors duration-200 group-hover:border-on-primary/30 group-hover:bg-on-primary/15 group-hover:text-on-primary">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="relative z-10 mt-9 max-w-[250px] text-[25px] font-semibold leading-[1.05] tracking-[-.04em] transition-colors duration-300 group-hover:text-white">
+                  <h3 className="relative z-10 mt-8 max-w-[250px] font-title text-2xl font-semibold leading-tight tracking-tight transition-colors duration-200 group-hover:text-on-primary">
                     {card.heading}
                   </h3>
                   <Copy
                     html={card.description}
-                    className="relative z-10 mt-5 max-w-[290px] text-md text-[#567185] transition-colors duration-300 [&_p]:leading-8 group-hover:[&_p]:!text-white"
+                    className="relative z-10 mt-4 max-w-[290px] text-sm transition-colors duration-200 [&_p]:leading-7 group-hover:[&_p]:!text-soft-mint"
                   />
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 220 180"
-                    className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-120"
+                    className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-110"
                   >
-                    <circle cx="132" cy="128" r="92" fill="#f8ede7" />
+                    <circle cx="132" cy="128" r="92" fill="#E7F2ED" />
                     <circle
                       cx="132"
                       cy="128"
                       r="68"
                       fill="none"
-                      stroke="#efd8ca"
+                      stroke="#CBD5CE"
                       strokeWidth="1.2"
                     />
                   </svg>
@@ -160,16 +160,16 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                     key={i}
                     className={`relative ${
                       i < journeyTimeline.length - 1
-                        ? "after:absolute after:-bottom-16 after:left-[-33px] after:top-4 after:w-px after:bg-[#ddd7cf]"
+                        ? "after:absolute after:-bottom-16 after:left-[-33px] after:top-4 after:w-px after:bg-outline"
                         : ""
                     }`}
                   >
-                    <span className="absolute -left-12 top-0 flex size-8 items-center justify-center rounded-full border-4 border-[#fbf8f2] bg-[#d9794b] shadow-[0_0_0_1px_#d9794b]">
-                      <span className="size-2.5 rounded-full bg-[#fbf8f2]" />
+                    <span className="absolute -left-12 top-0 flex size-8 items-center justify-center rounded-full border-4 border-soft-mint bg-secondary shadow-sm">
+                      <span className="size-2.5 rounded-full bg-surface" />
                     </span>
-                    <p className="text-[12px] font-bold text-[#c96e42]">{item.year}</p>
-                    <h3 className="mt-1 text-xl font-semibold">{item.heading}</h3>
-                    <Copy html={item.description} className="mt-4 max-w-md text-md" />
+                    <p className="font-label text-xs font-bold text-secondary">{item.year}</p>
+                    <h3 className="mt-1 font-title text-xl font-semibold text-primary">{item.heading}</h3>
+                    <Copy html={item.description} className="mt-3 max-w-md text-sm" />
                   </div>
                 ))}
               </div>
@@ -178,12 +178,12 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
         </div>
       </section>
 
-      <section className="px-6 py-24 text-white sm:px-10 md:px-16 lg:px-[10%]">
+      <section className="bg-primary px-6 py-24 text-on-primary sm:px-10 md:px-16 lg:px-[10%]">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-end justify-between gap-6">
             <div>
               <Mini light>{data.design10LeadershipMiniHeading}</Mini>
-              <h2 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] text-black sm:text-6xl">
+              <h2 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-on-primary sm:text-5xl">
                 {data.design10LeadershipMainHeading}
               </h2>
             </div>
@@ -194,7 +194,7 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                   aria-label="Previous leaders"
                   onClick={() => setLeaderIndex((i) => Math.max(0, i - 1))}
                   disabled={leaderIndex === 0}
-                  className="flex size-11 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#142d35] disabled:opacity-30"
+                  className="flex size-11 cursor-pointer items-center justify-center rounded border border-on-primary/25 text-on-primary transition hover:bg-surface hover:text-primary disabled:opacity-30"
                 >
                   <ArrowLeft className="size-4" />
                 </button>
@@ -203,7 +203,7 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                   aria-label="Next leaders"
                   onClick={() => setLeaderIndex((i) => Math.min(maxLeaderIndex, i + 1))}
                   disabled={leaderIndex === maxLeaderIndex}
-                  className="flex size-11 items-center justify-center rounded-full border border-white/25 transition hover:bg-white hover:text-[#142d35] disabled:opacity-30"
+                  className="flex size-11 cursor-pointer items-center justify-center rounded border border-on-primary/25 text-on-primary transition hover:bg-surface hover:text-primary disabled:opacity-30"
                 >
                   <ArrowRight className="size-4" />
                 </button>
@@ -220,24 +220,20 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                   key={i}
                   className="group w-[calc(50%-10px)] shrink-0 sm:w-[calc(33.333%-14px)] lg:w-[calc(25%-15px)]"
                 >
-                  <div className="rounded-[24px] border border-white/35 p-1.5">
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-[19px] bg-[#28424a]">
+                  <div className="rounded-xl border border-on-primary/25 p-1.5">
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary/30">
                       {leader.image?.url && (
                         <Image
                           fill
                           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           src={leader.image.url}
                           alt={leader.name || "Leader"}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                         />
                       )}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-3 z-10 rounded-[14px] border border-white/55"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 z-20 translate-y-3 bg-gradient-to-t from-[#0d252d]/95 via-[#0d252d]/55 to-transparent px-6 pb-6 pt-16 opacity-100 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                        <h3 className="text-xl font-semibold text-white">{leader.name}</h3>
-                        <p className="mt-1 text-sm text-white/70">{leader.designation}</p>
+                      <div className="absolute inset-x-0 bottom-0 z-20 translate-y-2 bg-gradient-to-t from-primary/95 via-primary/60 to-transparent px-5 pb-5 pt-14 transition duration-300 group-hover:translate-y-0">
+                        <h3 className="font-title text-lg font-semibold text-on-primary">{leader.name}</h3>
+                        <p className="mt-1 font-body text-sm text-soft-mint">{leader.designation}</p>
                       </div>
                     </div>
                   </div>
@@ -262,30 +258,30 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                 .map((card, i) => (
                   <article
                     key={i}
-                    className="group relative min-h-[250px] overflow-hidden rounded-[26px] border border-[#e8e4df] bg-[#fdfcfa] p-8 shadow-[0_15px_30px_rgba(67,53,37,.05)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_22px_40px_rgba(67,53,37,.14)]"
+                    className="group relative min-h-[250px] overflow-hidden rounded-xl border border-border bg-surface p-8 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
                   >
-                    <span className="relative z-10 text-xl font-medium text-[#b45d3e]">
+                    <span className="relative z-10 font-label text-lg font-semibold text-secondary">
                       {card.miniHeading}
                     </span>
-                    <h3 className="relative z-10 mt-1 text-3xl font-semibold leading-tight tracking-[-.035em]">
+                    <h3 className="relative z-10 mt-1 font-title text-2xl font-bold leading-tight tracking-tight text-primary">
                       {card.heading}
                     </h3>
                     <Copy
                       html={card.description}
-                      className="relative z-10 mt-7 max-w-[280px] text-lg [&_p]:leading-8"
+                      className="relative z-10 mt-5 max-w-[280px] text-sm [&_p]:leading-7"
                     />
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 220 180"
-                      className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-120"
+                      className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-110"
                     >
-                      <circle cx="132" cy="128" r="92" fill="#f6f2ee" />
+                      <circle cx="132" cy="128" r="92" fill="#E7F2ED" />
                       <circle
                         cx="132"
                         cy="128"
                         r="68"
                         fill="none"
-                        stroke="#efd8ca"
+                        stroke="#CBD5CE"
                         strokeWidth="1.2"
                       />
                     </svg>
@@ -328,16 +324,16 @@ export function Design10Page({ data }: { data: StorefrontWebpage }) {
                 <Link
                 href={card.link || "#"}
                 key={i}
-                className="group flex min-h-[125px] items-center gap-4 rounded-2xl border border-white/90 bg-[#fcfaf6] p-5 shadow-[0_12px_26px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-2 hover:bg-white hover:shadow-[0_20px_34px_rgba(74,54,34,.14)]"
+                className="group flex min-h-[125px] items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f6e9dc] text-[13px] font-bold text-[#bd6d4b] transition group-hover:bg-[#cf754d] group-hover:text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint font-label text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0 flex-1"> 
-                  <h3 className="text-xl font-semibold">{card.heading}</h3>
+                  <h3 className="font-title text-lg font-semibold text-primary">{card.heading}</h3>
                   <Copy html={card.description} className="mt-1 text-sm" />
                 </span>
-                <ArrowUpRight className="size-6 text-[#bd6d4b] transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                <ArrowUpRight className="size-5 shrink-0 text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               ))}
           </div>

@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { exampleOrigin } from "@/data/site";
+import { getBlogs } from "@/features/blog/blog.service";
 import { getCompanyBasicInfo } from "@/features/company-basic-info/company-basic-info.service";
 
 export type SitemapLink = {
@@ -22,9 +23,8 @@ export type SitemapEntry = {
 export type SitemapSources = {
   blogs: Array<{ title: string; slug: string }>;
   pages: Array<{ title: string; slug: string }>;
+  doctors?: Array<{ displayName: string; slug: string }>;
 };
-
-const STOREFRONT_SITE_CODE = "IN" as const;
 
 /** Slugs already served by a dedicated public route, plus private areas. */
 const RESERVED_PAGE_SLUGS = new Set([
@@ -48,18 +48,6 @@ const RESERVED_PAGE_SLUGS = new Set([
   "vendor",
   "wishlist",
 ]);
-
-const COMPANY_LINKS: SitemapLink[] = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Doctors", href: "/doctors" },
-  { label: "Careers", href: "/careers" },
-];
-
-const SUPPORT_LINKS: SitemapLink[] = [
-  { label: "Contact", href: "/contact" },
-  { label: "FAQ", href: "/faq" },
-];
 
 type ApiSuccess<T> = {
   success: true;
@@ -126,8 +114,35 @@ export function buildSitemapGroups(sources: SitemapSources): SitemapGroup[] {
     }))
     .sort(byLabel);
 
+  const aboutPage = pages.find(
+    (p) =>
+      p.href.toLowerCase().includes("about") ||
+      p.label.toLowerCase().includes("about"),
+  );
+  const contactPage = pages.find(
+    (p) =>
+      p.href.toLowerCase().includes("contact") ||
+      p.label.toLowerCase().includes("contact"),
+  );
+
+  const companyLinks: SitemapLink[] = [
+    { label: "Home", href: "/" },
+    aboutPage
+      ? { label: aboutPage.label, href: aboutPage.href }
+      : { label: "About", href: "/about" },
+    { label: "Doctors", href: "/doctors" },
+    { label: "Careers", href: "/careers" },
+  ];
+
+  const supportLinks: SitemapLink[] = [
+    contactPage
+      ? { label: contactPage.label, href: contactPage.href }
+      : { label: "Contact", href: "/contact" },
+    { label: "FAQ", href: "/faq" },
+  ];
+
   const groups: SitemapGroup[] = [
-    { title: "Company", links: take(COMPANY_LINKS) },
+    { title: "Company", links: take(companyLinks) },
     {
       title: "Blogs",
       links: take([
@@ -143,7 +158,20 @@ export function buildSitemapGroups(sources: SitemapSources): SitemapGroup[] {
     groups.push({ title: "Pages", links: pageLinks });
   }
 
-  groups.push({ title: "Support", links: take(SUPPORT_LINKS) });
+  const doctorLinks = take(
+    (sources.doctors ?? [])
+      .filter((item) => item.displayName.trim() && item.slug.trim())
+      .map((item) => ({
+        label: item.displayName.trim(),
+        href: `/doctors/${encodeURIComponent(item.slug.trim())}`,
+      }))
+      .sort(byLabel),
+  );
+  if (doctorLinks.length > 0) {
+    groups.push({ title: "Doctors", links: doctorLinks });
+  }
+
+  groups.push({ title: "Support", links: take(supportLinks) });
   return groups;
 }
 
@@ -169,54 +197,74 @@ export function toSitemapEntries(origin: string, groups: SitemapGroup[]): Sitema
   }));
 }
 
-async function fetchJson<T>(path: string): Promise<ApiSuccess<T> | null> {
-  const base = apiBaseUrl();
-  if (!base) return null;
-  try {
-    const response = await fetch(`${base}${path}`, {
-      next: { revalidate: 3600, tags: ["sitemap", "IN"] },
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) return null;
-    return (await response.json()) as ApiSuccess<T>;
-  } catch {
-    return null;
-  }
+async function getPrismaClient() {
+  const { prisma } = await import("@/lib/db/prisma");
+  return prisma;
 }
 
 async function loadBlogs(): Promise<Array<{ title: string; slug: string }>> {
-  const payload = await fetchJson<{ blogs?: Array<{ title?: string; name?: string; slug?: string }> }>(
-    `/sites/${STOREFRONT_SITE_CODE}/blogs`,
-  );
-  const rows = Array.isArray(payload?.data?.blogs) ? payload.data.blogs : [];
-  return rows
-    .filter((row) => row?.slug && (row.title || row.name))
+  const prisma = await getPrismaClient();
+  const dbRows = await prisma.blogPost.findMany({
+    where: { status: "PUBLISHED" },
+    select: { title: true, slug: true },
+    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+  });
+
+  if (dbRows.length > 0) {
+    return dbRows
+      .filter((row) => row.slug.trim() && row.title.trim())
+      .map((row) => ({ title: row.title.trim(), slug: row.slug.trim() }));
+  }
+
+  const { blogs } = await getBlogs();
+  return blogs
+    .filter((row) => row.slug.trim() && (row.title.trim() || row.name.trim()))
     .map((row) => ({
-      title: (row.title || row.name || "").trim(),
-      slug: row.slug!.trim(),
+      title: (row.title || row.name).trim(),
+      slug: row.slug.trim(),
     }));
 }
 
 async function loadPages(): Promise<Array<{ title: string; slug: string }>> {
-  const payload = await fetchJson<Array<{ title?: string; titleLine?: string; slug?: string }>>(
-    `/sites/${STOREFRONT_SITE_CODE}/webpages`,
-  );
-  const rows = Array.isArray(payload?.data) ? payload.data : [];
+  const prisma = await getPrismaClient();
+  const rows = await prisma.webpage.findMany({
+    where: { active: true },
+    select: { title: true, titleLine: true, slug: true },
+    orderBy: { title: "asc" },
+  });
+
   return rows
-    .filter((row) => row?.slug)
+    .filter((row) => row.slug.trim())
     .map((row) => ({
-      title: pageLabel(row.title || "", row.titleLine || "", row.slug || ""),
-      slug: row.slug!.trim(),
+      title: pageLabel(row.title, row.titleLine, row.slug),
+      slug: row.slug.trim(),
+    }));
+}
+
+async function loadDoctors(): Promise<Array<{ displayName: string; slug: string }>> {
+  const prisma = await getPrismaClient();
+  const rows = await prisma.doctor.findMany({
+    where: { isActive: true },
+    select: { displayName: true, slug: true },
+    orderBy: { displayName: "asc" },
+  });
+
+  return rows
+    .filter((row) => row.slug.trim() && row.displayName.trim())
+    .map((row) => ({
+      displayName: row.displayName.trim(),
+      slug: row.slug.trim(),
     }));
 }
 
 export const getSitemapGroups = cache(async (): Promise<SitemapGroup[]> => {
-  const [blogs, pages] = await Promise.all([
+  const [blogs, pages, doctors] = await Promise.all([
     loadBlogs().catch(() => []),
     loadPages().catch(() => []),
+    loadDoctors().catch(() => []),
   ]);
 
-  return buildSitemapGroups({ blogs, pages });
+  return buildSitemapGroups({ blogs, pages, doctors });
 });
 
 export const getStorefrontOrigin = cache(async (): Promise<string> => {

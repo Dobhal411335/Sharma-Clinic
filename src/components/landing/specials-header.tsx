@@ -8,7 +8,7 @@ type SpecialsHeaderProps = {
 export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: SpecialsHeaderProps) {
   return (
     <section className="border-y border-border bg-warm-cream py-16 lg:py-20" aria-labelledby="specials-heading">
-      <div className="mx-auto grid max-w-[1240px] gap-12 px-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-20">
+      <div className="mx-auto grid max-w-[1400px] gap-12 px-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-20">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             <span>{promo.label}</span>

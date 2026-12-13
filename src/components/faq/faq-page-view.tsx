@@ -28,7 +28,8 @@ type FaqPageViewProps = {
   sections?: StorefrontFaqSection[];
 };
 
-const cardClassName = "rounded-xl border border-[#e8e4dc] bg-white shadow-none";
+const cardClassName =
+  "rounded-xl border border-border bg-surface shadow-sm transition-shadow duration-200";
 
 function formatPhone(number: string): string {
   const digits = number.replace(/\D/g, "");
@@ -60,21 +61,24 @@ export function FaqPageView({ sections }: FaqPageViewProps) {
 
   return (
     <>
-      <section className="bg-[#f8f5ee]">
+      <section className="bg-warm-cream">
         <div className="container-page section-space">
-          <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-foreground">
+          <nav className="mb-4 font-body text-sm text-on-surface-muted" aria-label="Breadcrumb">
+            <Link href="/" className="transition-colors hover:text-primary">
               Home
             </Link>
             <span className="mx-2">/</span>
-            <span className="text-foreground">FAQs</span>
+            <span className="font-medium text-primary">FAQs</span>
           </nav>
 
           <div className={`${cardClassName} p-6 sm:p-8`}>
-            <h1 className="text-3xl font-semibold tracking-wide uppercase sm:text-4xl">
+            <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
+              Patient Support
+            </span>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-primary uppercase sm:text-4xl">
               {faqIntro.title}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-on-surface-muted sm:text-base">
               {faqIntro.body}
             </p>
           </div>
@@ -163,9 +167,13 @@ export function FaqPageView({ sections }: FaqPageViewProps) {
                 <p className="mt-2 text-sm text-muted-foreground">
                   Still stuck after reading the FAQs? Send a message from the contact page.
                 </p>
-                <Button asChild variant="outline" className="mt-4 h-auto w-full gap-2 py-3 shadow-none">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="mt-4 h-auto w-full gap-2 rounded border-primary bg-surface py-3 font-label text-sm font-semibold text-primary shadow-none transition-colors hover:bg-soft-mint"
+                >
                   <Link href="/contact-with-us">
-                    <MessageSquare className="size-4" aria-hidden />
+                    <MessageSquare className="size-4 text-secondary" aria-hidden />
                     Message us
                   </Link>
                 </Button>
@@ -177,7 +185,7 @@ export function FaqPageView({ sections }: FaqPageViewProps) {
                 <section key={category.id} aria-labelledby={`faq-${category.id}`}>
                   <h2
                     id={`faq-${category.id}`}
-                    className="border-b border-[#e8e4dc] pb-2 text-xl font-semibold"
+                    className="border-b border-border pb-2 font-title text-xl font-semibold text-primary"
                   >
                     {category.title}
                   </h2>
@@ -186,15 +194,15 @@ export function FaqPageView({ sections }: FaqPageViewProps) {
                       <AccordionItem
                         key={item.id}
                         value={item.id}
-                        className={`${cardClassName} px-4`}
+                        className={`${cardClassName} px-4 transition-colors hover:border-secondary/40`}
                       >
-                        <AccordionTrigger className="py-4 text-base shadow-none hover:no-underline">
+                        <AccordionTrigger className="py-4 font-title text-base font-semibold text-primary shadow-none hover:no-underline">
                           <span>
-                            <span className="mr-1 font-semibold text-foreground">Q:</span>
+                            <span className="mr-1.5 font-semibold text-secondary">Q:</span>
                             {item.question}
                           </span>
                         </AccordionTrigger>
-                        <AccordionContent className="px-0 pb-4 text-foreground">
+                        <AccordionContent className="px-0 pb-4 font-body text-on-surface-muted">
                           <p className="leading-relaxed">{item.answer}</p>
                         </AccordionContent>
                       </AccordionItem>
@@ -204,16 +212,20 @@ export function FaqPageView({ sections }: FaqPageViewProps) {
               ))}
 
               {visibleCategories.length === 0 ? (
-                <p className={`${cardClassName} p-5 text-sm text-muted-foreground`}>
+                <p className={`${cardClassName} p-5 font-body text-sm text-on-surface-muted`}>
                   No questions in this topic yet.
                 </p>
               ) : null}
 
               <div className={`${cardClassName} px-6 py-10 text-center`}>
-                <p className="text-sm text-muted-foreground">
+                <p className="font-body text-sm text-on-surface-muted">
                   Unable to find satisfactory answers?
                 </p>
-                <Button asChild size="lg" className="mt-4 rounded-md shadow-none">
+                <Button
+                  asChild
+                  size="lg"
+                  className="mt-4 rounded bg-primary px-6 font-label text-sm font-semibold text-on-primary shadow-none transition-colors hover:bg-secondary"
+                >
                   <Link href="/contact-with-us">Contact support</Link>
                 </Button>
               </div>

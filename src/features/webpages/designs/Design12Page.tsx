@@ -9,7 +9,7 @@ import type { StorefrontWebpage } from "@/features/webpages/webpage.types";
 const Mini = ({ children, light = false }: { children?: string; light?: boolean }) =>
   children ? (
     <p
-      className={`inline-flex items-center gap-3 border-b pb-2 font-ui text-[10px] font-bold uppercase tracking-[.2em] ${light ? "border-[#d68b64] text-[#d68b64]" : "border-[#bd6d4b] text-[#bd6d4b]"}`}
+      className={`inline-flex items-center gap-3 border-b pb-2 font-label text-xs font-semibold uppercase tracking-[0.18em] ${light ? "border-soft-mint/60 text-soft-mint" : "border-secondary text-secondary"}`}
     >
       <span className="h-px w-8 bg-current" />
       {children}
@@ -27,7 +27,7 @@ const Copy = ({
   isFilledText(html) ? (
     <HtmlBlock
       html={html!}
-      className={`${light ? "!text-white [&_p]:!text-white" : "text-[#637179]"} [&_p]:leading-7 ${className}`}
+      className={`${light ? "!text-on-primary [&_p]:!text-soft-mint" : "text-on-surface-muted"} [&_p]:leading-7 ${className}`}
     />
   ) : null;
 
@@ -42,15 +42,15 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
   const challenge = data.design12ChallengeCard || {};
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f8f5ee] text-[#172d35]">
-      <section className="relative flex min-h-[700px] items-end overflow-hidden bg-[#102832] px-6 py-20 text-white sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+    <main className="min-h-screen overflow-hidden bg-warm-cream text-on-surface">
+      <section className="relative flex min-h-[650px] items-end overflow-hidden bg-primary px-6 py-20 text-on-primary sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
         {data.design12HeroImage?.url && (
           <div
-            className="absolute inset-0 bg-cover bg-center opacity-75 transition duration-700 hover:scale-105"
+            className="absolute inset-0 bg-cover bg-center opacity-75 transition-transform duration-700 hover:scale-[1.03]"
             style={{ backgroundImage: `url(${data.design12HeroImage.url})` }}
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,30,39,.95),rgba(7,30,39,.67)_52%,rgba(7,30,39,.16))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(23,63,56,0.95),rgba(23,63,56,0.68)_52%,rgba(23,63,56,0.2))]" />
         <div className="relative max-w-3xl">
           <Mini light>{data.design12HeroMiniHeading}</Mini>
           <h1 className="mt-6 max-w-3xl text-5xl font-medium leading-[.93] tracking-[-.05em] sm:text-7xl lg:text-[clamp(4rem,7vw,5.3rem)]">
@@ -69,17 +69,17 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
             </h2>
             <Copy html={data.design12ChallengeDescription} className="mt-8 max-w-md text-md" />
           </div>
-          <article className="group relative min-h-[415px] overflow-hidden rounded-[26px] border border-white/90 bg-[#fcfaf8] p-10 shadow-[0_22px_45px_rgba(74,54,34,.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_55px_rgba(74,54,34,.16)]">
-            <p className="relative z-10 rounded-full bg-[#eba27e] px-4 py-3 text-[10px] font-bold uppercase tracking-[.15em] text-white transition duration-300 group-hover:bg-[#ad5639]">
+          <article className="group relative min-h-[415px] overflow-hidden rounded-xl border border-border bg-surface p-10 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+            <p className="relative z-10 inline-block rounded-sm bg-soft-mint px-3 py-1.5 font-label text-xs font-bold uppercase tracking-[0.15em] text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
               {challenge.miniHeading}
             </p>
-            <h3 className="relative z-10 mt-8 text-3xl font-semibold leading-tight tracking-[-.04em] text-[#a95032]">
+            <h3 className="relative z-10 mt-8 font-display text-3xl font-bold leading-tight tracking-tight text-primary">
               {challenge.heading}
             </h3>
-            <ul className="relative z-10 mt-10 space-y-2 text-lg leading-[1.45] text-[#637179]">
+            <ul className="relative z-10 mt-8 space-y-2.5 font-body text-base leading-relaxed text-on-surface-muted">
               {(challenge.points || []).filter(Boolean).map((point, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-[#bd6d4b]">•</span>
+                  <span className="text-secondary">•</span>
                   {point}
                 </li>
               ))}
@@ -89,8 +89,8 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
               viewBox="0 0 220 180"
               className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-56 opacity-80 transition duration-500 group-hover:scale-110"
             >
-              <circle cx="132" cy="128" r="92" fill="#f6f2ee" />
-              <circle cx="132" cy="128" r="68" fill="none" stroke="#efd8ca" strokeWidth="1.2" />
+              <circle cx="132" cy="128" r="92" fill="#E7F2ED" />
+              <circle cx="132" cy="128" r="68" fill="none" stroke="#CBD5CE" strokeWidth="1.2" />
             </svg>
           </article>
         </div>
@@ -106,19 +106,19 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
             {helpCards.map((card, i) => (
               <article
                 key={i}
-                className="group relative min-h-[150px] overflow-hidden rounded-[18px] border border-white/90 bg-[#fcfaf8] p-6 shadow-[0_14px_28px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-1"
+                className="group relative min-h-[150px] overflow-hidden rounded-xl border border-border bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <h3 className="relative z-10 text-xl font-semibold tracking-[-.035em]">
+                <h3 className="relative z-10 font-title text-xl font-semibold tracking-tight text-primary">
                   {card.heading}
                 </h3>
-                <Copy html={card.description} className="relative z-10 mt-4 text-sm line-clamp-2" />
+                <Copy html={card.description} className="relative z-10 mt-4 line-clamp-2 text-sm" />
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 220 180"
-                  className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-120"
+                  className="pointer-events-none absolute -bottom-8 -right-10 h-48 w-40 opacity-80 transition duration-500 group-hover:scale-110"
                 >
-                  <circle cx="132" cy="128" r="92" fill="#f6f2ee" />
-                  <circle cx="132" cy="128" r="68" fill="none" stroke="#efd8ca" strokeWidth="1.2" />
+                  <circle cx="132" cy="128" r="92" fill="#E7F2ED" />
+                  <circle cx="132" cy="128" r="68" fill="none" stroke="#CBD5CE" strokeWidth="1.2" />
                 </svg>
               </article>
             ))}
@@ -137,32 +137,32 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
             {methodology.map((card, i) => (
               <article
                 key={i}
-                className="group relative overflow-hidden rounded-[18px] border border-gray-300 bg-[#fcfaf8] p-6 shadow-[0_14px_28px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-1"
+                className="group relative overflow-hidden rounded-xl border border-border bg-surface p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <p className="text-[15px] font-bold text-[#bd6d4b] border border-[#bd6d4b] rounded-xl px-3 py-2 inline-block">
+                <p className="inline-block rounded-lg border border-secondary/30 bg-soft-mint px-3 py-1.5 font-label text-sm font-bold text-primary">
                   {String(i + 1).padStart(2, "0")}
                 </p>
-                <h3 className="mt-5 text-xl font-semibold">{card.heading}</h3>
-                <Copy html={card.subDescription} className="text-md" />
+                <h3 className="mt-5 font-title text-xl font-semibold text-primary">{card.heading}</h3>
+                <Copy html={card.subDescription} className="mt-2 text-sm" />
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="px-6 py-24 text-black sm:px-10 md:px-16">
+      <section className="bg-primary px-6 py-24 text-on-primary sm:px-10 md:px-16">
         <div className="mx-auto max-w-7xl">
           <Mini light>{data.design12OutcomesMiniHeading}</Mini>
-          <h2 className="mt-5 max-w-3xl text-5xl font-medium leading-[.94] tracking-[-.05em] sm:text-7xl">
+          <h2 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             {data.design12OutcomesMainHeading}
           </h2>
           <div className="mt-14 grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
             {outcomes.map((card, i) => (
               <article
                 key={i}
-                className="border border-white/50 p-6 hover:bg-white/10 transition duration-300"
+                className="border border-on-primary/15 p-6 transition duration-200 hover:bg-on-primary/5"
               >
-                <h3 className="text-5xl font-semibold tracking-[-.05em] text-[#e5a17f]">
+                <h3 className="font-display text-5xl font-bold tracking-tight text-soft-mint">
                   {card.miniHeading}
                 </h3>
                 <Copy html={card.description} light className="mt-3 text-sm" />
@@ -177,7 +177,7 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Mini>{data.design12RelatedMiniHeading}</Mini>
-              <h2 className="mt-5 max-w-3xl text-5xl font-medium leading-[.94] tracking-[-.05em] sm:text-7xl">
+              <h2 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary sm:text-5xl">
                 {data.design12RelatedMainHeading}
               </h2>
             </div>
@@ -186,7 +186,7 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
             {related.map((card, i) => (
               <article
                 key={i}
-                className="group relative aspect-[.86] overflow-hidden rounded-[28px] border border-[#ded7ce] bg-[#172f37] text-white shadow-[0_18px_35px_rgba(20,43,52,.13)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_45px_rgba(20,43,52,.2)]"
+                className="group relative aspect-[.86] overflow-hidden rounded-xl border border-border bg-primary text-on-primary shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 {card.image?.url && (
                   <Image
@@ -194,16 +194,15 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
                     alt={card.heading || "Related work"}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071c24]/95 via-[#071c24]/10 to-transparent" />
-                <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/35 transition duration-500 group-hover:border-white/60" />
-                <div className="absolute inset-x-9 bottom-10 z-10">
-                  <p className="inline-flex rounded-full border border-white/25 bg-white/15 px-3 py-2 text-[10px] font-bold uppercase tracking-[.15em] text-white backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/15 to-transparent" />
+                <div className="absolute inset-x-7 bottom-8 z-10">
+                  <p className="inline-flex rounded-sm border border-on-primary/25 bg-on-primary/15 px-3 py-1.5 font-label text-[10px] font-bold uppercase tracking-[0.15em] text-on-primary backdrop-blur-sm">
                     {card.miniBadgeHeading}
                   </p>
-                  <h3 className="mt-4 text-2xl font-semibold leading-[1.08] tracking-[-.035em]">
+                  <h3 className="mt-3 font-title text-2xl font-semibold leading-[1.12] tracking-tight">
                     {card.heading}
                   </h3>
                 </div>
@@ -213,10 +212,10 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
         </div>
       </section>
 
-      <section className="px-6 py-24 sm:px-10 md:px-16">
+      <section className="px-6 py-20 sm:px-10 md:px-16">
         <div className="mx-auto max-w-7xl">
           <Mini>{data.design12ExploreMiniHeading}</Mini>
-          <h2 className="mt-5 max-w-2xl text-5xl font-medium leading-[.94] tracking-[-.05em] sm:text-7xl">
+          <h2 className="mt-5 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary sm:text-5xl">
             {data.design12ExploreMainHeading}
           </h2>
           <div className="mt-14 grid gap-4 md:grid-cols-3">
@@ -224,16 +223,16 @@ export function Design12Page({ data }: { data: StorefrontWebpage }) {
               <Link
                 href={card.url || "#"}
                 key={i}
-                className="group flex min-h-[125px] items-center gap-4 rounded-2xl border border-white/90 bg-[#fcfaf6] p-5 shadow-[0_12px_26px_rgba(74,54,34,.07)] transition duration-300 hover:-translate-y-2 hover:bg-white hover:shadow-[0_20px_34px_rgba(74,54,34,.14)]"
+                className="group flex min-h-[125px] items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f6e9dc] text-[13px] font-bold text-[#bd6d4b] transition group-hover:bg-[#cf754d] group-hover:text-white">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint font-label text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <h3 className="text-xl font-semibold">{card.name}</h3>
+                  <h3 className="font-title text-lg font-semibold text-primary">{card.name}</h3>
                   <Copy html={card.description} className="mt-1 text-sm" />
                 </span>
-                <ArrowUpRight className="size-6 text-[#bd6d4b] transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                <ArrowUpRight className="size-5 shrink-0 text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             ))}
           </div>

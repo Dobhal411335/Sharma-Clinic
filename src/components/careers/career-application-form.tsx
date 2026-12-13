@@ -42,14 +42,14 @@ const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 function FieldLabel({ htmlFor, children }: { htmlFor?: string; children: string }) {
   return (
-    <Label htmlFor={htmlFor} className="text-sm font-medium text-[#17283d]">
+    <Label htmlFor={htmlFor} className="font-label text-sm font-medium text-primary">
       {children}
     </Label>
   );
 }
 
 function Hint({ children }: { children: string }) {
-  return <p className="mt-1 text-xs text-[#7b8794]">{children}</p>;
+  return <p className="mt-1 font-body text-xs text-on-surface-muted">{children}</p>;
 }
 
 export function CareerApplicationForm() {
@@ -176,16 +176,16 @@ export function CareerApplicationForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-2xl border border-[#e6e8eb] bg-white p-6 shadow-[0_8px_30px_rgba(20,30,40,0.06)] sm:p-8"
+      className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8"
     >
-      <h2 className="text-2xl font-semibold tracking-tight text-[#17283d]">Job Application</h2>
-      <p className="mt-2 text-sm text-[#657487]">
+      <h2 className="font-title text-2xl font-semibold tracking-tight text-primary">Job Application</h2>
+      <p className="mt-2 font-body text-sm text-on-surface-muted">
         Please complete the form below to apply for a position with us.
       </p>
 
       <div className="mt-8 space-y-7">
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-[#17283d]">Full Name</legend>
+          <legend className="font-label text-sm font-medium text-primary">Full Name</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Input id="career-first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} required autoComplete="given-name" />
@@ -203,7 +203,7 @@ export function CareerApplicationForm() {
         </fieldset>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-[#17283d]">Birth Date</legend>
+          <legend className="font-label text-sm font-medium text-primary">Birth Date</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Select value={birthMonth} onValueChange={setBirthMonth}>
@@ -254,7 +254,7 @@ export function CareerApplicationForm() {
         </fieldset>
 
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium text-[#17283d]">Current Address</legend>
+          <legend className="font-label text-sm font-medium text-primary">Current Address</legend>
           <div>
             <Input id="career-street" value={streetAddress} onChange={(event) => setStreetAddress(event.target.value)} required autoComplete="address-line1" />
             <Hint>Street Address</Hint>
@@ -349,13 +349,13 @@ export function CareerApplicationForm() {
               event.preventDefault();
               chooseResume(event.dataTransfer.files?.[0] ?? null);
             }}
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#cfd6de] bg-[#f7f8fa] px-4 py-8 text-center"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-outline bg-warm-cream px-4 py-8 text-center transition-colors hover:border-secondary hover:bg-soft-mint/50"
           >
-            <Upload className="size-6 text-[#657487]" aria-hidden />
-            <span className="mt-3 text-sm font-semibold text-primary">
+            <Upload className="size-6 text-secondary" aria-hidden />
+            <span className="mt-3 font-label text-sm font-semibold text-primary">
               {resume ? resume.name : "Browse Files"}
             </span>
-            <span className="mt-1 text-xs text-[#7b8794]">
+            <span className="mt-1 font-body text-xs text-on-surface-muted">
               Drag and drop a PDF, DOC, or DOCX up to 5 MB
             </span>
           </label>
@@ -384,7 +384,7 @@ export function CareerApplicationForm() {
         <Button
           type="submit"
           disabled={submitting}
-          className="h-11 rounded-md bg-[#17191c] px-10 text-white hover:bg-[#17191c]/90"
+          className="h-11 rounded bg-primary px-10 font-label text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-secondary"
         >
           {submitting ? "Submitting..." : "Apply"}
         </Button>

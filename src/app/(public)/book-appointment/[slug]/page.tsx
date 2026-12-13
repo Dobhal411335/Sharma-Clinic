@@ -64,7 +64,7 @@ export default async function BookAppointmentPage({
       : undefined;
   const initialStart =
     typeof query.start === "string" &&
-    /^([01]\d|2[0-3]):([0-5]\d)$/.test(query.start.trim())
+      /^([01]\d|2[0-3]):([0-5]\d)$/.test(query.start.trim())
       ? query.start.trim().slice(0, 5)
       : undefined;
 
@@ -72,7 +72,7 @@ export default async function BookAppointmentPage({
     <div className="min-h-screen bg-warm-cream">
       <Suspense
         fallback={
-          <div className="mx-auto max-w-[1240px] px-6 py-12 text-sm text-on-surface-muted">
+          <div className="mx-auto max-w-[1400px] px-6 py-12 text-sm text-on-surface-muted">
             Loading booking form…
           </div>
         }

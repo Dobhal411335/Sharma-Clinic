@@ -18,7 +18,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#f8f5ee] text-[#172d35]">
+    <div className="min-h-screen bg-warm-cream text-on-surface">
       <WebpageHero
         miniHeading={data.design9MiniHeading}
         mainHeading={data.design9MainHeading}
@@ -29,7 +29,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
         }
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {contentCards.length > 0 && (
           <div className="space-y-16 md:space-y-20">
             {contentCards.map((card, idx) => {
@@ -43,14 +43,14 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
                     className={`min-w-0 flex-1 ${reverse ? "lg:order-2" : "lg:order-1"}`}
                   >
                     {isFilledText(card.heading) && (
-                      <h2 className="text-3xl font-semibold tracking-[-.03em] text-[#172d35]">
+                      <h2 className="font-display text-3xl font-bold tracking-tight text-primary">
                         {card.heading}
                       </h2>
                     )}
                     {isFilledText(card.description) && (
                       <HtmlBlock
                         html={card.description}
-                        className="mt-4 text-[#637179] [&_p]:text-base [&_p]:leading-8"
+                        className="mt-4 font-body text-on-surface-muted [&_p]:text-base [&_p]:leading-8"
                       />
                     )}
                   </div>
