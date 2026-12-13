@@ -190,36 +190,28 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto bg-primary text-on-primary pt-16 pb-8">
-      <div className="mx-auto max-w-[1400px] px-6">
+      <div className="mx-auto max-w-[1290px] px-6">
         <div className="grid grid-cols-1 gap-10 border-b border-on-primary/20 pb-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Col 1: Brand & Actions */}
           <div className="flex flex-col gap-4 lg:col-span-4">
             <div className="flex items-center gap-3">
-              {footerLogoSrc ? (
-                <div className="relative h-10 w-[350px] rounded px-2 py-1">
-                  <Image
-                    src={footerLogoSrc}
-                    alt={brandName}
-                    fill
-                    className="object-contain object-left"
-                    sizes="160px"
-                  />
-                </div>
-              ) : (
-                <>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-surface text-primary font-display text-lg font-bold">
-                    +
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="font-display text-[17px] font-semibold leading-tight text-on-primary">
-                      {brandName}
-                    </span>
-                    <span className="text-[13px] leading-tight text-soft-mint">
-                      Multispeciality Clinic
-                    </span>
-                  </div>
-                </>
-              )}
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-1 shadow-xs">
+                <Image
+                  src="/images/sharma-logo-emblem.jpg"
+                  alt={brandName}
+                  width={36}
+                  height={36}
+                  className="size-full object-contain"
+                />
+              </span>
+              <div className="flex flex-col">
+                <span className="font-display text-[17px] font-semibold leading-tight text-on-primary">
+                  {brandName}
+                </span>
+                <span className="text-[13px] leading-tight text-soft-mint">
+                  Multispeciality Clinic
+                </span>
+              </div>
             </div>
 
             <p className="max-w-xs text-[13px] leading-relaxed text-soft-mint">

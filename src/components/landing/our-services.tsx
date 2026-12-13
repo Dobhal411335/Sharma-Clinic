@@ -40,7 +40,7 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
       className="bg-warm-cream py-16 lg:py-20"
       aria-labelledby="our-services-heading"
     >
-      <div className="mx-auto max-w-[1400px] px-6">
+      <div className="mx-auto max-w-[1290px] px-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:items-center lg:gap-16">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
@@ -61,8 +61,8 @@ export function OurServices({ servicesHeading, servicesViewAll, services }: OurS
                   type="button"
                   onClick={() => setSelected(index)}
                   className={`flex w-full items-center justify-between rounded-lg border px-6 py-4 text-left text-[15px] font-semibold transition-colors ${index === selected
-                      ? "border-primary bg-primary text-on-primary"
-                      : "border-border bg-surface text-on-surface hover:border-secondary hover:bg-soft-mint"
+                    ? "border-primary bg-primary text-on-primary"
+                    : "border-border bg-surface text-on-surface hover:border-secondary hover:bg-soft-mint"
                     }`}
                   aria-pressed={index === selected}
                 >

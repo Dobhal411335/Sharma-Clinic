@@ -72,8 +72,8 @@ export function ClinicGallerySection() {
   }, [lightboxIndex]);
 
   return (
-    <section id="gallery" className="border-t border-border bg-surface py-16 lg:py-20">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
+    <section id="gallery" className="bg-surface py-16 lg:py-20">
+      <div className="mx-auto flex max-w-[1290px] flex-col gap-8 px-6">
         {/* 1. Gallery Introduction */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
@@ -113,8 +113,8 @@ export function ClinicGallerySection() {
                 aria-selected={isActive}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition-colors ${isActive
-                    ? "bg-primary text-on-primary"
-                    : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint"
+                  ? "bg-primary text-on-primary"
+                  : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint"
                   }`}
               >
                 {cat.label}
@@ -161,8 +161,8 @@ export function ClinicGallerySection() {
                   <div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
                     <div
                       className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${isMint
-                          ? "bg-surface text-secondary"
-                          : "bg-soft-mint text-primary"
+                        ? "bg-surface text-secondary"
+                        : "bg-soft-mint text-primary"
                         }`}
                     >
                       <PlaceholderIcon icon={item.icon} />

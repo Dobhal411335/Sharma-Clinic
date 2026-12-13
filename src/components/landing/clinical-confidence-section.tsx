@@ -11,7 +11,7 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
       className="border-y border-border bg-warm-cream py-10 sm:py-12"
       aria-labelledby="clinical-confidence-heading"
     >
-      <div className="mx-auto grid max-w-[1400px] gap-6 px-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
+      <div className="mx-auto grid max-w-[1290px] gap-6 px-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
         <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-xl bg-primary px-8 py-12 text-on-primary sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
           {config.backgroundImageUrl ? (
             <Image

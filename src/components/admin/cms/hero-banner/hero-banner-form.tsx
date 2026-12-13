@@ -203,7 +203,9 @@ function CopyFields({
         </div>
       </div>
 
-      {activeTab === "SPLIT_DUAL" || activeTab === "MULTI_IMAGE" ? (
+      {activeTab === "SPLIT_DUAL" ||
+      activeTab === "MULTI_IMAGE" ||
+      activeTab === "SPLIT_CAROUSEL" ? (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor={`btn2-${slide.clientKey}`}>Button 2 label</Label>
@@ -404,13 +406,136 @@ export function HeroBannerForm({
                 </div>
               </div>
 
-              {activeTab !== "FULL_WIDTH" && activeTab !== "DOCTOR_BANNER" ? (
+              {activeTab !== "FULL_WIDTH" &&
+              activeTab !== "DOCTOR_BANNER" &&
+              activeTab !== "SPLIT_CAROUSEL" ? (
                 <CopyFields
                   slide={slide}
                   index={index}
                   activeTab={activeTab}
                   updateSlide={updateSlide}
                 />
+              ) : null}
+
+              {activeTab === "SPLIT_CAROUSEL" ? (
+                <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                  <div className="space-y-4 lg:col-span-6">
+                    <CopyFields
+                      slide={slide}
+                      index={index}
+                      activeTab={activeTab}
+                      updateSlide={updateSlide}
+                    />
+                  </div>
+                  <div className="space-y-4 rounded-xl border border-border/80 bg-muted/10 p-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-medium">Carousel images</p>
+                        <p className="text-xs text-muted-foreground">
+                          Add as many images as you want for the right-side auto-looping carousel.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                        onClick={() =>
+                          updateSlide(index, {
+                            gridImages: [...slide.gridImages, createEmptyGridImage()],
+                          })
+                        }
+                      >
+                        <Plus className="h-4 w-4" />
+                        Add image
+                      </Button>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {slide.gridImages.map((gridImage, gridIndex) => {
+                        const key = `${slide.clientKey}-split-carousel-${gridIndex}`;
+                        return (
+                          <div
+                            key={key}
+                            className="space-y-3 rounded-lg border border-border/80 bg-card p-3"
+                          >
+                            <ImageField
+                              label={`Image ${gridIndex + 1}`}
+                              value={gridImage.image}
+                              uploading={uploadingKey === key}
+                              onPick={() => fileRefs.current[key]?.click()}
+                              onClear={() =>
+                                updateSlide(index, {
+                                  gridImages: slide.gridImages.map((item, i) =>
+                                    i === gridIndex
+                                      ? { ...item, image: { url: "", publicId: "" } }
+                                      : item,
+                                  ),
+                                })
+                              }
+                              inputRef={(node) => {
+                                fileRefs.current[key] = node;
+                                if (node) {
+                                  node.onchange = () => {
+                                    void handleUpload(key, node.files?.[0], (uploaded) =>
+                                      updateSlide(index, {
+                                        gridImages: slide.gridImages.map((item, i) =>
+                                          i === gridIndex
+                                            ? {
+                                                ...item,
+                                                image: {
+                                                  url: uploaded.url,
+                                                  publicId: uploaded.publicId,
+                                                },
+                                              }
+                                            : item,
+                                        ),
+                                      }),
+                                    );
+                                    node.value = "";
+                                  };
+                                }
+                              }}
+                            />
+                            <div className="space-y-2">
+                              <Label htmlFor={`alt-${key}`}>Alt text</Label>
+                              <Input
+                                id={`alt-${key}`}
+                                value={gridImage.alt}
+                                placeholder="Describe the image"
+                                onChange={(event) =>
+                                  updateSlide(index, {
+                                    gridImages: slide.gridImages.map((item, i) =>
+                                      i === gridIndex
+                                        ? { ...item, alt: event.target.value }
+                                        : item,
+                                    ),
+                                  })
+                                }
+                              />
+                            </div>
+                            {slide.gridImages.length > 1 ? (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive"
+                                onClick={() =>
+                                  updateSlide(index, {
+                                    gridImages: slide.gridImages.filter(
+                                      (_, i) => i !== gridIndex,
+                                    ),
+                                  })
+                                }
+                              >
+                                Remove image
+                              </Button>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               ) : null}
 
               {activeTab === "DOCTOR_BANNER" ? (

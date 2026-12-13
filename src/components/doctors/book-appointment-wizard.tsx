@@ -166,16 +166,16 @@ function BookingProgressBar({ current }: { current: Step }) {
               key={s.id}
               aria-current={isActive ? "step" : undefined}
               className={`flex items-center gap-3 rounded-xl border p-3.5 transition-colors ${isActive
-                  ? "border-secondary bg-soft-mint"
-                  : isDone
-                    ? "border-border bg-soft-mint/60"
-                    : "border-border bg-surface"
+                ? "border-secondary bg-soft-mint"
+                : isDone
+                  ? "border-border bg-soft-mint/60"
+                  : "border-border bg-surface"
                 }`}
             >
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold tabular-nums ${isActive || isDone
-                    ? "bg-primary text-on-primary"
-                    : "border border-border bg-warm-cream text-on-surface"
+                  ? "bg-primary text-on-primary"
+                  : "border border-border bg-warm-cream text-on-surface"
                   }`}
               >
                 {isDone ? (
@@ -187,8 +187,8 @@ function BookingProgressBar({ current }: { current: Step }) {
               <div className="flex flex-col">
                 <span
                   className={`text-[12px] font-semibold uppercase tracking-[0.75px] ${isActive || isDone
-                      ? "text-primary"
-                      : "text-on-surface-muted"
+                    ? "text-primary"
+                    : "text-on-surface-muted"
                     }`}
                 >
                   {s.stepText}
@@ -608,7 +608,7 @@ export function BookAppointmentWizard({
 
   if (!staffDoctorId) {
     return (
-      <div className="mx-auto max-w-[1400px] px-6 py-16">
+      <div className="mx-auto max-w-[1290px] px-6 py-16">
         <div className="rounded-xl border border-border bg-surface p-8 text-center shadow-sm">
           <h2 className="font-display text-[26px] font-semibold text-primary">
             Online booking unavailable
@@ -631,7 +631,7 @@ export function BookAppointmentWizard({
     <main id="booking-flow">
       {/* SECTION 2: Page Header & Booking Progress Indicator */}
       <section className="border-b border-border bg-surface py-10">
-        <div className="mx-auto max-w-[1400px] px-6">
+        <div className="mx-auto max-w-[1290px] px-6">
           <nav
             aria-label="Breadcrumb"
             className="mb-6 flex flex-wrap items-center gap-2 text-[13px] text-on-surface-muted"
@@ -678,7 +678,7 @@ export function BookAppointmentWizard({
 
       {/* SECTION 3: Main Two-Column Booking Workspace */}
       <section className="py-12 lg:py-16">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-8 px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-start gap-8 px-6 lg:grid-cols-12">
           <DoctorSummarySidebar
             doctor={doctor}
             displayName={displayName}

@@ -29,7 +29,7 @@ export function TrustPillarsBar() {
       aria-label="Clinic highlights"
       className="border-y border-border bg-soft-mint py-10"
     >
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1290px] grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
         {PILLARS.map(({ icon: Icon, title, description }) => (
           <div key={title} className="flex items-start gap-3.5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-primary">

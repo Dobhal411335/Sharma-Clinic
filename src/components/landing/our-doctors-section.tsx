@@ -40,10 +40,10 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
   return (
     <section
       id="doctors"
-      className="border-t border-border bg-surface py-16 lg:py-20"
+      className="bg-warm-cream py-16 lg:py-20"
       aria-labelledby="our-doctors-heading"
     >
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1290px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
@@ -63,7 +63,7 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
 
           <Link
             href="/doctors"
-            className="inline-flex items-center gap-2 self-start rounded-lg border border-border bg-warm-cream px-5 py-2.5 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint lg:self-end"
+            className="inline-flex items-center gap-2 self-start rounded-lg border border-gray-300 bg-warm-cream px-5 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:bg-soft-mint lg:self-end"
           >
             <span>View All Doctors</span>
             <ArrowUpRight className="h-4 w-4 text-secondary" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
                     setCarouselKey((key) => key + 1);
                   }}
                   className={cn(
-                    "rounded px-5 py-2 text-[12px] font-semibold transition-colors",
+                    "rounded px-5 py-2 text-[13px] font-semibold transition-colors",
                     isActive
                       ? "bg-primary text-on-primary"
                       : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint",

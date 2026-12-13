@@ -1,6 +1,5 @@
 import { cache } from "react";
 
-import { FALLBACK_HERO_SLIDES } from "@/features/hero-banner/hero-banner.defaults";
 import type { HeroBannerConfig, StorefrontHeroSlide } from "@/types/hero-banner";
 
 type ApiSuccess<T> = {
@@ -52,6 +51,13 @@ function isRenderableStorefrontSlide(slide: HeroBannerConfig["slides"][number]):
     );
   }
 
+  if (slide.layoutType === "SPLIT_CAROUSEL") {
+    return Boolean(
+      slide.mainHeading.trim() &&
+        (slide.gridImages || []).some((image) => image.imageUrl.trim()),
+    );
+  }
+
   return (
     Boolean(slide.mainHeading.trim()) &&
     (slide.gridImages || []).filter((image) => image.imageUrl.trim()).length >= 4
@@ -59,55 +65,58 @@ function isRenderableStorefrontSlide(slide: HeroBannerConfig["slides"][number]):
 }
 
 export function mapHeroBannerConfigToStorefront(config: HeroBannerConfig): StorefrontHeroSlide[] {
-  const slides = (config.slides || []).filter(isRenderableStorefrontSlide).map((slide) => ({
-    id: slide.id,
-    layoutType: slide.layoutType,
-    miniHeading: slide.miniHeading.trim(),
-    mainHeading: slide.mainHeading.trim(),
-    description: slide.description.trim(),
-    buttonLabel: slide.buttonLabel.trim(),
-    buttonUrl:
-      slide.layoutType === "FULL_WIDTH"
-        ? optionalHref(slide.buttonUrl, "")
-        : optionalHref(slide.buttonUrl, "/doctors"),
-    button2Label: slide.button2Label.trim(),
-    button2Url: optionalHref(slide.button2Url, "/doctors"),
-    mobileImageUrl: preferHttps(slide.mobileImageUrl.trim()),
-    desktopImageUrl: preferHttps(slide.desktopImageUrl.trim()),
-    leftImageUrl: preferHttps(slide.leftImageUrl.trim()),
-    leftImageClickUrl: optionalHref(slide.leftImageClickUrl, ""),
-    rightImageUrl: preferHttps(slide.rightImageUrl.trim()),
-    rightImageClickUrl: optionalHref(slide.rightImageClickUrl, ""),
-    secondaryHeading: (slide.secondaryHeading ?? "").trim(),
-    secondaryDescription: (slide.secondaryDescription ?? "").trim(),
-    callNumber: (slide.callNumber ?? "").trim(),
-    gridImages: (slide.gridImages || []).map((image) => ({
-      id: image.id,
-      src: preferHttps(image.imageUrl.trim()),
-      alt: image.alt.trim() || slide.mainHeading.trim() || "Brand",
-      clickUrl: optionalHref(image.clickUrl, ""),
-    })),
-  }));
-
-  return slides.length > 0 ? slides : FALLBACK_HERO_SLIDES;
+  return [...(config.slides || [])]
+    .filter(isRenderableStorefrontSlide)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((slide) => ({
+      id: slide.id,
+      layoutType: slide.layoutType,
+      miniHeading: slide.miniHeading.trim(),
+      mainHeading: slide.mainHeading.trim(),
+      description: slide.description.trim(),
+      buttonLabel: slide.buttonLabel.trim(),
+      buttonUrl:
+        slide.layoutType === "FULL_WIDTH"
+          ? optionalHref(slide.buttonUrl, "")
+          : optionalHref(slide.buttonUrl, "/doctors"),
+      button2Label: slide.button2Label.trim(),
+      button2Url: optionalHref(slide.button2Url, "/doctors"),
+      mobileImageUrl: preferHttps(slide.mobileImageUrl.trim()),
+      desktopImageUrl: preferHttps(slide.desktopImageUrl.trim()),
+      leftImageUrl: preferHttps(slide.leftImageUrl.trim()),
+      leftImageClickUrl: optionalHref(slide.leftImageClickUrl, ""),
+      rightImageUrl: preferHttps(slide.rightImageUrl.trim()),
+      rightImageClickUrl: optionalHref(slide.rightImageClickUrl, ""),
+      secondaryHeading: (slide.secondaryHeading ?? "").trim(),
+      secondaryDescription: (slide.secondaryDescription ?? "").trim(),
+      callNumber: (slide.callNumber ?? "").trim(),
+      gridImages: (slide.gridImages || [])
+        .filter((image) => image.imageUrl.trim())
+        .map((image) => ({
+          id: image.id,
+          src: preferHttps(image.imageUrl.trim()),
+          alt: image.alt.trim() || slide.mainHeading.trim() || "Clinic",
+          clickUrl: optionalHref(image.clickUrl, ""),
+        })),
+    }));
 }
 
 /**
  * Server-side fetch of hero banners for the .in storefront.
- * Cached per request via React `cache`. Falls back to static landing data.
+ * Cached per request via React `cache`. Returns [] if no active slides are configured.
  */
 export const getHeroBanners = cache(async (): Promise<StorefrontHeroSlide[]> => {
   try {
     const { readSingleton, withSite } = await import("@/features/cms/store");
     const row = await readSingleton("hero-banner");
-    if (!row) return FALLBACK_HERO_SLIDES;
+    if (!row) return [];
     const data = withSite(row.payload, {
       id: "hero-banner",
       updatedAt: row.updatedAt,
     }) as unknown as HeroBannerConfig;
-    if (!data.slides?.length) return FALLBACK_HERO_SLIDES;
+    if (!data.slides?.length) return [];
     return mapHeroBannerConfigToStorefront(data);
   } catch {
-    return FALLBACK_HERO_SLIDES;
+    return [];
   }
 });

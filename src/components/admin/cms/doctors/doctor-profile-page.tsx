@@ -224,7 +224,7 @@ export function DoctorProfilePage() {
 
   return (
     <AdminAppShell>
-      <div className="mx-auto w-full max-w-[1400px] space-y-6">
+      <div className="mx-auto w-full max-w-[1290px] space-y-6">
         {loadError ? (
           <Alert variant="destructive">
             <AlertTitle>Could not load doctor profiles</AlertTitle>
@@ -269,7 +269,7 @@ export function DoctorProfilePage() {
         <div className="space-y-8">
           <DoctorProfileForm
             key={formKey}
-           
+
             values={values}
             errors={errors}
             isSubmitting={isSubmitting}

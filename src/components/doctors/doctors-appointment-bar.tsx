@@ -65,7 +65,7 @@ export function DoctorsAppointmentBar({
       className="bg-surface pt-12 pb-6 lg:pt-16 lg:pb-8"
       aria-labelledby="find-doctor-heading"
     >
-      <div className="mx-auto max-w-[1400px] px-6">
+      <div className="mx-auto max-w-[1290px] px-6">
         <div className="rounded-xl border border-border bg-warm-cream p-6">
           <h2 id="find-doctor-heading" className="sr-only">
             Find a Doctor
@@ -175,8 +175,8 @@ export function DoctorsAppointmentBar({
                   type="button"
                   onClick={() => patch({ speciality: "" })}
                   className={`rounded px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${!filters.speciality
-                      ? "bg-primary text-on-primary"
-                      : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
+                    ? "bg-primary text-on-primary"
+                    : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
                     }`}
                 >
                   All Doctors
@@ -192,8 +192,8 @@ export function DoctorsAppointmentBar({
                         patch({ speciality: isActive ? "" : spec })
                       }
                       className={`rounded px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${isActive
-                          ? "bg-primary text-on-primary"
-                          : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
+                        ? "bg-primary text-on-primary"
+                        : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
                         }`}
                     >
                       {spec}

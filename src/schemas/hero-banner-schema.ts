@@ -112,6 +112,21 @@ function validateSlide(
     }
   }
 
+  if (slide.layoutType === "SPLIT_CAROUSEL") {
+    const filled = slide.gridImages.filter((image) => image.image.url.trim());
+    if (filled.length < 1) {
+      return `${label}: upload at least 1 carousel image`;
+    }
+    for (const [gridIndex, image] of filled.entries()) {
+      if (!isHttpUrl(image.image.url)) {
+        return `${label}: carousel image ${gridIndex + 1} URL is invalid`;
+      }
+      if (!isOptionalUrl(image.clickUrl)) {
+        return `${label}: invalid carousel image ${gridIndex + 1} click URL`;
+      }
+    }
+  }
+
   if (slide.layoutType === "MULTI_IMAGE") {
     const filled = slide.gridImages.filter((image) => image.image.url.trim());
     if (filled.length < 4 || filled.length > 6) {
@@ -153,8 +168,10 @@ export function toHeroBannerPayload(
       const isFullWidth = slide.layoutType === "FULL_WIDTH";
       const isSplit = slide.layoutType === "SPLIT_DUAL";
       const isDoctor = slide.layoutType === "DOCTOR_BANNER";
-      const hasSecondaryButton = isSplit || slide.layoutType === "MULTI_IMAGE";
-      const isMulti = slide.layoutType === "MULTI_IMAGE";
+      const isSplitCarousel = slide.layoutType === "SPLIT_CAROUSEL";
+      const hasSecondaryButton =
+        isSplit || slide.layoutType === "MULTI_IMAGE" || isSplitCarousel;
+      const isMulti = slide.layoutType === "MULTI_IMAGE" || isSplitCarousel;
       const keepsCopy = !isFullWidth;
 
       return {

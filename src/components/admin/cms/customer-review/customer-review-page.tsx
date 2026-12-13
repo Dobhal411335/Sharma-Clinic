@@ -198,7 +198,7 @@ export function CustomerReviewPage() {
 
   return (
     <AdminAppShell>
-      <div className="mx-auto w-full max-w-[1400px] space-y-6">
+      <div className="mx-auto w-full max-w-[1290px] space-y-6">
         {loadError ? (
           <Alert variant="destructive">
             <AlertTitle>Could not load customer reviews</AlertTitle>

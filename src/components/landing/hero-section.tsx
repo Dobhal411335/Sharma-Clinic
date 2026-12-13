@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Phone } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import {
   CarouselItem,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import { FALLBACK_HERO_SLIDES } from "@/features/hero-banner/hero-banner.defaults";
 import { useCarouselAutoplay } from "@/hooks/useCarouselAutoplay";
 import type { StorefrontHeroSlide } from "@/types/hero-banner";
 
@@ -506,7 +505,136 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
   );
 }
 
+function SplitCarouselSlide({
+  slide,
+  priority,
+}: {
+  slide: StorefrontHeroSlide;
+  priority?: boolean;
+}) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [selected, setSelected] = useState(0);
+  const images = slide.gridImages.filter((img) => img.src);
+
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => setSelected(api.selectedScrollSnap());
+    onSelect();
+    api.on("select", onSelect);
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api]);
+
+  useCarouselAutoplay(api, {
+    enabled: images.length > 1,
+    intervalMs: 3500,
+    paused: false,
+  });
+
+  return (
+    <div className="flex min-h-[32rem] w-full items-center bg-warm-cream py-12 sm:min-h-[36rem] lg:min-h-[40rem] lg:py-16">
+      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Copy + 2 CTAs */}
+        <div className="flex flex-col items-start gap-5 lg:col-span-6">
+          {slide.miniHeading ? (
+            <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
+              {slide.miniHeading}
+            </span>
+          ) : null}
+
+          <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-balance text-primary sm:text-4xl lg:text-[48px] lg:leading-[56px]">
+            {slide.mainHeading}
+          </h1>
+
+          {slide.description ? (
+            <p className="max-w-xl font-body text-base leading-relaxed text-on-surface-muted sm:text-[17px]">
+              {slide.description}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {slide.buttonLabel ? (
+              <Link
+                href={slide.buttonUrl || "/doctors"}
+                className="group inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-3 font-label text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
+              >
+                <span>{slide.buttonLabel}</span>
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
+            ) : null}
+
+            {slide.button2Label ? (
+              <Link
+                href={slide.button2Url || "/#specialities"}
+                className="inline-flex items-center justify-center rounded border border-border bg-surface px-6 py-3 font-label text-sm font-semibold text-primary shadow-xs transition-colors duration-200 hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
+              >
+                {slide.button2Label}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Right: Multi-Image Auto-Looping Carousel */}
+        <div className="relative pb-6 lg:col-span-6 lg:pb-0">
+          <div className="relative rounded-2xl border border-border bg-surface p-1 shadow-lg">
+            {images.length > 0 ? (
+              <Carousel
+                setApi={setApi}
+                opts={{ loop: true, align: "start" }}
+                className="w-full"
+              >
+                <CarouselContent className="-ml-0">
+                  {images.map((img, idx) => (
+                    <CarouselItem key={img.id || `${img.src}-${idx}`} className="pl-0">
+                      <div className="relative aspect-[4/3.5] w-full overflow-hidden rounded-xl bg-soft-mint">
+                        <Image
+                          src={img.src}
+                          alt={img.alt}
+                          fill
+                          priority={priority && idx === 0}
+                          className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </Carousel>
+            ) : (
+              <div className="aspect-[4/3] w-full rounded-xl bg-soft-mint" />
+            )}
+
+            {images.length > 1 ? (
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex items-center justify-center">
+                <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-surface/85 px-2.5 py-1.5 shadow-sm backdrop-blur-xs">
+                  {images.map((img, idx) => (
+                    <button
+                      key={img.id || idx}
+                      type="button"
+                      onClick={() => api?.scrollTo(idx)}
+                      aria-label={`View image ${idx + 1}`}
+                      className={`h-2 cursor-pointer rounded-full transition-all ${
+                        selected === idx
+                          ? "w-6 bg-primary"
+                          : "w-2 bg-outline hover:bg-secondary"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function HeroSlideView({ slide, priority }: { slide: StorefrontHeroSlide; priority?: boolean }) {
+  if (slide.layoutType === "SPLIT_CAROUSEL") {
+    return <SplitCarouselSlide slide={slide} priority={priority} />;
+  }
   if (slide.layoutType === "DOCTOR_BANNER") {
     return <DoctorBannerSlide slide={slide} priority={priority} />;
   }
@@ -623,10 +751,14 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
   );
 }
 
-export function HeroSection({ slides = FALLBACK_HERO_SLIDES }: HeroSectionProps) {
+export function HeroSection({ slides = [] }: HeroSectionProps) {
+  if (slides.length === 0) {
+    return null;
+  }
+
   return (
     <section aria-label="Hero" className="border-b border-border">
-      <HeroCarousel slides={slides.length > 0 ? slides : FALLBACK_HERO_SLIDES} />
+      <HeroCarousel slides={slides} />
     </section>
   );
 }

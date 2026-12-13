@@ -195,7 +195,7 @@ export function GalleryPage() {
 
   return (
     <AdminAppShell>
-      <div className="mx-auto w-full max-w-[1400px] space-y-6">
+      <div className="mx-auto w-full max-w-[1290px] space-y-6">
         {loadError ? (
           <Alert variant="destructive">
             <AlertTitle>Could not load gallery</AlertTitle>
@@ -210,14 +210,14 @@ export function GalleryPage() {
 
         <div className="space-y-8">
           <GalleryUploadPanel
-           
+
             onQueuePending={handleQueuePending}
             onPendingComplete={handlePendingComplete}
             onUploaded={load}
           />
 
           <GalleryItemForm
-           
+
             values={values}
             errors={errors}
             isSubmitting={isSubmitting}

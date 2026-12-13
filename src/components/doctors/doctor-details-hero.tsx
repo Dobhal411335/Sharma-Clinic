@@ -3,15 +3,20 @@ import Link from "next/link";
 import {
   Award,
   CalendarCheck,
+  CalendarDays,
   ChevronRight,
+  Clock,
+  Info,
   Mail,
   MapPin,
   Phone,
   Stethoscope,
+  Wallet,
 } from "lucide-react";
 
 import { HtmlBlock } from "@/features/webpages/utils/html-block";
 import { isFilledText } from "@/features/webpages/utils/is-filled-text";
+import { formatPaiseToInr } from "@/lib/utils";
 import {
   doctorProfileSlug,
   formatDoctorDisplayName,
@@ -60,7 +65,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
         className="border-b border-border bg-warm-cream py-10 lg:py-14"
         aria-labelledby="doctor-details-heading"
       >
-        <div className="mx-auto max-w-[1400px] px-6">
+        <div className="mx-auto max-w-[1290px] px-6">
           <nav
             aria-label="Breadcrumb"
             className="mb-8 flex items-center gap-2 text-[13px] text-on-surface-muted"
@@ -217,31 +222,55 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
         </div>
       </section>
 
-      {/* About the Doctor + Qualifications */}
-      {isFilledText(about) || qualificationCards.length > 0 ? (
-        <section className="border-b border-border bg-surface py-14 lg:py-16">
-          <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-6">
-            {isFilledText(about) ? (
-              <div className="flex flex-col gap-4">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
-                  ABOUT THE DOCTOR
-                </span>
-                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
-                  About {givenName}
-                </h2>
+      {/* Section 2: About the Doctor + Consultation Information (Split Layout) */}
+      <section className="border-b border-border bg-surface py-14 lg:py-16">
+        <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-start gap-10 px-6 lg:grid-cols-12">
+          {/* Left 7 cols: About & Qualifications */}
+          <div className="flex flex-col gap-10 lg:col-span-7">
+            <div className="flex flex-col gap-4">
+              <span className="font-label text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                ABOUT THE DOCTOR
+              </span>
+              <h2 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
+                {isFilledText(about) ? `About ${givenName}` : "Clinical Background & Approach."}
+              </h2>
+
+              {isFilledText(about) ? (
                 <HtmlBlock
                   html={about}
-                  className="max-w-prose text-[16px] leading-7 text-on-surface-muted"
+                  className="max-w-prose font-body text-[16px] leading-7 text-on-surface-muted"
                 />
-              </div>
-            ) : null}
+              ) : (
+                <p className="max-w-prose font-body text-[16px] leading-7 text-on-surface-muted">
+                  At Sharma Multispeciality Clinic, consultations focus on unhurried evaluation, clear explanation of diagnostic findings, and practical follow-up plans tailored to each patient.
+                </p>
+              )}
+
+              {specialty.length > 0 ? (
+                <div className="pt-2">
+                  <h3 className="mb-3 font-title text-[17px] font-semibold text-on-surface">
+                    Department Focus Areas
+                  </h3>
+                  <div className="flex flex-wrap gap-2.5">
+                    {specialty.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded border border-border bg-warm-cream px-3.5 py-2 font-body text-[13px] text-on-surface"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
 
             {qualificationCards.length > 0 ? (
               <div className="flex flex-col gap-4">
-                <h2 className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary">
+                <h2 className="font-display text-[26px] leading-[34px] font-semibold tracking-[-0.25px] text-primary">
                   {qualificationTitle}
                 </h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {qualificationCards.map((card) => (
                     <div
                       key={card.id}
@@ -253,7 +282,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
                             className="h-4 w-4 shrink-0 text-secondary"
                             aria-hidden="true"
                           />
-                          <h3 className="font-display text-[17px] font-semibold">
+                          <h3 className="font-title text-[17px] font-semibold">
                             {card.heading.trim()}
                           </h3>
                         </div>
@@ -275,8 +304,92 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
               </div>
             ) : null}
           </div>
-        </section>
-      ) : null}
+
+          {/* Right 5 cols: Consultation Information Card */}
+          <aside className="flex flex-col gap-6 rounded-xl border border-border bg-soft-mint p-6 lg:sticky lg:top-24 lg:col-span-5 lg:self-start lg:p-8">
+            <div>
+              <span className="font-label text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                CONSULTATION INFORMATION
+              </span>
+              <h2 className="mt-1 font-display text-[26px] leading-[34px] font-semibold tracking-[-0.25px] text-primary">
+                Clinic Visit Details
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                <div>
+                  <p className="font-title text-[16px] font-semibold text-on-surface">
+                    Clinic Location
+                  </p>
+                  <p className="mt-0.5 font-body text-[13px] leading-5 text-on-surface-muted">
+                    {location || "Basement, E-16, Har Gyan Singh Arya Marg, South Extension I, Block E, New Delhi 110049"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-border pt-3">
+                <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                <div>
+                  <p className="font-title text-[16px] font-semibold text-on-surface">
+                    Consultation Days
+                  </p>
+                  <p className="mt-0.5 font-body text-[13px] leading-5 text-on-surface-muted">
+                    Monday – Saturday (Sunday: Closed)
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-border pt-3">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                <div>
+                  <p className="font-title text-[16px] font-semibold text-on-surface">
+                    Working Hours
+                  </p>
+                  <p className="mt-0.5 font-body text-[13px] leading-5 text-on-surface-muted">
+                    10:30 AM – 1:00 PM &amp; 1:30 PM – 7:00 PM
+                  </p>
+                </div>
+              </div>
+
+              {doctor.consultationFeePaise ? (
+                <div className="flex items-start gap-3 border-t border-border pt-3">
+                  <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+                  <div>
+                    <p className="font-title text-[16px] font-semibold text-on-surface">
+                      Consultation Fee
+                    </p>
+                    <p className="mt-0.5 font-body text-[13px] font-semibold text-primary">
+                      {formatPaiseToInr(doctor.consultationFeePaise)}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex items-start gap-3 rounded-lg border border-border bg-surface p-5">
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
+              <div>
+                <h3 className="font-title text-[16px] font-semibold text-primary">
+                  Patient Instructions
+                </h3>
+                <p className="mt-1 font-body text-[13px] leading-5 text-on-surface-muted">
+                  Please bring recent prescriptions, diagnostic lab reports, and a list of current medications for your consultation.
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="#doctor-availability"
+              className="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-6 py-3 font-label text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            >
+              <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+              <span>View Available Dates</span>
+            </a>
+          </aside>
+        </div>
+      </section>
     </>
   );
 }

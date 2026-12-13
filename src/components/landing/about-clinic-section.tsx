@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import Image from "next/image";
 
 const HIGHLIGHTS = [
   "Private, comfortable consultation rooms for individuals and families",
@@ -10,14 +11,15 @@ const HIGHLIGHTS = [
 export function AboutClinicSection() {
   return (
     <section id="about" className="bg-warm-cream py-16 lg:py-20">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://lh3.googleusercontent.com/aida/ALJJyrDmCxgXJ0BAgdq2zeyKQakKWRw8URwruUQMZYqjlBe6qZ9EVGODBGmBDZ1wtj1pbe53IRpJQrYeWGLMXBDtCsuXDkVwWjo5vdoaWLj08N_oPr2wlqlbTOQqcrULzYPxuaTTcj1v6spE9U-w6HgTMohnuiLPCHm_adhO4uJEwRmc1PQj9Ak1uDolPjYOIZR_ZXHLbI_OSn_bDBLY9IgeN7jLpq16DIsb6mmnMssoK-k0-wotavCoXKgDsOLemOjq2w"
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm p-2">
+            <Image
+            width={250}
+            height={250}
+             src="images/about-us.jpg"
               alt="Modern reception and waiting area inside Sharma Multispeciality Clinic"
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[4/3] rounded-2xl w-full object-cover hover:scale-105 transition duration-300"
             />
           </div>
         </div>
@@ -51,10 +53,10 @@ export function AboutClinicSection() {
           <div className="pt-2">
             <Link
               href="/doctors"
-              className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+              className="group inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-all duration-300 hover:bg-soft-minp"
             >
               <span>Meet Our Doctors</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-all duration-300 group-hover:ml-2 group-hover:-rotate-45" aria-hidden="true" />
             </Link>
           </div>
         </div>

@@ -165,7 +165,7 @@ const WebpageHeroCopy = ({
   isFilledText(html) ? (
     <HtmlBlock
       html={html!}
-      className={`${light ? "!text-on-primary [&_p]:!text-soft-mint" : "text-on-surface-muted"} [&_p]:leading-7 ${className}`}
+      className={`${light ? "text-on-primary" : "text-on-surface-muted"} [&_p]:leading-7 ${className}`}
     />
   ) : null;
 

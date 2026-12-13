@@ -40,7 +40,7 @@ export default async function DoctorsPage() {
         id="clinic-cta"
         className="border-t border-border bg-soft-mint py-16"
       >
-        <div className="mx-auto max-w-[1400px] px-6">
+        <div className="mx-auto max-w-[1290px] px-6">
           <div className="flex flex-col items-start justify-between gap-8 rounded-xl border border-border bg-surface p-8 shadow-sm lg:flex-row lg:items-center lg:p-10">
             <div className="max-w-2xl">
               <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">

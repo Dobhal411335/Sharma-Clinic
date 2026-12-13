@@ -72,7 +72,7 @@ export default async function BookAppointmentPage({
     <div className="min-h-screen bg-warm-cream">
       <Suspense
         fallback={
-          <div className="mx-auto max-w-[1400px] px-6 py-12 text-sm text-on-surface-muted">
+          <div className="mx-auto max-w-[1290px] px-6 py-12 text-sm text-on-surface-muted">
             Loading booking form…
           </div>
         }

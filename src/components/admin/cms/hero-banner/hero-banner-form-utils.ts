@@ -37,7 +37,9 @@ export function createEmptySlide(
           createEmptyGridImage(),
           createEmptyGridImage(),
         ]
-      : [];
+      : layoutType === "SPLIT_CAROUSEL"
+        ? [createEmptyGridImage()]
+        : [];
 
   return {
     clientKey: newClientKey(),
@@ -139,5 +141,11 @@ export const HERO_TAB_META: Array<{
     label: "Doctor banner",
     description:
       "Background image with a headline card, inset image card, and welcome/call card.",
+  },
+  {
+    layoutType: "SPLIT_CAROUSEL",
+    label: "Clinic Hero Carousel",
+    description:
+      "Left headline, description & 2 CTA buttons with an auto-looping multi-image carousel on the right.",
   },
 ];

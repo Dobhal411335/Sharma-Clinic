@@ -62,27 +62,27 @@ export function SiteHeader() {
   const utilityContacts = [
     email
       ? {
-          href: `mailto:${email}`,
-          icon: Mail,
-          label: "Email us",
-          text: email,
-        }
+        href: `mailto:${email}`,
+        icon: Mail,
+        label: "Email us",
+        text: email,
+      }
       : null,
     phone
       ? {
-          href: `tel:${phoneDigits || phone}`,
-          icon: Phone,
-          label: "Call us",
-          text: phone,
-        }
+        href: `tel:${phoneDigits || phone}`,
+        icon: Phone,
+        label: "Call us",
+        text: phone,
+      }
       : null,
     whatsapp
       ? {
-          href: `https://wa.me/${whatsappDigits || whatsapp}`,
-          icon: MessageCircle,
-          label: "Chat with us on WhatsApp",
-          text: whatsapp,
-        }
+        href: `https://wa.me/${whatsappDigits || whatsapp}`,
+        icon: MessageCircle,
+        label: "Chat with us on WhatsApp",
+        text: whatsapp,
+      }
       : null,
   ].filter(Boolean) as Array<{
     href: string;
@@ -97,7 +97,7 @@ export function SiteHeader() {
     <>
       {showUtilityBar && (
         <div className="border-b border-on-primary/15 bg-primary text-on-primary">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-2.5 font-body text-[13px] leading-[20px] sm:px-6">
+          <div className="mx-auto flex max-w-[1450px] flex-wrap items-center justify-between gap-4 px-4 py-2.5 font-body text-[13px] leading-[20px] sm:px-6">
             {address ? (
               mapHref ? (
                 <Link
@@ -146,7 +146,7 @@ export function SiteHeader() {
       )}
 
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur transition-shadow duration-180">
-        <div className="relative mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="relative mx-auto flex h-20 max-w-[1450px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <MobileNav />
 
@@ -155,32 +155,24 @@ export function SiteHeader() {
               className="flex shrink-0 items-center gap-3 rounded transition-opacity duration-200 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
               aria-label={brandName}
             >
-              {logoUrl ? (
-                <span className="relative block h-11 w-[150px] sm:h-12 sm:w-[200px]">
-                  <Image
-                    src={logoUrl}
-                    alt={brandName}
-                    fill
-                    className="object-contain object-left"
-                    sizes="250px"
-                    preload
-                  />
+              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface p-1 shadow-xs">
+                <Image
+                  src="/images/sharma-logo-emblem.jpg"
+                  alt={brandName}
+                  width={36}
+                  height={36}
+                  className="size-full object-contain"
+                  preload
+                />
+              </span>
+              <div className="flex flex-col">
+                <span className="font-title text-[16px] leading-tight font-semibold text-primary">
+                  {brandName}
                 </span>
-              ) : (
-                <>
-                  <span className="flex size-10 items-center justify-center rounded-md bg-primary text-on-primary">
-                    <Cross className="size-5" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="font-title text-[17px] leading-tight font-semibold text-primary">
-                      {brandName}
-                    </span>
-                    <span className="font-body text-[13px] leading-tight text-on-surface-muted">
-                      Multispeciality Clinic
-                    </span>
-                  </div>
-                </>
-              )}
+                <span className="font-body text-[12px] leading-tight text-on-surface-muted sm:text-[13px]">
+                  Multispeciality Clinic
+                </span>
+              </div>
             </Link>
           </div>
 
@@ -203,9 +195,8 @@ export function SiteHeader() {
                         <Link
                           href={link.href}
                           aria-current={isActive ? "page" : undefined}
-                          className={`${navLinkClassName} ${
-                            isActive ? "text-primary after:scale-x-100" : ""
-                          }`}
+                          className={`${navLinkClassName} ${isActive ? "text-primary after:scale-x-100" : ""
+                            }`}
                         >
                           {link.label}
                         </Link>
@@ -283,9 +274,8 @@ export function SiteHeader() {
                             </div>
                           )}
                           <ul
-                            className={`grid gap-1.5 ${
-                              link.children.length > 5 ? "sm:grid-cols-2" : "grid-cols-1"
-                            }`}
+                            className={`grid gap-1.5 ${link.children.length > 5 ? "sm:grid-cols-2" : "grid-cols-1"
+                              }`}
                           >
                             {link.children.map((child, childIndex) => (
                               <li key={child.id}>

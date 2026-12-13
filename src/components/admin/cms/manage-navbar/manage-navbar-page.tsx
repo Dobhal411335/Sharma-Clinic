@@ -141,7 +141,7 @@ export function ManageNavbarPage() {
 
   return (
     <AdminAppShell>
-      <div className="mx-auto w-full max-w-[1400px] space-y-6">
+      <div className="mx-auto w-full max-w-[1290px] space-y-6">
         {editingId ? (
           <div className="flex justify-end">
             <Button type="button" variant="outline" onClick={resetForm}>

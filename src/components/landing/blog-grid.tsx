@@ -93,10 +93,10 @@ export async function BlogGrid() {
   return (
     <section
       id="blog"
-      className="border-t border-border bg-warm-cream py-16 lg:py-20"
+      className="bg-surface py-16 lg:py-20"
       aria-labelledby="blog-grid-heading"
     >
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1290px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">

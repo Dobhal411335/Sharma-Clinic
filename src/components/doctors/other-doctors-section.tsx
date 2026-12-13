@@ -1,8 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { DoctorShowcaseCard } from "@/components/doctors/doctor-showcase-card";
-import type { DoctorProfile } from "@/types/doctors";
+import {
+  doctorProfileSlug,
+  formatDoctorDisplayName,
+  type DoctorProfile,
+} from "@/types/doctors";
 
 type OtherDoctorsSectionProps = {
   doctors: DoctorProfile[];
@@ -13,40 +17,86 @@ export function OtherDoctorsSection({ doctors }: OtherDoctorsSectionProps) {
 
   return (
     <section
-      className="border-t border-border bg-warm-cream py-16"
+      className="bg-surface py-16"
       aria-labelledby="other-doctors-heading"
     >
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6">
+      <div className="mx-auto flex max-w-[1290px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="flex max-w-2xl flex-col gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
-              OUR MEDICAL TEAM
+          <div>
+            <span className="font-label text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+              OTHER SPECIALISTS
             </span>
             <h2
               id="other-doctors-heading"
-              className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
+              className="mt-1.5 font-display text-[28px] leading-[34px] font-bold tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
             >
-              Meet Our Other Specialists.
+              Related Doctors at Sharma Clinic.
             </h2>
-            <p className="text-[15px] leading-6 text-on-surface-muted">
-              Explore other experienced doctors consulting at Sharma
-              Multispeciality Clinic.
-            </p>
           </div>
 
           <Link
             href="/doctors"
-            className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-border bg-surface px-5 py-2.5 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint sm:self-end"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start font-label text-sm font-semibold text-primary transition-colors hover:text-secondary sm:self-end"
           >
             <span>View All Doctors</span>
-            <ArrowRight className="h-4 w-4 text-secondary" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {doctors.slice(0, 3).map((doc) => (
-            <DoctorShowcaseCard key={doc.id} doctor={doc} />
-          ))}
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+          {doctors.slice(0, 4).map((doc) => {
+            const displayName = formatDoctorDisplayName(doc.name);
+            const slug = doctorProfileSlug(doc.name);
+            const specialty = doc.specializations[0]?.trim() || "Specialist";
+            const summary =
+              doc.qualificationCards[0]?.heading?.trim() ||
+              doc.specializations.join(" · ") ||
+              "Experienced Specialist";
+
+            return (
+              <article
+                key={doc.id}
+                className="group flex flex-col items-center gap-5 rounded-xl border border-border bg-warm-cream p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:flex-row"
+              >
+                <div className="relative size-28 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+                  <Image
+                    src={doc.photoUrl}
+                    alt={displayName}
+                    fill
+                    className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    sizes="112px"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-2 text-center sm:text-left">
+                  <span className="self-center rounded-sm bg-soft-mint px-2.5 py-0.5 font-label text-[11px] font-semibold uppercase tracking-wider text-primary sm:self-start">
+                    {specialty}
+                  </span>
+                  <h3 className="font-title text-[20px] leading-[28px] font-semibold text-on-surface">
+                    {displayName}
+                  </h3>
+                  <p className="line-clamp-1 font-body text-[13px] text-on-surface-muted">
+                    {summary}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2 sm:justify-start">
+                    <Link
+                      href={`/doctors/${slug}`}
+                      className="rounded border border-border bg-surface px-4 py-2 font-label text-xs font-semibold text-primary transition-colors hover:bg-soft-mint"
+                    >
+                      View Profile
+                    </Link>
+                    {doc.staffDoctorId ? (
+                      <Link
+                        href={`/book-appointment/${slug}`}
+                        className="rounded bg-primary px-4 py-2 font-label text-xs font-semibold text-on-primary transition-colors hover:bg-secondary"
+                      >
+                        Book Appointment
+                      </Link>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

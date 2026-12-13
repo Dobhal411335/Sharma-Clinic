@@ -17,8 +17,8 @@ export function FaqSection({ items }: FaqSectionProps) {
   const faqs = items && items.length > 0 ? items : FALLBACK_LANDING_FAQS;
 
   return (
-    <section className="w-full bg-surface py-16 lg:py-20" aria-labelledby="faq-heading">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12">
+    <section className="w-full bg-warm-cream py-16 lg:py-20" aria-labelledby="faq-heading">
+      <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-start gap-12 px-6 lg:grid-cols-12">
         <div className="flex flex-col items-start gap-5 lg:sticky lg:top-28 lg:col-span-5">
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             NEED HELP?

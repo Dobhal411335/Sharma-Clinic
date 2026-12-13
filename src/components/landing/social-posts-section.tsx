@@ -76,7 +76,7 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
       className="w-full overflow-hidden bg-warm-cream py-16 lg:py-20"
       aria-label="Social media posts"
     >
-      <div className="mx-auto max-w-[1400px] px-6">
+      <div className="mx-auto max-w-[1290px] px-6">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">

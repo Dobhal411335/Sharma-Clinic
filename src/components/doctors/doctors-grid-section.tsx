@@ -33,7 +33,7 @@ export function DoctorsGridSection({
       aria-labelledby="doctors-grid-heading"
       aria-busy={isLoading}
     >
-      <div className="mx-auto max-w-[1400px] px-6">
+      <div className="mx-auto max-w-[1290px] px-6">
         <h2 id="doctors-grid-heading" className="sr-only">
           Doctors Directory
         </h2>

@@ -4,7 +4,8 @@ export type HeroBannerLayoutType =
   | "FULL_WIDTH"
   | "SPLIT_DUAL"
   | "MULTI_IMAGE"
-  | "DOCTOR_BANNER";
+  | "DOCTOR_BANNER"
+  | "SPLIT_CAROUSEL";
 
 export type HeroBannerImageValue = {
   url: string;

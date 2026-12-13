@@ -83,17 +83,14 @@ export default async function HomePage() {
       {/* Preserved Old Hero */}
       <HeroSection slides={heroSlides} />
 
-      {/* Section 3: Trust Indicators */}
+      {/* Section 2: Trust Indicators */}
       <TrustPillarsBar />
 
-      {/* Section 4: About Our Clinic */}
+      {/* Section 3: About Our Clinic */}
       <AboutClinicSection />
 
-      {/* Section 5: Medical Specialities */}
+      {/* Section 4: Medical Specialities */}
       <OurServicesGrid items={ourServicesCards} />
-
-      {/* Section 6: Featured Healthcare Services */}
-      <FeaturedServicesSection />
 
       {/* Section 7: Our Doctors */}
       <OurDoctorsSection

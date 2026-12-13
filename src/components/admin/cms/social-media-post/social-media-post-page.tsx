@@ -215,32 +215,30 @@ export function SocialMediaPostPage() {
 
   return (
     <AdminAppShell>
-      <div className="mx-auto w-full max-w-[1400px] space-y-6">
+      <div className="mx-auto w-full max-w-[1290px] space-y-6">
         <div className="flex items-center rounded-xl border border-border bg-muted/40 p-1 w-fit">
-            <button
-              type="button"
-              onClick={() => handleTabChange("instagram")}
-              className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all ${
-                activeTab === "instagram"
-                  ? "border border-border/60 bg-background text-pink-600 shadow-sm"
-                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+          <button
+            type="button"
+            onClick={() => handleTabChange("instagram")}
+            className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all ${activeTab === "instagram"
+              ? "border border-border/60 bg-background text-pink-600 shadow-sm"
+              : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
               }`}
-            >
-              <InstagramIcon className="size-4" />
-              Instagram
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange("facebook")}
-              className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all ${
-                activeTab === "facebook"
-                  ? "border border-border/60 bg-background text-blue-600 shadow-sm"
-                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+          >
+            <InstagramIcon className="size-4" />
+            Instagram
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange("facebook")}
+            className={`flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all ${activeTab === "facebook"
+              ? "border border-border/60 bg-background text-blue-600 shadow-sm"
+              : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
               }`}
-            >
-              <FacebookIcon className="size-4" />
-              Facebook
-            </button>
+          >
+            <FacebookIcon className="size-4" />
+            Facebook
+          </button>
         </div>
 
         {loadError ? (
@@ -257,7 +255,7 @@ export function SocialMediaPostPage() {
 
         <div className="space-y-8">
           <SocialMediaPostForm
-           
+
             values={values}
             errors={errors}
             isSubmitting={isSubmitting}
