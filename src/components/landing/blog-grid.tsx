@@ -38,139 +38,99 @@ function toLandingPost(blog: {
   };
 }
 
-function DateBadge({
-  date,
-  tone = "light",
-}: {
-  date: string;
-  tone?: "light" | "dark";
-}) {
+function InsightArticleCard({ post }: { post: LandingPost }) {
   return (
-    <span
-      className={[
-        "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold",
-        tone === "light"
-          ? "bg-white text-[#1d2b33] shadow-sm"
-          : "bg-[#eef2f4] text-[#3d4d56]",
-      ].join(" ")}
-    >
-      <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-      {date}
-    </span>
-  );
-}
+    <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <div>
+        <Link href={post.href} className="relative block h-48 w-full overflow-hidden bg-soft-mint">
+          <Image
+            src={post.image}
+            alt={post.alt}
+            fill
+            className="object-cover transition-transform duration-300 hover:scale-105"
+            sizes="(max-width: 768px) 100vw, 33vw"
+          />
+        </Link>
+        <div className="flex flex-col gap-2 p-5">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+            {post.category || post.badgeText || "MEDICAL AWARENESS"}
+          </span>
+          <Link href={post.href} className="hover:text-secondary">
+            <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-6 text-primary">
+              {post.title}
+            </h3>
+          </Link>
+          {post.excerpt ? (
+            <p className="line-clamp-3 text-[13px] leading-5 text-on-surface-muted">
+              {post.excerpt}
+            </p>
+          ) : null}
+        </div>
+      </div>
 
-function FeaturedBlogCard({ post }: { post: LandingPost }) {
-  return (
-    <Link
-      href={post.href}
-      className="group relative isolate flex min-h-[28rem] overflow-hidden rounded-[28px] bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:h-full lg:min-h-[36rem]"
-    >
-      <Image
-        src={post.image}
-        alt={post.alt}
-        fill
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-        sizes="(max-width: 1024px) 100vw, 42vw"
-        priority
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-[#07151d]/92 via-[#07151d]/35 to-transparent transition-opacity duration-500 group-hover:via-[#07151d]/45"
-      />
-      <div className="relative z-10 mt-auto flex max-w-xl flex-col items-start gap-3 p-6 text-white sm:p-8">
-        {post.date ? <DateBadge date={post.date} tone="light" /> : null}
-        <h3 className="text-2xl font-semibold leading-tight tracking-tight transition-transform duration-500 group-hover:-translate-y-0.5 sm:text-3xl lg:text-[2rem]">
-          {post.title}
-        </h3>
-        {post.excerpt ? (
-          <p className="line-clamp-2 text-sm leading-relaxed text-white/80 sm:text-[15px]">
-            {post.excerpt}
-          </p>
-        ) : null}
-        <span className="mt-1 inline-flex translate-y-2 items-center gap-1.5 text-sm font-semibold text-white/90 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          Read article
-          <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </span>
+      <div className="px-5 pb-5">
+        <Link
+          href={post.href}
+          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary transition-colors hover:text-secondary"
+        >
+          <span>Read Article</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       </div>
-    </Link>
-  );
-}
-
-function CompactBlogCard({ post, index }: { post: LandingPost; index: number }) {
-  return (
-    <Link
-      href={post.href}
-      className="group flex min-h-[13.5rem] flex-col gap-4 rounded-[28px] border bg-transparent p-4 transition-all duration-300 ease-out hover:-translate-y-1 border-gray-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:min-h-[15rem] sm:flex-row sm:items-stretch sm:gap-5 sm:p-5"
-      style={{ transitionDelay: `${index * 40}ms` }}
-    >
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 py-1 sm:pr-1">
-        {post.date ? <DateBadge date={post.date} tone="dark" /> : null}
-        <h3 className="line-clamp-2 text-xl font-semibold leading-snug tracking-tight text-[#18252b] transition-colors duration-300 group-hover:text-primary sm:text-2xl">
-          {post.title}
-        </h3>
-        {post.excerpt ? (
-          <p className="line-clamp-2 text-sm leading-relaxed text-[#667681]">
-            {post.excerpt}
-          </p>
-        ) : null}
-      </div>
-      <div className="relative h-44 w-full shrink-0 overflow-hidden rounded-[20px] sm:h-auto sm:w-[42%] sm:min-h-[12rem]">
-        <Image
-          src={post.image}
-          alt={post.alt}
-          fill
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, 22vw"
-        />
-      </div>
-    </Link>
+    </article>
   );
 }
 
 export async function BlogGrid() {
-  const blogs = (await getLandingBlogs(4)).slice(0, 4);
+  const blogs = (await getLandingBlogs(3)).slice(0, 3);
 
   if (blogs.length === 0) {
     return null;
   }
 
   const posts = blogs.map(toLandingPost);
-  const [featured, ...rest] = posts;
 
   return (
     <section
-      className="container-page section-space"
+      id="blog"
+      className="border-t border-border bg-warm-cream py-16 lg:py-20"
       aria-labelledby="blog-grid-heading"
     >
-      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold italic tracking-wide text-primary">
-            Latest Blog
-          </p>
-          <h2
-            id="blog-grid-heading"
-            className="mt-2 max-w-xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] text-[#18252b] sm:text-4xl lg:text-[2.75rem]"
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+              MEDICAL AWARENESS
+            </span>
+            <h2
+              id="blog-grid-heading"
+              className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
+            >
+              Health Insights &amp; Wellness Notes.
+            </h2>
+            <p className="text-[15px] leading-6 text-on-surface-muted">
+              Explore useful healthcare information, medical awareness and
+              practical guidance for better everyday wellbeing.
+            </p>
+          </div>
+          <Link
+            href="/blog"
+            className="shrink-0 text-[12px] font-semibold text-secondary underline transition-colors hover:text-primary"
           >
-            Stay Informed With Our Latest Health Blogs
-          </h2>
+            View All Articles
+          </Link>
         </div>
-        <Link
-          href="/blog"
-          className="group inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_10px_24px_rgba(22,139,145,.28)]"
-        >
-          View All Post
-          <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
-      </div>
 
-      <div className="grid gap-5 lg:grid-cols-[0.95fr_1.15fr] lg:items-stretch">
-        {featured ? <FeaturedBlogCard post={featured} /> : null}
-        <div className="flex flex-col gap-4">
-          {rest.map((post, index) => (
-            <CompactBlogCard key={post.id} post={post} index={index} />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {posts.map((post) => (
+            <InsightArticleCard key={post.id} post={post} />
           ))}
         </div>
+
+        <p className="text-[13px] text-on-surface-muted">
+          Educational summaries are intended for general awareness and are
+          medically reviewed prior to publication.
+        </p>
       </div>
     </section>
   );

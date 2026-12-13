@@ -1,15 +1,19 @@
+import { AboutClinicSection } from "@/components/landing/about-clinic-section";
 import { AboutSplit } from "@/components/landing/about-split";
+import { BookAppointmentSection } from "@/components/landing/book-appointment-section";
 import { OurServices } from "@/components/landing/our-services";
 import { OurServicesGrid } from "@/components/landing/our-services-grid";
 import { BlogGrid } from "@/components/landing/blog-grid";
+import { ClinicGallerySection } from "@/components/landing/clinic-gallery-section";
+import { ContactLocationSection } from "@/components/landing/contact-location-section";
 import { CookieConsentBanner } from "@/components/landing/cookie-consent-banner";
 import { CornerPopup } from "@/components/landing/corner-popup";
 import { FaqSection } from "@/components/landing/faq-section";
-import { FeatureBenefitsBar } from "@/components/landing/feature-benefits-bar";
+import { FeaturedServicesSection } from "@/components/landing/featured-services-section";
 import { HeroSection } from "@/components/landing/hero-section";
-import { InsightsQaSection } from "@/components/landing/insights-qa-section";
 import { HowWeWorkSection } from "@/components/landing/how-we-work-section";
 import { MarqueeBanner } from "@/components/landing/marquee-banner";
+import { MonthlyAvailabilitySection } from "@/components/landing/monthly-availability-section";
 import { CollectionBannerSection } from "@/components/landing/collection-banner-section";
 import { ClinicalConfidenceSection } from "@/components/landing/clinical-confidence-section";
 import { OurDoctorsSection } from "@/components/landing/our-doctors-section";
@@ -18,6 +22,8 @@ import { SocialPostsSection } from "@/components/landing/social-posts-section";
 import { SpecialsHeader } from "@/components/landing/specials-header";
 import { StyleGallery } from "@/components/landing/style-gallery";
 import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
+import { TrustPillarsBar } from "@/components/landing/trust-pillars-bar";
+import { WhyChooseSection } from "@/components/landing/why-choose-section";
 import { getAboutUsBanner } from "@/features/about-us-banner/about-us-banner.service";
 import { getCollectionBanner } from "@/features/collection-banner/collection-banner.service";
 import { getClinicalConfidence } from "@/features/clinical-confidence/clinical-confidence.service";
@@ -30,7 +36,6 @@ import {
 import { getLandingFaqs } from "@/features/faq/faq.service";
 import { getGalleryItems } from "@/features/gallery/gallery.service";
 import { getHeroBanners } from "@/features/hero-banner/hero-banner.service";
-import { getLandingInsights } from "@/features/insights/insights.service";
 import { getMarqueeBannerItems } from "@/features/marquee-banner/marquee-banner.service";
 import { getOurServicesCards } from "@/features/our-services/our-services.service";
 import { getPromoBanners } from "@/features/promo-banner/promo-banner.service";
@@ -47,10 +52,7 @@ export default async function HomePage() {
     aboutUsBanner,
     customerReviews,
     landingFaqs,
-    landingInsights,
     heroSlides,
-    // landingProducts,
-    // productHighlights,
     promoBanners,
     collectionBanner,
     clinicalConfidence,
@@ -65,10 +67,7 @@ export default async function HomePage() {
     getAboutUsBanner(),
     getCustomerReviews(),
     getLandingFaqs(),
-    getLandingInsights(),
     getHeroBanners(),
-    // getLandingProducts(15),
-    // getLandingProductHighlights(),
     getPromoBanners(),
     getCollectionBanner(),
     getClinicalConfidence(),
@@ -81,18 +80,53 @@ export default async function HomePage() {
 
   return (
     <div className="">
+      {/* Preserved Old Hero */}
       <HeroSection slides={heroSlides} />
-      {/* <TrustBenefitsBar /> */}
-      <ClinicalConfidenceSection config={clinicalConfidence} />
-      <SpecialsHeader promo={aboutUsBanner.promo} />
-      <AboutSplit cards={aboutUsBanner.aboutCards} />
+
+      {/* Section 3: Trust Indicators */}
+      <TrustPillarsBar />
+
+      {/* Section 4: About Our Clinic */}
+      <AboutClinicSection />
+
+      {/* Section 5: Medical Specialities */}
       <OurServicesGrid items={ourServicesCards} />
-      <PromoBannerRow items={promoBanners} />
+
+      {/* Section 6: Featured Healthcare Services */}
+      <FeaturedServicesSection />
+
+      {/* Section 7: Our Doctors */}
       <OurDoctorsSection
         doctors={doctors}
         specialities={doctorFacets.specialities}
-      />                                                                                                                                                    
-      <OurServices
+      />
+
+      {/* Section 8: Monthly Doctor Availability */}
+      <MonthlyAvailabilitySection
+        doctors={doctors}
+        specialities={doctorFacets.specialities}
+      />
+
+      {/* Section 7: Why Choose Sharma Clinic */}
+      <WhyChooseSection />
+
+      {/* Section 8: Patient Testimonials */}
+      <TestimonialsGrid reviews={customerReviews} />
+
+      {/* Section 9: Appointment Booking Process */}
+      <HowWeWorkSection />
+
+      <BlogGrid />
+      {/* Section 11: Frequently Asked Questions */}
+      <FaqSection items={landingFaqs} />
+
+      <ClinicGallerySection />
+      {/* Section 12: Instagram / Social Media */}
+      <SocialPostsSection posts={socialPosts} />
+
+      {/* Section 13: Contact and Clinic Location */}
+      <ContactLocationSection />
+      {/* <OurServices
         servicesHeading={
           aboutUsBanner.servicesHeading ?? "Caring for your child, every step of the way"
         }
@@ -100,17 +134,10 @@ export default async function HomePage() {
           aboutUsBanner.servicesViewAll ?? { label: "View all services", href: "/services" }
         }
         services={aboutUsBanner.services ?? []}
-      />
-      <TestimonialsGrid reviews={customerReviews} />
-      <BlogGrid />
-      {/* <FeatureBenefitsBar /> */}
-      <HowWeWorkSection />
-      <StyleGallery items={galleryItems} />
-      <CollectionBannerSection banner={collectionBanner} />
-      <FaqSection items={landingFaqs} />
+      /> */}
+      {/* <StyleGallery items={galleryItems} /> */}
+      {/* <CollectionBannerSection banner={collectionBanner} /> */}
       <MarqueeBanner items={marqueeBannerItems} />
-      <SocialPostsSection posts={socialPosts} />
-      {/* <InsightsQaSection items={landingInsights.qaItems} /> */}
       <CornerPopup data={cornerPopup} />
       <CookieConsentBanner />
     </div>

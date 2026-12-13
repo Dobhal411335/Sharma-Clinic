@@ -73,45 +73,54 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
   }
   return (
     <section
-      className="w-full overflow-hidden py-10 md:py-12"
+      className="w-full overflow-hidden bg-warm-cream py-16 lg:py-20"
       aria-label="Social media posts"
     >
-      <div className="container-page">
-        <div className="mb-8 flex w-full items-center gap-4 sm:mb-10 sm:gap-6">
-          <span className="h-px flex-1 bg-[#2f3438]" aria-hidden />
-          <p className="shrink-0 text-center text-sm font-bold tracking-[0.08em] text-[#2f3438] uppercase sm:text-base">
-            @ Follow us on Instagram
-          </p>
-          <span className="h-px flex-1 bg-[#2f3438]" aria-hidden />
+      <div className="mx-auto max-w-[1240px] px-6">
+        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+              FOLLOW OUR JOURNEY
+            </span>
+            <h2 className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
+              Stay Connected With Sharma Clinic.
+            </h2>
+            <p className="mt-3 text-[17px] leading-[28px] text-on-surface-muted">
+              Follow our clinic updates, preventive health notes, and department
+              highlights on Instagram.
+            </p>
+          </div>
+          <a
+            href={posts[0]?.postUrl || "https://www.instagram.com/"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+          >
+            <InstagramIcon className="h-4 w-4" />
+            <span>Follow Us on Instagram</span>
+          </a>
         </div>
 
         <Carousel
-          opts={{ align: "start", loop: posts.length > 4 }}
+          opts={{ align: "start", loop: posts.length > 3 }}
           setApi={setApi}
           className="w-full"
         >
-          <CarouselContent className="-ml-4">
+          <CarouselContent className="-ml-6">
             {posts.map((post) => {
               const isFacebook = post.postType === "facebook";
               const Icon = isFacebook ? FacebookIcon : InstagramIcon;
 
-              // Refined column width: always use column sizing for cards (never full width for 3)
-              let cardBasis = "basis-1/4";
-              if (posts.length === 2) {
-                cardBasis = "basis-1/4";
-              } else if (posts.length === 3) {
-                cardBasis = "basis-1/4";
-              } else if (posts.length > 3) {
-                cardBasis = "basis-1/4";
-              }
-
               return (
-                <CarouselItem key={post.id} className={`pl-4 ${cardBasis}`}>
+                <CarouselItem
+                  key={post.id}
+                  className="basis-full pl-6 sm:basis-1/2 lg:basis-1/3"
+                >
                   <a
                     href={post.postUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative block h-60 w-full overflow-hidden rounded-md border border-border bg-surface"
+                    className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
                   >
                     <Image
                       src={post.imageUrl}
@@ -121,13 +130,16 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
                           : "Instagram post thumbnail"
                       }
                       fill
-                      sizes="(max-width: 640px) 45vw, (max-width: 768px) 33vw, 20vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-foreground/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <Icon className="size-10 text-background" />
-                      <span className="sr-only">
-                        Open {isFacebook ? "Facebook" : "Instagram"} post
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-primary/95 px-4 py-3 text-on-primary">
+                      <span className="text-[12px] font-semibold">
+                        Clinic Update
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
+                        <Icon className="h-4 w-4" />
+                        View Post
                       </span>
                     </div>
                   </a>
@@ -135,10 +147,10 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
               );
             })}
           </CarouselContent>
-          {posts.length > 4 ? (
+          {posts.length > 3 ? (
             <>
-              <CarouselPrevious className="left-1 hidden border-border bg-background sm:flex" />
-              <CarouselNext className="right-1 hidden border-border bg-background sm:flex" />
+              <CarouselPrevious className="left-2 hidden border-border bg-surface text-primary sm:flex" />
+              <CarouselNext className="right-2 hidden border-border bg-surface text-primary sm:flex" />
             </>
           ) : null}
         </Carousel>

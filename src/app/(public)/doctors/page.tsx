@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MapPin, Phone } from "lucide-react";
 
 import { DoctorsAboutSection } from "@/components/doctors/doctors-about-section";
 import { DoctorsDirectory } from "@/components/doctors/doctors-directory";
@@ -24,46 +25,54 @@ export default async function DoctorsPage() {
     getDoctorProfileFacets(),
   ]);
 
-  const hasAbout =
-    Boolean(pageConfig.aboutHeading) ||
-    Boolean(pageConfig.aboutDescription) ||
-    pageConfig.aboutHighlights.length > 0 ||
-    Boolean(pageConfig.aboutImageUrl);
-  const hasServices =
-    Boolean(pageConfig.servicesHeading) ||
-    Boolean(pageConfig.servicesSubheading) ||
-    pageConfig.services.length > 0;
-  const emptyPage = !hasAbout && !hasServices && doctors.length === 0;
-
   return (
-    <div className="bg-[#f8f5ee]">
-      <div className="container-page pt-10">
-        <nav className="text-md text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">Doctors</span>
-        </nav>
-      </div>
+    <div className="bg-surface">
+      <DoctorsAboutSection config={pageConfig} />
 
-      {emptyPage ? (
-        <section className="container-page py-20 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Doctors</h1>
-          <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-            Doctor profiles and landing content will appear here once published in
-            admin.
-          </p>
-        </section>
-      ) : (
-        <>
-          <DoctorsAboutSection config={pageConfig} />
-          <DoctorsServicesSection config={pageConfig} />
-          <Suspense fallback={null}>
-            <DoctorsDirectory doctors={doctors} facets={facets} />
-          </Suspense>
-        </>
-      )}
+      <Suspense fallback={null}>
+        <DoctorsDirectory doctors={doctors} facets={facets} />
+      </Suspense>
+
+      <DoctorsServicesSection config={pageConfig} />
+
+      {/* Final Clinic Assistance CTA */}
+      <section
+        id="clinic-cta"
+        className="border-t border-border bg-soft-mint py-16"
+      >
+        <div className="mx-auto max-w-[1240px] px-6">
+          <div className="flex flex-col items-start justify-between gap-8 rounded-xl border border-border bg-surface p-8 shadow-sm lg:flex-row lg:items-center lg:p-10">
+            <div className="max-w-2xl">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                NEED GUIDANCE?
+              </span>
+              <h2 className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
+                Cannot find the right specialist?
+              </h2>
+              <p className="mt-2 text-[17px] leading-[28px] text-on-surface-muted">
+                Contact our clinic desk and our team will help connect you with
+                the appropriate department or consultation slot.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-4">
+              <a
+                href="tel:+919870320577"
+                className="inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>Call Clinic</span>
+              </a>
+              <Link
+                href="/#contact"
+                className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-warm-cream"
+              >
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                <span>Contact Our Clinic</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

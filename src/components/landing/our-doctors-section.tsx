@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { DoctorShowcaseCard } from "@/components/doctors/doctor-showcase-card";
@@ -39,32 +39,46 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
 
   return (
     <section
-      className="bg-[#f8f5ee] py-16 sm:py-20 lg:py-24"
+      id="doctors"
+      className="border-t border-border bg-surface py-16 lg:py-20"
       aria-labelledby="our-doctors-heading"
     >
-      <div className="container-page">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
-            Doctors
-          </p>
-          <h2
-            id="our-doctors-heading"
-            className="mt-5 max-w-5xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-6">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+              OUR MEDICAL TEAM
+            </span>
+            <h2
+              id="our-doctors-heading"
+              className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
+            >
+              Meet the Doctors Behind Your Care.
+            </h2>
+            <p className="text-[15px] leading-6 text-on-surface-muted">
+              Get to know our medical professionals, explore their specialities
+              and choose a doctor for your consultation.
+            </p>
+          </div>
+
+          <Link
+            href="/doctors"
+            className="inline-flex items-center gap-2 self-start rounded-lg border border-border bg-warm-cream px-5 py-2.5 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint lg:self-end"
           >
-            Our Experts Doctors{" "}
-            <span className="font-bold">For The Patients</span>
-          </h2>
+            <span>View All Doctors</span>
+            <ArrowRight className="h-4 w-4 text-secondary" aria-hidden="true" />
+          </Link>
         </div>
 
         {specialities.length > 0 ? (
           <div
-            className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:mt-10"
+            className="flex flex-wrap items-center gap-2.5"
             role="tablist"
             aria-label="Filter doctors by speciality"
           >
             {tabs.map((speciality) => {
               const isActive = selectedSpeciality === speciality;
-              const label = speciality === "all" ? "All" : speciality;
+              const label = speciality === "all" ? "All Doctors" : speciality;
               return (
                 <button
                   key={speciality}
@@ -76,10 +90,10 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
                     setCarouselKey((key) => key + 1);
                   }}
                   className={cn(
-                    "rounded-full border px-5 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase transition-colors sm:text-[13px]",
+                    "rounded px-5 py-2 text-[12px] font-semibold transition-colors",
                     isActive
-                      ? "border-transparent bg-[#dceaf7] text-[#123d67]"
-                      : "border-[#c5d6e8] bg-white text-muted-foreground hover:border-[#9eb6d0] hover:text-[#123d67]",
+                      ? "bg-primary text-on-primary"
+                      : "border border-border bg-warm-cream text-on-surface hover:bg-soft-mint",
                   )}
                 >
                   {label}
@@ -90,21 +104,21 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
         ) : null}
 
         {filteredDoctors.length === 0 ? (
-          <p className="mt-12 text-center text-sm text-muted-foreground">
+          <p className="mt-8 text-center text-sm text-on-surface-muted">
             No doctors found for this speciality.
           </p>
         ) : (
-          <div className="relative mt-10 sm:mt-12">
+          <div className="relative py-5">
             <Carousel
               key={carouselKey}
-              opts={{ align: "start", loop: filteredDoctors.length > 4 }}
+              opts={{ align: "start", loop: filteredDoctors.length > 3 }}
               className="w-full"
             >
-              <CarouselContent className="-ml-5">
+              <CarouselContent className="-ml-6">
                 {filteredDoctors.map((doctor) => (
                   <CarouselItem
                     key={doctor.id}
-                    className="basis-[85%] pl-5 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
+                    className="basis-[85%] pl-6 sm:basis-1/2 lg:basis-1/3 py-5"
                   >
                     <DoctorShowcaseCard doctor={doctor} />
                   </CarouselItem>
@@ -113,23 +127,13 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
 
               {filteredDoctors.length > 1 ? (
                 <>
-                  <CarouselPrevious className="left-0 size-11 border-border bg-[#e8eef3] text-[#123d67] shadow-sm hover:bg-[#dce5ee] disabled:hidden md:-left-5 lg:-left-6" />
-                  <CarouselNext className="right-0 size-11 border-border bg-[#e8eef3] text-[#123d67] shadow-sm hover:bg-[#dce5ee] disabled:hidden md:-right-5 lg:-right-6" />
+                  <CarouselPrevious className="left-0 size-10 border-border bg-surface text-primary shadow-sm hover:bg-warm-cream disabled:hidden md:-left-4" />
+                  <CarouselNext className="right-0 size-10 border-border bg-surface text-primary shadow-sm hover:bg-warm-cream disabled:hidden md:-right-4" />
                 </>
               ) : null}
             </Carousel>
           </div>
         )}
-
-        <div className="mt-10 flex justify-center">
-          <Link
-            href="/doctors"
-            className="inline-flex items-center gap-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-          >
-            View all doctors
-            <ArrowUpRight className="size-4" aria-hidden />
-          </Link>
-        </div>
       </div>
     </section>
   );

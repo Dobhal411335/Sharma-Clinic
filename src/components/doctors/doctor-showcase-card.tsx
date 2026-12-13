@@ -1,7 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { Eye } from "lucide-react";
 
+import { DoctorQuickViewModal } from "@/components/doctors/doctor-quick-view-modal";
 import {
   doctorProfileSlug,
   formatDoctorDisplayName,
@@ -21,58 +25,88 @@ function doctorCategory(doctor: DoctorProfile): string {
 }
 
 export function DoctorShowcaseCard({ doctor }: DoctorShowcaseCardProps) {
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+
   const title = doctorTitle(doctor);
   const category = doctorCategory(doctor);
   const displayName = formatDoctorDisplayName(doctor.name);
   const href = `/doctors/${doctorProfileSlug(doctor.name)}`;
+  const bookHref = `/book-appointment/${doctorProfileSlug(doctor.name)}`;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#e7e5e0] bg-white transition-[border-color,box-shadow] duration-300 ease-out hover:border-[#d7e0ea] focus-within:border-[#d7e0ea] focus-within:shadow-[0_14px_34px_rgba(18,61,103,0.1)]">
-      <div className="relative overflow-hidden bg-[#eef1f4]">
-        <Link
-          href={href}
-          className="relative block aspect-[4/4] w-full overflow-hidden"
-          aria-label={`View profile for ${displayName}`}
-        >
-          <Image
-            src={doctor.photoUrl}
-            alt=""
-            fill
-            className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 25vw"
-          />
-        </Link>
-      </div>
-
-      <div className="flex flex-1 flex-col px-4 py-5">
-        {category ? (
-          <p className="text-xs font-bold tracking-[0.14em] text-primary uppercase">
-            {category}
-          </p>
-        ) : null}
-        <Link
-          href={href}
-          className="mt-2 text-left text-2xl font-semibold tracking-tight text-[#0f172a] transition-colors hover:text-primary"
-        >
-          {displayName}
-        </Link>
-        {title ? (
-          <>
-            <div className="mt-2 h-px w-full bg-[#e8e5df]" aria-hidden />
-            <p className="mt-2 text-sm leading-relaxed text-[#64748b]">{title}</p>
-          </>
-        ) : null}
-        <div className="mt-auto pt-5">
+    <>
+      <article className="group/card flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface text-on-surface shadow-sm transition-shadow hover:shadow-md">
+        <div className="relative overflow-hidden bg-warm-cream">
           <Link
             href={href}
-            className="inline-flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[#d7e0ea] bg-[#f4f6f8] px-5 py-2.5 text-sm font-semibold text-[#17232d] transition-colors hover:border-[#c5d2e0] hover:bg-white"
+            className="relative block aspect-square w-full overflow-hidden"
+            aria-label={`View profile for ${displayName}`}
           >
-            View Profile
-            <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+            <Image
+              src={doctor.photoUrl}
+              alt={displayName}
+              fill
+              className="object-cover object-top transition-transform duration-500 ease-out group-hover/card:scale-[1.03]"
+              sizes="(max-width: 640px) 85vw, (max-width: 1024px) 45vw, 25vw"
+            />
           </Link>
+
+          {/* Quick View Button: visible by default on mobile; slides up from below image to bottom-2.5 (10px) on desktop hover */}
+          <div className="pointer-events-auto absolute inset-x-3 bottom-2.5 z-10 flex justify-center transition-all duration-300 ease-out md:pointer-events-none md:translate-y-14 md:opacity-0 md:group-hover/card:pointer-events-auto md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:group-focus-within/card:pointer-events-auto md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100">
+            <button
+              type="button"
+              onClick={() => setQuickViewOpen(true)}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border bg-surface/95 px-4 py-2 text-[12px] font-semibold text-primary shadow-md backdrop-blur-sm transition-colors hover:bg-soft-mint"
+            >
+              <Eye className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
+              <span>Quick View</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </article>
+
+        <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+          <div>
+            {category ? (
+              <span className="mb-3 inline-block rounded-sm bg-soft-mint px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                {category}
+              </span>
+            ) : null}
+            <Link
+              href={href}
+              className="block font-display text-[20px] font-semibold leading-7 text-on-surface transition-colors hover:text-secondary"
+            >
+              {displayName}
+            </Link>
+            {title ? (
+              <p className="mt-1 text-[13px] leading-5 text-on-surface-muted">
+                {title}
+              </p>
+            ) : null}
+          </div>
+
+          <footer className="grid grid-cols-2 gap-2.5 border-t border-border pt-4">
+            <Link
+              href={href}
+              className="inline-flex items-center justify-center rounded border border-border px-3 py-2.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
+            >
+              View Profile
+            </Link>
+            <Link
+              href={bookHref}
+              className="inline-flex items-center justify-center rounded bg-primary px-3 py-2.5 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+            >
+              Book Now
+            </Link>
+          </footer>
+        </div>
+      </article>
+
+      <DoctorQuickViewModal
+        doctor={doctor}
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+      />
+    </>
   );
 }
 

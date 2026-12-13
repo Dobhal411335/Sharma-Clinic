@@ -14,7 +14,7 @@ export function MarqueeBanner({ items }: MarqueeBannerProps) {
   return (
     <section
       aria-label="Store announcements"
-      className="overflow-hidden bg-primary/15 py-7 text-foreground"
+      className="overflow-hidden border-y border-border bg-soft-mint py-6 text-primary"
     >
       <div className="animate-marquee flex w-max gap-8 whitespace-nowrap hover:[animation-play-state:paused]">
         {sequence.map((item, index) => {

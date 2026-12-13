@@ -15,7 +15,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { footer } from "@/data/landing";
 import { companyDisplayName } from "@/data/site";
 import { subscribeNewsletter } from "@/features/newsletter/newsletter.service";
@@ -187,75 +186,103 @@ export function SiteFooter() {
     : "/contact";
   const primaryEmail = emails[0] ?? "";
   const messageHref = primaryEmail ? `mailto:${primaryEmail}` : "/contact";
+  const primaryAddress = addresses[0] ?? "Basement, E-16, Har Gyan Singh Arya Marg, South Extension I, New Delhi 110049";
 
   return (
-    <footer className="mt-auto border-t border-white/15 bg-[#393c35]">
-      <div className="px-10 grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
-        <div className="flex flex-col gap-10">
-          <div className="rounded-md border border-[#e6e2db] bg-white px-5 py-6 sm:py-7">
-            <div className="grid gap-6 sm:grid-cols-2 sm:gap-0">
-              <div className="sm:pr-8">
-                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                  Contact Us
-                </h2>
-                <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-                  {addresses.map((text) => (
-                    <li key={text} className="flex items-start gap-2.5">
-                      <MapPin
-                        className="mt-0.5 size-4 shrink-0 text-foreground"
-                        aria-hidden
-                      />
-                      <span>{text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+    <footer className="mt-auto bg-primary text-on-primary pt-16 pb-8">
+      <div className="mx-auto max-w-[1240px] px-6">
+        <div className="grid grid-cols-1 gap-10 border-b border-on-primary/20 pb-12 md:grid-cols-2 lg:grid-cols-12">
+          {/* Col 1: Brand & Actions */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="flex items-center gap-3">
+              {footerLogoSrc ? (
+                <div className="relative h-10 w-[160px] rounded bg-white/95 px-2 py-1">
+                  <Image
+                    src={footerLogoSrc}
+                    alt={brandName}
+                    fill
+                    className="object-contain object-left p-1"
+                    sizes="160px"
+                  />
+                </div>
+              ) : (
+                <>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-surface text-primary font-display text-lg font-bold">
+                    +
+                  </span>
+                  <div className="flex flex-col">
+                    <span className="font-display text-[17px] font-semibold leading-tight text-on-primary">
+                      {brandName}
+                    </span>
+                    <span className="text-[13px] leading-tight text-soft-mint">
+                      Multispeciality Clinic
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
 
-              <div className="sm:border-l sm:border-[#e6e2db] sm:pl-4">
-                <ul className="flex h-full flex-col justify-center space-y-4 text-sm text-muted-foreground">
-                  {phones.map((number) => (
-                    <li key={number} className="flex items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f5f0e8] text-foreground">
-                        <Phone className="size-3.5" aria-hidden />
-                      </span>
-                      <a
-                        href={`tel:+91${String(number).replace(/\D/g, "")}`}
-                        className="font-semibold text-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {formatPhone(number)}
-                      </a>
-                    </li>
-                  ))}
-                  {emails.map((email) => (
-                    <li key={email} className="flex items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f5f0e8] text-foreground">
-                        <Mail className="size-3.5" aria-hidden />
-                      </span>
-                      <a
-                        href={`mailto:${email}`}
-                        className="break-all hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {email}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <p className="max-w-xs text-[13px] leading-relaxed text-soft-mint">
+              {description}
+            </p>
+            {thankYou ? (
+              <p className="text-[13px] font-medium text-on-primary/90">{thankYou}</p>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/#book-appointment"
+                className="inline-flex items-center gap-1.5 rounded bg-surface px-3.5 py-2 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+              >
+                <PhoneCall className="size-3.5" aria-hidden />
+                <span>Book Appointment</span>
+              </Link>
+              {socialLinks.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded bg-on-primary/10 text-on-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  <Icon className="size-4" />
+                </a>
+              ))}
+              {primaryPhone ? (
+                <a
+                  href={primaryPhoneHref}
+                  aria-label="Call Clinic"
+                  className="flex h-9 w-9 items-center justify-center rounded bg-on-primary/10 text-on-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  <Phone className="size-4" aria-hidden />
+                </a>
+              ) : null}
+              {primaryEmail ? (
+                <a
+                  href={messageHref}
+                  aria-label="Email Clinic"
+                  className="flex h-9 w-9 items-center justify-center rounded bg-on-primary/10 text-on-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  <Mail className="size-4" aria-hidden />
+                </a>
+              ) : null}
             </div>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {columns.map((column) => (
-              <div key={column.title}>
-                <h2 className="mb-4 text-base font-semibold text-white">
+          {/* Col 2 & Col 3: Dynamic Managed Footer Columns */}
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-2">
+            {columns.slice(0, 2).map((column) => (
+              <div key={column.title} className="flex flex-col gap-3">
+                <h3 className="font-display text-[17px] font-semibold text-on-primary">
                   {column.title}
-                </h2>
-                <ul className="space-y-2.5 text-[15px]">
+                </h3>
+                <ul className="flex flex-col gap-2.5 text-soft-mint">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-white/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 hover:underline"
+                        className="text-[13px] transition-colors hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                       >
                         {link.label}
                       </Link>
@@ -265,195 +292,110 @@ export function SiteFooter() {
               </div>
             ))}
           </div>
-        </div>
 
-        <aside className="rounded bg-white p-6">
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:items-start sm:gap-8">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.65rem]">
-              Start a conversation with our team.
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              We are here to provide the support and guidance you need, ensuring
-              every question is answered with care to help you feel confident
-              throughout your treatment.
-            </p>
-          </div>
-
-          <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-            <li>
+          {/* Col 4: Contact Information & Newsletter */}
+          <div className="flex flex-col gap-4 lg:col-span-3">
+            <h3 className="font-display text-[17px] font-semibold text-on-primary">
+              Contact Information
+            </h3>
+            <div className="flex flex-col gap-2.5 text-[13px] text-soft-mint">
+              <p className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-on-primary/80" aria-hidden />
+                <span>{primaryAddress}</span>
+              </p>
+              {phones.map((number) => (
+                <a
+                  key={number}
+                  href={`tel:+91${String(number).replace(/\D/g, "")}`}
+                  className="tabular-nums transition-colors hover:text-on-primary"
+                >
+                  {formatPhone(number)}
+                </a>
+              ))}
+              {emails.map((email) => (
+                <a
+                  key={email}
+                  href={`mailto:${email}`}
+                  className="break-all transition-colors hover:text-on-primary"
+                >
+                  {email}
+                </a>
+              ))}
               <a
-                href={messageHref}
-                className="flex h-full flex-col rounded border border-[#e6e2db] bg-white p-5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                href={googleHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 pt-1 text-[12px] font-semibold text-on-primary transition-colors hover:text-soft-mint"
               >
-                <span className="flex size-11 items-center justify-center rounded-lg bg-[#f5f0e8] text-foreground">
-                  <AtSign className="size-5" aria-hidden />
-                </span>
-                <span className="mt-4 block text-base font-semibold text-foreground">
-                  Message us
-                </span>
-                <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                  Send our dedicated team a secure message, and we will get back
-                  to you very promptly.
-                </span>
+                <AtSign className="size-3.5" aria-hidden />
+                <span>Get Directions</span>
               </a>
-            </li>
-            <li>
-              <Link
-                href="/contact"
-                className="flex h-full flex-col rounded border border-[#e6e2db] bg-white p-5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="flex size-11 items-center justify-center rounded-lg bg-[#f5f0e8] text-foreground">
-                  <MessageCircle className="size-5" aria-hidden />
-                </span>
-                <span className="mt-4 block text-base font-semibold text-foreground">
-                  Chat
-                </span>
-                <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                  Connect with a friendly team member right now for instant
-                  answers to all your important questions.
-                </span>
-              </Link>
-            </li>
-            <li>
-              <a
-                href={primaryPhoneHref}
-                className="flex h-full flex-col rounded border border-[#e6e2db] bg-white p-5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="flex size-11 items-center justify-center rounded-lg bg-[#f5f0e8] text-foreground">
-                  <PhoneCall className="size-5" aria-hidden />
-                </span>
-                <span className="mt-4 block text-base font-semibold text-foreground">
-                  Book a call
-                </span>
-                <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                  Schedule a convenient time for a private, professional
-                  discussion with one of our experienced medical experts.
-                </span>
-              </a>
-            </li>
-          </ul>
-        </aside>
-      </div>
-
-      <Separator className="bg-white/20" />
-
-      <div className="container-page grid gap-10 py-12 lg:grid-cols-[1.1fr_1.4fr_1fr] lg:items-start lg:gap-12">
-        <div>
-          {footerLogoSrc ? (
-            <div className="relative mb-4 h-12 w-[180px]">
-              <Image
-                src={footerLogoSrc}
-                alt={brandName}
-                fill
-                className="object-contain object-left"
-                sizes="180px"
-              />
             </div>
-          ) : (
-            <p className="font-display text-3xl font-semibold text-white">
-              {brandName}
-            </p>
-          )}
-          <p className="mt-1 text-base font-semibold text-[#e8843c]">
-            {thankYou}
-          </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">
-            {description}
-          </p>
-        </div>
 
-        <div className="mx-auto w-full max-w-md text-center lg:max-w-none">
-          <h2 className="text-base font-semibold text-[#e8843c]">
-            Subscribe Our Newsletter
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/85">
-            Product updates and store news. Consent required before any live
-            signup.
-          </p>
-          <form
-            className="mt-5"
-            onSubmit={handleSubscribe}
-          >
-            <div className="flex items-center gap-1 rounded-full border border-white/20 bg-white p-1.5 shadow-sm">
-              <Input
-                type="email"
-                name="email"
-                placeholder="Enter Your Email"
-                aria-label="Email address"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                disabled={isSubscribing}
-                className="h-10 flex-1 border-0 bg-transparent px-4 text-[#142230] shadow-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0"
-              />
-              <Button
-                type="submit"
-                size="lg"
-                disabled={isSubscribing}
-                className="h-10 shrink-0 rounded-full bg-[#1b2b34] px-5 text-white hover:bg-[#1b2b34]/90 transition-all flex items-center gap-2"
-              >
-                {isSubscribing ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Subscribing...
-                  </>
-                ) : (
-                  "Subscribe"
-                )}
-              </Button>
-            </div>
-          </form>
-        </div>
-
-        <div className="flex flex-col gap-6 lg:items-end lg:text-right">
-          {socialLinks.length > 0 ? (
-            <div>
-              <p className="text-sm font-medium text-[#e8843c]">Follow Us</p>
-              <div className="mt-3 flex items-center gap-3 lg:justify-end">
-                {socialLinks.map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="rounded-md p-1 text-white transition-colors hover:text-[#e8843c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                  >
-                    <Icon className="size-5" />
-                  </a>
-                ))}
+            {/* Compact Newsletter Form */}
+            <form onSubmit={handleSubscribe} className="pt-2">
+              <div className="flex items-center gap-1 rounded border border-on-primary/20 bg-on-primary/10 p-1">
+                <Input
+                  type="email"
+                  name="email"
+                  placeholder="Email for clinic updates"
+                  aria-label="Email address"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  disabled={isSubscribing}
+                  className="h-8 flex-1 border-0 bg-transparent px-2.5 text-[13px] text-on-primary shadow-none placeholder:text-soft-mint/70 focus-visible:ring-0"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={isSubscribing}
+                  className="h-8 shrink-0 rounded bg-surface px-3 text-[12px] font-semibold text-primary hover:bg-soft-mint"
+                >
+                  {isSubscribing ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    "Subscribe"
+                  )}
+                </Button>
               </div>
-            </div>
-          ) : null}
+            </form>
+          </div>
+        </div>
 
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-[#e8843c]">
-              We Accept Payments
-            </p>
-            <div className="flex flex-nowrap items-center gap-2.5 lg:justify-end">
+        {/* Bottom Copyright & Payment Methods */}
+        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-soft-mint sm:flex-row">
+          <p className="text-[13px]">
+            &copy; {new Date().getFullYear()} {brandName}. All rights reserved.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
               {PAYMENT_CARDS.map((card) => (
                 <div
                   key={card.name}
-                  className="flex h-8 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-white p-1 shadow-xs transition-transform hover:scale-105"
+                  className="flex h-6 w-10 items-center justify-center overflow-hidden rounded bg-white p-0.5"
                   title={card.name}
                 >
                   <Image
                     src={card.src}
                     alt={card.name}
-                    width={48}
-                    height={32}
+                    width={40}
+                    height={24}
                     className="max-h-full max-w-full object-contain"
                   />
                 </div>
               ))}
             </div>
+            <div className="flex items-center gap-5 text-[13px]">
+              <Link href="/privacy-policy" className="transition-colors hover:text-on-primary">
+                Privacy Policy
+              </Link>
+              <Link href="/terms-and-conditions" className="transition-colors hover:text-on-primary">
+                Terms &amp; Conditions
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="border-t border-gray-500">
-        <p className="py-4 text-center text-[14px] text-white bg-[#536648]">
-          &copy; {new Date().getFullYear()} {brandName}. All Rights Reserved.
-        </p>
       </div>
     </footer>
   );

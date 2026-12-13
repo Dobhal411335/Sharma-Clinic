@@ -8,17 +8,6 @@ type DoctorsServicesSectionProps = {
   config: DoctorPageConfig;
 };
 
-const DOCTOR_SERVICE_ICON_GRADIENTS = [
-  "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-500/25",
-  "bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/25",
-  "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/25",
-  "bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-500/25",
-  "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25",
-  "bg-gradient-to-br from-cyan-500 to-teal-600 text-white shadow-lg shadow-cyan-500/25",
-  "bg-gradient-to-br from-purple-500 to-pink-600 text-white shadow-lg shadow-purple-500/25",
-  "bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/25",
-] as const;
-
 export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) {
   const services = config.services.filter((service) => service.active);
   if (
@@ -31,27 +20,26 @@ export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) 
 
   return (
     <section
-      className="border-t border-border/70 bg-[#f8f5ee] py-14 md:py-20"
+      className="border-t border-border bg-warm-cream py-14 md:py-16"
       aria-labelledby="doctors-services-heading"
     >
-      <div className="container-page">
+      <div className="mx-auto max-w-[1240px] px-6">
         <div className="mb-10 flex flex-col gap-4 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <span className="inline-block size-2 rounded-full bg-primary" aria-hidden />
-              Our Service
-            </p>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+              OUR SERVICES
+            </span>
             {config.servicesHeading ? (
               <h2
                 id="doctors-services-heading"
-                className="text-3xl font-bold tracking-tight text-foreground md:text-4xl"
+                className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
               >
                 {config.servicesHeading}
               </h2>
             ) : null}
           </div>
           {config.servicesSubheading ? (
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground lg:text-right">
+            <p className="max-w-md text-[15px] leading-6 text-on-surface-muted lg:text-right">
               {config.servicesSubheading}
             </p>
           ) : null}
@@ -59,38 +47,37 @@ export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) 
 
         {services.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {services.map((service, index) => {
+            {services.map((service) => {
               const Icon = getDoctorServiceIcon(service.iconKey);
-              const gradientTone =
-                DOCTOR_SERVICE_ICON_GRADIENTS[
-                  index % DOCTOR_SERVICE_ICON_GRADIENTS.length
-                ]!;
               const href = service.readMoreUrl?.trim() || "#";
 
               return (
                 <article
                   key={service.id}
-                  className="group rounded-2xl border border-border/60 bg-background p-6 shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-gray-600 hover:shadow-xl"
+                  className="group flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-6 shadow-sm transition-colors hover:border-secondary"
                 >
-                  <div className="mb-4 flex items-center gap-3.5">
-                    <span
-                      className={`flex size-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 ${gradientTone}`}
-                    >
-                      <Icon className="size-6" aria-hidden />
-                    </span>
-                    <h3 className="text-base font-semibold text-foreground">
-                      {service.name}
-                    </h3>
+                  <div>
+                    <div className="mb-4 flex items-center gap-3.5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint text-secondary">
+                        <Icon className="h-5 w-5" aria-hidden />
+                      </span>
+                      <h3 className="font-display text-[17px] font-semibold text-primary">
+                        {service.name}
+                      </h3>
+                    </div>
+                    <p className="text-[13px] leading-5 text-on-surface-muted">
+                      {service.description}
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {service.description}
-                  </p>
                   <Link
                     href={href}
-                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary-hover"
+                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-secondary transition-colors hover:text-primary"
                   >
                     <span>Read More</span>
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
                   </Link>
                 </article>
               );

@@ -8,11 +8,11 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
   const cards = config.cards.slice(0, 2);
   return (
     <section
-      className="border-y border-[#e7e4dc] bg-[#f7f6f2] py-6 sm:py-8"
+      className="border-y border-border bg-warm-cream py-10 sm:py-12"
       aria-labelledby="clinical-confidence-heading"
     >
-      <div className="container-page grid gap-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
-        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-[8px] bg-[#172c34] px-8 py-12 text-white sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
+      <div className="mx-auto grid max-w-[1240px] gap-6 px-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
+        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-xl bg-primary px-8 py-12 text-on-primary sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
           {config.backgroundImageUrl ? (
             <Image
               src={config.backgroundImageUrl}
@@ -24,25 +24,25 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
           ) : null}
           <div className="relative z-10">
             {config.badgeText ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#0e6d77] px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#b6f1e8] uppercase">
-                <span className="size-2 rounded-full bg-[#6dd8c8]" />
+              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-on-secondary">
+                <span className="size-2 rounded-full bg-soft-mint" />
                 {config.badgeText}
               </span>
             ) : null}
             <h2
               id="clinical-confidence-heading"
-              className="mt-7 max-w-2xl text-5xl leading-[0.95] line-clamp-3 font-semibold tracking-[-0.06em]"
+              className="mt-7 max-w-2xl font-display text-4xl font-bold leading-[1.05] line-clamp-3 tracking-tight sm:text-5xl"
             >
               {config.heading}
             </h2>
-            <p className="mt-8 max-w-2xl text-base leading-relaxed text-white sm:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-soft-mint sm:text-lg">
               {config.description}
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               {config.button1Label ? (
                 <Button
                   asChild
-                  className="rounded-full bg-[#d9794c] px-7 py-6 font-semibold text-white transition-colors hover:bg-[#bd613c]"
+                  className="rounded bg-surface px-7 py-6 font-semibold text-primary transition-colors hover:bg-soft-mint"
                 >
                   <Link href={config.button1Url || "#"}>
                     {config.button1Label}
@@ -80,8 +80,8 @@ function ConfidenceCard({
   showDoctorStat?: boolean;
 }) {
   return (
-    <article className="flex min-h-[26rem] flex-col rounded-[8px] border border-[#e8e5df] bg-white p-4 shadow-sm">
-      <div className="relative aspect-[0.92] overflow-hidden rounded-[3px] bg-[#eef0ed]">
+    <article className="flex min-h-[26rem] flex-col rounded-lg border border-border bg-surface p-4 shadow-sm">
+      <div className="relative aspect-[0.92] overflow-hidden rounded-md bg-warm-cream">
         {card.imageUrl ? (
           <Image
             src={card.imageUrl}
@@ -93,11 +93,11 @@ function ConfidenceCard({
         ) : null}
       </div>
       <div className="mt-4 flex flex-1 flex-col">
-        <h3 className="flex items-center gap-2 text-sm font-semibold tracking-[0.04em] text-[#176e73] uppercase">
+        <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.04em] text-secondary">
           <CheckCircle2 className="size-4" />
           {card.heading}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-[#647178]">{card.description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-on-surface-muted">{card.description}</p>
         {showDoctorStat ? (
           <p className="mt-4 text-xs font-medium text-[#176e73]">
             Trusted by 40+ doctors across India.

@@ -54,24 +54,25 @@ export function AboutSplit({
   }
 
   return (
-    <section className="container-page section-space" aria-labelledby="about-heading">
-      <div className="mb-10 max-w-3xl sm:mb-14">
-      <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
-          About us
-        </p>
-        <h2
-          id="about-heading"
-          className="mt-5 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
-        >
-          Science-led care translated into everyday confidence.
-        </h2>
-        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-
-      </div>
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => (
-          <AboutCard key={card.id} card={card} />
-        ))}
+    <section className="bg-surface py-16 lg:py-20" aria-labelledby="about-heading">
+      <div className="mx-auto max-w-[1240px] px-6">
+        <div className="mb-10 max-w-3xl sm:mb-14">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+            About us
+          </p>
+          <h2
+            id="about-heading"
+            className="mt-2 max-w-2xl font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
+          >
+            Science-led care translated into everyday confidence.
+          </h2>
+          <div className="mt-4 h-1 w-20 rounded-full bg-secondary" />
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {cards.map((card) => (
+            <AboutCard key={card.id} card={card} />
+          ))}
+        </div>
       </div>
     </section>
   );

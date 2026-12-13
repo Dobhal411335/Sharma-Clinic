@@ -114,7 +114,7 @@ function accentLastWord(text: string) {
   return (
     <>
       {trimmed.slice(0, lastSpace)}{" "}
-      <span className="font-serif italic font-medium text-[#d9794c]">{trimmed.slice(lastSpace + 1)}</span>
+      <span className="font-serif italic font-medium text-soft-mint">{trimmed.slice(lastSpace + 1)}</span>
     </>
   );
 }
@@ -122,21 +122,28 @@ function accentLastWord(text: string) {
 function SplitCopy({ slide }: { slide: StorefrontHeroSlide }) {
   return (
     <>
-      {slide.miniHeading ? <p className="text-sm tracking-wide">{slide.miniHeading}</p> : null}
-      <h1 className="font-bold mt-3 text-4xl tracking-tight sm:text-5xl">{slide.mainHeading}</h1>
+      {slide.miniHeading ? (
+        <span className="rounded-sm bg-soft-mint/15 px-3 py-1 font-label text-xs font-semibold tracking-wider text-soft-mint uppercase">
+          {slide.miniHeading}
+        </span>
+      ) : null}
+      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-on-primary sm:text-5xl">
+        {slide.mainHeading}
+      </h1>
       {slide.description ? (
-        <p className="mt-4 max-w-md text-sm leading-relaxed opacity-90 ">{slide.description}</p>
+        <p className="mt-4 max-w-md font-body text-sm leading-relaxed text-soft-mint/90">
+          {slide.description}
+        </p>
       ) : null}
       <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:flex-row sm:justify-center">
         {slide.buttonLabel ? (
           <Button
             asChild
-            variant="outline"
             size="lg"
-            className="border-white border-2 bg-primary-foreground text-primary hover:bg-transparent px-10 py-7 rounded hover:text-primary-foreground"
+            className="rounded bg-surface px-7 py-6 font-label text-sm font-semibold text-primary transition-colors duration-200 hover:bg-soft-mint hover:text-primary"
           >
             <Link href={slide.buttonUrl}>
-              {slide.buttonLabel} <ArrowUpRight className="size-6 ml-2" />
+              {slide.buttonLabel} <ArrowUpRight className="ml-2 size-5" />
             </Link>
           </Button>
         ) : null}
@@ -145,10 +152,10 @@ function SplitCopy({ slide }: { slide: StorefrontHeroSlide }) {
             asChild
             variant="outline"
             size="lg"
-            className="border-white rounded border-2 bg-primary-foreground text-primary px-10 py-7 hover:bg-transparent hover:text-primary-foreground"
+            className="rounded border-on-primary/40 bg-transparent px-7 py-6 font-label text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-on-primary/10 hover:text-on-primary"
           >
             <Link href={slide.button2Url}>
-              {slide.button2Label} <ArrowUpRight className="size-6" />
+              {slide.button2Label} <ArrowUpRight className="ml-2 size-5" />
             </Link>
           </Button>
         ) : null}
@@ -262,7 +269,7 @@ function DoctorBannerSlide({
   const callHref = telHref(slide.callNumber);
 
   return (
-    <div className={`relative ${HERO_FRAME} bg-[#c5d8e6]`}>
+    <div className={`relative ${HERO_FRAME} bg-primary`}>
       {bgSrc ? (
         <Image
           src={bgSrc}
@@ -273,46 +280,37 @@ function DoctorBannerSlide({
           priority={priority}
         />
       ) : null}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-primary/45" />
 
       <div className="relative z-10 flex h-full w-full items-end px-4 pb-11 pt-8 sm:px-8 sm:pb-12 sm:pt-16">
         <div className="flex w-full max-w-xl flex-col gap-3 sm:max-w-5xl sm:gap-4 lg:w-1/2 lg:max-w-5xl">
-          <article
-            className="rounded-[1.75rem] border border-white p-4 shadow-[0_18px_40px_rgba(18,48,72,.16)] sm:rounded-[2rem] sm:p-6 lg:p-7"
-            style={{
-              backgroundColor: "rgba(236, 245, 252, 0.82)",
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
-            }}
-          >
+          <article className="rounded-xl border border-border bg-surface/95 p-5 shadow-2xl backdrop-blur-md sm:p-7">
             {slide.miniHeading ? (
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+              <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
                 {slide.miniHeading}
-              </p>
+              </span>
             ) : null}
-            <h1 className="mt-2 text-[1.5rem] font-bold leading-[1.12] tracking-[-0.035em] text-[#0f2744] sm:mt-3 sm:text-[2.1rem]">
+            <h1 className="mt-3 font-display text-[1.5rem] leading-[1.15] font-bold tracking-tight text-primary sm:text-[2.15rem]">
               {slide.mainHeading}
             </h1>
             {slide.description ? (
-              <p className="mt-2 text-sm leading-relaxed text-[#5b6b7a] sm:mt-3">
+              <p className="mt-2.5 font-body text-sm leading-relaxed text-on-surface-muted sm:mt-3 sm:text-[15px]">
                 {slide.description}
               </p>
             ) : null}
             {slide.buttonLabel ? (
               <Link
                 href={slide.buttonUrl || "/doctors"}
-                className="group mt-4 inline-flex cursor-pointer items-center gap-3 rounded-full bg-primary px-5 py-1.5 pr-5 pl-1.5 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(22,139,145,0.28)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-[0_14px_28px_rgba(22,139,145,0.34)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 sm:mt-5"
+                className="group mt-5 inline-flex cursor-pointer items-center gap-2 rounded bg-primary px-6 py-3 font-label text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 ease-out hover:bg-secondary focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
               >
-                <span className="flex size-9 items-center justify-center rounded-full bg-white text-primary transition-transform duration-200 ease-out group-hover:scale-110">
-                  <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
-                </span>
                 <span>{slide.buttonLabel}</span>
+                <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
               </Link>
             ) : null}
           </article>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-            <article className="relative min-h-[7rem] overflow-hidden rounded-[1.5rem] border-2 border-white bg-white shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[11.5rem] sm:rounded-[1.75rem] lg:min-h-[12.5rem]">
+            <article className="relative min-h-[7rem] overflow-hidden rounded-xl border border-border bg-surface shadow-lg sm:min-h-[11.5rem] lg:min-h-[12.5rem]">
               {slide.leftImageUrl ? (
                 <Image
                   src={slide.leftImageUrl}
@@ -322,31 +320,19 @@ function DoctorBannerSlide({
                   sizes="(max-width: 640px) 100vw, 280px"
                 />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#d7e8ef] to-[#b7cfd9]" />
+                <div className="absolute inset-0 bg-soft-mint" />
               )}
             </article>
 
-            <article
-              className="relative flex min-h-[7rem] flex-col overflow-hidden rounded-[1.5rem] p-1 shadow-[0_12px_28px_rgba(18,48,72,.14)] sm:min-h-[11.5rem] sm:rounded-[1.75rem] lg:min-h-[12.5rem]"
-              style={{
-                backgroundColor: "rgba(232, 245, 239, 0.88)",
-                backdropFilter: "blur(18px)",
-                WebkitBackdropFilter: "blur(18px)",
-              }}
-            >
-              {/* Inner white border like the reference card */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-2 rounded-[1.15rem] border-2 border-white sm:inset-2.5 sm:rounded-[1.35rem]"
-              />
+            <article className="relative flex min-h-[7rem] flex-col overflow-hidden rounded-xl border border-border bg-soft-mint/95 shadow-lg backdrop-blur-md sm:min-h-[11.5rem] lg:min-h-[12.5rem]">
               <div className="relative z-10 flex flex-1 flex-col p-4 sm:p-5">
                 {slide.secondaryHeading ? (
-                  <h2 className="text-lg font-bold leading-snug tracking-[-0.02em] text-[#0f2744] sm:text-xl">
+                  <h2 className="font-title text-lg leading-snug font-bold tracking-tight text-primary sm:text-xl">
                     {slide.secondaryHeading}
                   </h2>
                 ) : null}
                 {slide.secondaryDescription ? (
-                  <p className="mt-2 text-sm line-clamp-2 leading-relaxed text-[#4d6570] [&_strong]:font-bold [&_strong]:text-[#0f2744]">
+                  <p className="mt-2 line-clamp-2 font-body text-sm leading-relaxed text-on-surface-muted [&_strong]:font-bold [&_strong]:text-primary">
                     {slide.secondaryDescription
                       .split(/(24\/7)/i)
                       .map((part, index) =>
@@ -363,12 +349,12 @@ function DoctorBannerSlide({
                 <div className="relative z-10 px-4 pb-4 sm:px-5 sm:pb-5">
                   <a
                     href={callHref}
-                    className="group flex cursor-pointer items-center gap-3 rounded-full bg-white px-2 py-2 pr-4 text-sm font-semibold text-[#0f4a52] shadow-[0_8px_18px_rgba(18,48,72,.1)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(18,48,72,.14)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+                    className="group flex cursor-pointer items-center gap-3 rounded border border-primary/20 bg-surface px-3 py-2.5 font-label text-sm font-semibold text-primary shadow-sm transition-colors duration-200 ease-out hover:border-primary hover:bg-warm-cream focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#3db88a] text-white transition-transform duration-200 ease-out group-hover:scale-110">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded bg-secondary text-on-secondary transition-transform duration-200 ease-out group-hover:scale-105">
                       <Phone className="size-4" />
                     </span>
-                    <span className="tracking-wide">
+                    <span className="tracking-wide tabular-nums">
                       CALL:{" "}
                       <span className="font-bold">{slide.callNumber}</span>
                     </span>
@@ -389,21 +375,21 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
 
   return (
     <div
-      className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-[#263b43] bg-[#14272e] text-white`}
+      className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-border bg-primary text-on-primary`}
     >
       <div className="container-page flex h-full w-full flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
         <div className="max-w-xl text-center lg:text-left">
           {slide.miniHeading ? (
-            <div className="flex items-center justify-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-[#e7aa87] uppercase lg:justify-start">
-              <span className="h-px w-8 bg-[#d9794c]" aria-hidden />
+            <div className="flex items-center justify-center gap-3 font-label text-xs font-semibold tracking-[0.75px] text-soft-mint uppercase lg:justify-start">
+              <span className="h-px w-8 bg-secondary" aria-hidden />
               <span>{slide.miniHeading}</span>
             </div>
           ) : null}
-          <h2 className="mt-7 text-5xl leading-[0.94] font-semibold tracking-[-0.05em] sm:text-6xl">
+          <h2 className="mt-7 font-display text-5xl leading-[0.96] font-bold tracking-tight sm:text-6xl">
             {accentLastWord(slide.mainHeading)}
           </h2>
           {slide.description ? (
-            <p className="mt-7 max-w-lg text-base leading-relaxed text-[#b5c2c6] sm:text-lg">
+            <p className="mt-7 max-w-lg font-body text-base leading-relaxed text-soft-mint/90 sm:text-lg">
               {slide.description}
             </p>
           ) : null}
@@ -412,7 +398,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
               <Button
                 asChild
                 size="lg"
-                className="rounded-full border border-[#d9794c] bg-[#d9794c] px-7 py-6 text-white hover:bg-[#bd613c]"
+                className="rounded border border-secondary bg-secondary px-7 py-6 font-label text-sm font-semibold text-on-secondary transition-colors duration-200 hover:bg-surface hover:text-primary"
               >
                 <Link href={slide.buttonUrl}>
                   {slide.buttonLabel} <ArrowUpRight className="ml-2 size-4" />
@@ -424,7 +410,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/35 bg-transparent px-7 py-6 text-white hover:bg-white/10 hover:text-white"
+                className="rounded border-on-primary/35 bg-transparent px-7 py-6 font-label text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-on-primary/10 hover:text-on-primary"
               >
                 <Link href={slide.button2Url}>
                   {slide.button2Label} <ArrowUpRight className="ml-2 size-4" />
@@ -439,7 +425,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 (person, index) => (
                   <div
                     key={person}
-                    className="relative size-11 overflow-hidden rounded-full border-2 border-[#14272e] bg-[#203640] shadow-sm"
+                    className="relative size-11 overflow-hidden rounded-full border-2 border-primary bg-secondary shadow-sm"
                   >
                     <Image
                       src={`/person/${person}`}
@@ -453,10 +439,10 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
               )}
             </div>
             <div className="text-center sm:text-left">
-              <div className="text-base leading-none tracking-[0.18em] text-[#f0a15f]" aria-label="5 out of 5 stars">
+              <div className="text-base leading-none tracking-[0.18em] text-soft-mint" aria-label="5 out of 5 stars">
                 ★★★★★
               </div>
-              <p className="mt-2 text-xs font-medium text-[#b5c2c6] sm:text-base">
+              <p className="mt-2 font-body text-xs font-medium text-soft-mint/85 sm:text-base">
                 Trusted by 180+ leadership teams worldwide
               </p>
             </div>
@@ -584,10 +570,10 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
       </Carousel>
 
         <div className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden w-[min(28vw,18rem)] items-end justify-center pb-5 lg:flex">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/70 bg-white/45 px-4 py-3 shadow-[0_14px_32px_rgba(18,48,72,.12)] backdrop-blur-xl">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-md border border-border bg-surface/90 p-2 shadow-lg backdrop-blur-md">
             <button
               type="button"
-              className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-white text-[#15263a] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+              className="flex size-10 cursor-pointer items-center justify-center rounded border border-border bg-surface text-primary shadow-sm transition-colors duration-200 hover:bg-soft-mint active:scale-[0.98]"
               onClick={() => api?.scrollPrev()}
               aria-label="Previous hero slide"
             >
@@ -595,7 +581,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
             </button>
             <button
               type="button"
-              className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-white text-[#15263a] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+              className="flex size-10 cursor-pointer items-center justify-center rounded border border-border bg-surface text-primary shadow-sm transition-colors duration-200 hover:bg-soft-mint active:scale-[0.98]"
               onClick={() => api?.scrollNext()}
               aria-label="Next hero slide"
             >

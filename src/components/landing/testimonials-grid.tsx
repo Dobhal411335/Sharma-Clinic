@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Pause, Play, Star } from "lucide-react";
+import { ArrowUpRight, Pause, Play, Quote, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,26 +24,6 @@ type TestimonialsGridProps = {
   reviews?: CustomerReview[];
 };
 
-function getReviewHeading(review: CustomerReview): string {
-  const customHeading =
-    (review as unknown as { heading?: string; title?: string }).heading ||
-    (review as unknown as { heading?: string; title?: string }).title;
-  if (customHeading && customHeading.trim()) {
-    return customHeading.trim();
-  }
-  const rating = Math.min(5, Math.max(1, Math.round(review.rating)));
-  switch (rating) {
-    case 5:
-      return "Perfection";
-    case 4:
-      return "Great Experience";
-    case 3:
-      return "Good Service";
-    default:
-      return "Customer Feedback";
-  }
-}
-
 function ReviewCard({ review }: { review: CustomerReview }) {
   const rating = Math.min(5, Math.max(1, Math.round(review.rating)));
   const initials = review.customerName
@@ -52,44 +32,48 @@ function ReviewCard({ review }: { review: CustomerReview }) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-  const heading = getReviewHeading(review);
 
   return (
-    <figure className="flex h-full w-full flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-7 text-left shadow-[0_2px_12px_rgba(20,30,40,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(20,30,40,0.1)] sm:p-8">
-      <div className="space-y-5">
-        <div className="flex items-center gap-1.5" aria-label={`${rating} out of 5 stars`}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              className={cn(
-                "size-5",
-                i < rating ? "fill-[#ef6a24] text-[#ef6a24]" : "fill-transparent text-[#ef6a24]/30",
-              )}
-              aria-hidden
-            />
-          ))}
+    <figure className="flex h-full w-full flex-col justify-between gap-5 rounded-lg border border-border bg-surface p-6 text-left shadow-sm">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-soft-mint text-primary">
+            <Quote className="h-4 w-4" aria-hidden />
+          </span>
+          <div className="flex items-center gap-0.5 text-secondary" aria-label={`${rating} out of 5 stars`}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star
+                key={i}
+                className={cn(
+                  "h-4 w-4",
+                  i < rating ? "fill-current" : "opacity-30",
+                )}
+                aria-hidden
+              />
+            ))}
+          </div>
         </div>
 
-        <h3 className="text-lg font-semibold tracking-tight text-[#17283d] sm:text-xl">
-          {heading}
-        </h3>
-
-        <blockquote className="text-base italic leading-relaxed text-[#34475c] line-clamp-6 sm:text-[1.05rem]">
-          {review.description}
+        <blockquote className="line-clamp-5 text-[17px] leading-[28px] text-on-surface">
+          &ldquo;{review.description}&rdquo;
         </blockquote>
       </div>
 
-      <figcaption className="mt-8 flex items-center gap-3 border-t border-[#e8e5df] pt-5">
-        <Avatar size="xl">
+      <figcaption className="flex items-center gap-3 border-t border-border pt-4">
+        <Avatar size="default">
           <AvatarImage src={review.imageUrl} alt={review.customerName} />
-          <AvatarFallback className="bg-[#ef6a24]/10 text-xs font-semibold text-[#ef6a24]">
-            {initials || "CU"}
+          <AvatarFallback className="bg-soft-mint text-xs font-semibold text-primary">
+            {initials || "PT"}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-[#17283d]">{review.customerName}</p>
+          <p className="truncate font-display text-[17px] font-semibold text-on-surface">
+            {review.customerName}
+          </p>
           {review.designation ? (
-            <p className="truncate text-xs text-[#657487]">{review.designation}</p>
+            <p className="truncate text-[13px] text-on-surface-muted">
+              {review.designation}
+            </p>
           ) : null}
         </div>
       </figcaption>
@@ -114,33 +98,36 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
 
   return (
     <section
-      className="overflow-hidden border-y border-[#e8e5df] bg-[#f7f5f1]"
+      id="reviews"
+      className="overflow-hidden bg-warm-cream py-16 lg:py-20"
       aria-labelledby="testimonials-heading"
     >
-      <div className="container-page section-space py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-[1240px] px-6">
         <Carousel setApi={setApi} opts={{ align: "start", loop: true }} className="w-full">
-          <div className="relative mb-10 flex items-end justify-between gap-8">
+          <div className="relative mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
-                Community voices
-              </p>
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                PATIENT EXPERIENCES
+              </span>
               <h2
                 id="testimonials-heading"
-                className="mt-5 max-w-2xl text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-foreground sm:text-5xl"
+                className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
               >
-                What our customers say
+                What Our Patients Say.
               </h2>
-              <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
+              <p className="mt-2 text-[13px] text-on-surface-muted">
+                Patient feedback shared from existing clinic records.
+              </p>
             </div>
 
-            {visibleReviews.length > 4 ? (
+            {visibleReviews.length > 3 ? (
               <div className="z-10 flex shrink-0 items-center gap-2">
-                <CarouselPrevious className="static inset-auto size-10 translate-y-0 border-[#dedbd5] bg-white text-[#17283d] shadow-sm" />
+                <CarouselPrevious className="static inset-auto size-10 translate-y-0 border-border bg-surface text-primary shadow-sm hover:bg-soft-mint" />
                 <Button
                   type="button"
                   size="icon"
                   variant="outline"
-                  className="size-10 rounded-full border-[#dedbd5] bg-white text-[#17283d] shadow-sm"
+                  className="size-10 rounded-full border-border bg-surface text-primary shadow-sm hover:bg-soft-mint"
                   onClick={() => setIsPaused((prev) => !prev)}
                   aria-label={
                     isPaused ? "Play testimonials carousel" : "Pause testimonials carousel"
@@ -152,16 +139,16 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
                     <Pause className="size-3.5 fill-current" aria-hidden />
                   )}
                 </Button>
-                <CarouselNext className="static inset-auto size-10 translate-y-0 border-[#dedbd5] bg-white text-[#17283d] shadow-sm" />
+                <CarouselNext className="static inset-auto size-10 translate-y-0 border-border bg-surface text-primary shadow-sm hover:bg-soft-mint" />
               </div>
             ) : null}
           </div>
 
-          <CarouselContent className="-ml-5 py-2">
+          <CarouselContent className="-ml-6 py-1">
             {visibleReviews.map((review) => (
               <CarouselItem
                 key={review.id}
-                className="flex basis-full pl-5 sm:basis-1/2 lg:basis-1/3"
+                className="flex basis-full pl-6 md:basis-1/2 lg:basis-1/3"
               >
                 <ReviewCard review={review} />
               </CarouselItem>
@@ -172,9 +159,9 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
         <div className="mt-10 flex justify-center">
           <Link
             href="/testimonials"
-            className="inline-flex w-fit items-center gap-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-primary/90"
+            className="inline-flex w-fit items-center gap-1.5 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
           >
-            View all testimonials
+            <span>View All Testimonials</span>
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </div>

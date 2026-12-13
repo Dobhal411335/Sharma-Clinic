@@ -1,131 +1,120 @@
 "use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { ChevronRight, Clock, MapPin } from "lucide-react";
 
 import type { DoctorPageConfig } from "@/types/doctors";
-import Image from "next/image";
+
 type DoctorsAboutSectionProps = {
   config: DoctorPageConfig;
 };
 
+const FALLBACK_TEAM_IMAGE =
+  "https://lh3.googleusercontent.com/aida/ALJJyrCxc0ioOFvz75NUSU27I0dLLCODKl21qYkk5xAj3ksdo-jtPWabflv4RFTbSZ7y8RXzjXtcUgB4Hc7x5GuULrwv12HLkiv6Tqzv7qv6pUJ7AbGirVDezzyQwSejoQr72g0Jea2Ox2Kke5PUfDIFeYHhK9xWrcx3EEcmbo_sCHxekv_cgIJx5FvQdpgh8o0v9ttESV0WRCCEHgr7N8JAmOvPGNJwjO0F_7bGLjUavslZrRCClA";
+
 export function DoctorsAboutSection({ config }: DoctorsAboutSectionProps) {
-  const hasContent =
-    config.aboutHeading ||
-    config.aboutDescription ||
-    config.aboutHighlights.length > 0 ||
-    config.aboutImageUrl;
-
-  if (!hasContent) {
-    return null;
-  }
-
+  const heading =
+    config.aboutHeading?.trim() || "Meet Our Experienced Doctors.";
+  const description =
+    config.aboutDescription?.trim() ||
+    "Find dedicated specialists across our outpatient departments, review their clinical focus areas, and book an appointment at Sharma Multispeciality Clinic.";
   const highlights = config.aboutHighlights.filter(Boolean);
-  const buttonHref = config.aboutButtonUrl?.trim() || "#";
+  const heroImg = config.aboutImageUrl?.trim() || FALLBACK_TEAM_IMAGE;
 
   return (
     <section
-      className="bg-[#f8f5ee] py-14"
+      className="border-b border-border bg-warm-cream py-12 lg:py-16"
       aria-labelledby="doctors-about-heading"
     >
-      <div className="container-page grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-        <div>
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <span className="inline-block size-2 rounded-full bg-[#565CEB]" aria-hidden />
-            About Us
-          </p>
-          {config.aboutHeading ? (
+      <div className="mx-auto max-w-[1240px] px-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex items-center gap-2 text-[13px] text-on-surface-muted"
+        >
+          <Link href="/" className="transition-colors hover:text-primary">
+            Home
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="font-medium text-primary">Doctors</span>
+        </nav>
+
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-5 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-soft-mint px-3 py-1">
+              <span
+                className="h-2 w-2 rounded-full bg-secondary"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                OUR MEDICAL TEAM
+              </span>
+            </div>
+
             <h1
               id="doctors-about-heading"
-              className="max-w-xl text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-[2.6rem] lg:leading-[1.2]"
+              className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.5px] text-primary sm:text-[52px] sm:leading-[60px] sm:tracking-[-1px]"
             >
-              {config.aboutHeading}
+              {heading}
             </h1>
-          ) : null}
-          {config.aboutDescription ? (
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {config.aboutDescription}
+
+            <p className="max-w-prose text-[17px] leading-[28px] text-on-surface-muted">
+              {description}
             </p>
-          ) : null}
 
-          {highlights.length > 0 ? (
-            <ul className="mt-6 grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
-              {highlights.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2.5 text-sm font-semibold text-foreground"
-                >
-                  <span
-                    className="inline-block size-2 shrink-0 rounded-full bg-foreground"
-                    aria-hidden
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {config.aboutButtonLabel ? (
-            <div className="mt-8">
-              <Link
-                href={buttonHref}
-                className="inline-flex items-center gap-2 rounded-full bg-[#565CEB] px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#565CEB]/25 transition-all hover:bg-[#484FD9] hover:shadow-xl active:scale-[0.98] sm:text-sm"
-              >
-                <span>{config.aboutButtonLabel}</span>
-                <span className="text-base font-bold leading-none" aria-hidden>
-                  +
-                </span>
-              </Link>
-            </div>
-          ) : null}
-        </div>
-
-        {(config.aboutImageUrl || config.aboutSecondaryImageUrl) && (
-          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div className="relative flex items-end gap-3 sm:gap-5">
-              {/* Left: Secondary image */}
-              {config.aboutSecondaryImageUrl && (
-                <div className="relative w-[34%] shrink-0 sm:w-[36%]">
-                  <div className="relative overflow-hidden rounded-[22px] sm:rounded-[28px]">
-                    <Image
-                      width={150}
-                      height={200}
-                      fetchPriority="high"
-                      src={config.aboutSecondaryImageUrl}
-                      alt=""
-                      className="aspect-[9/17] w-full object-cover"
+            {highlights.length > 0 ? (
+              <ul className="grid w-full gap-x-6 gap-y-2.5 pt-1 sm:grid-cols-2">
+                {highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2.5 text-[14px] font-medium text-on-surface"
+                  >
+                    <span
+                      className="inline-block h-2 w-2 shrink-0 rounded-full bg-secondary"
+                      aria-hidden="true"
                     />
-                  </div>
-                </div>
-              )}
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
-              {/* Right: Main doctor image */}
-              {config.aboutImageUrl && (
-                <div className="relative min-w-0 flex-1 overflow-hidden rounded-[24px] sm:rounded-[30px]">
-                  <Image
-                    width={250}
-                    height={400}
-                    fetchPriority="high"
-                    src={config.aboutImageUrl}
-                    alt=""
-                    className="aspect-[3/4] w-full object-cover"
-                  />
-                </div>
-              )}
-
-              {/* Experience badge: overlaps both images */}
-              {config.experienceYears != null && config.experienceYears > 0 && (
-                <div className="absolute top-[1%] left-[4%] z-20 flex items-center gap-3 whitespace-nowrap rounded-xl bg-[#565CEB] px-4 py-3 text-white shadow-lg sm:top-1 sm:left-[1%] sm:gap-3.5 sm:rounded-2xl sm:px-6 sm:py-4">
-                  <span className="text-3xl font-extrabold leading-none sm:text-4xl">
-                    {config.experienceYears}
-                  </span>
-
-                  <span className="text-xs font-semibold leading-tight text-white/95 sm:text-base">
-                    Years Experience
-                  </span>
-                </div>
-              )}
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-[13px] text-on-surface-muted">
+              <span className="inline-flex items-center gap-2">
+                <Clock className="h-4 w-4 text-secondary" aria-hidden="true" />
+                <span>Mon – Sat · 10:30 AM – 7:00 PM</span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-secondary" aria-hidden="true" />
+                <span>South Extension I, New Delhi</span>
+              </span>
             </div>
           </div>
-        )}
+
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-md">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-soft-mint">
+                {config.aboutImageUrl?.trim() ? (
+                  <Image
+                    src={heroImg}
+                    alt="Medical team collaborating at Sharma Multispeciality Clinic"
+                    fill
+                    priority
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 92vw, 40vw"
+                  />
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={heroImg}
+                    alt="Medical team collaborating at Sharma Multispeciality Clinic"
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

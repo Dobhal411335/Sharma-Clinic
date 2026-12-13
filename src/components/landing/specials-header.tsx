@@ -7,26 +7,26 @@ type SpecialsHeaderProps = {
 
 export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: SpecialsHeaderProps) {
   return (
-    <section className="border-y border-[#e7dfd7] bg-[#fbf8f3]" aria-labelledby="specials-heading">
-      <div className="container-page section-space grid gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-20">
+    <section className="border-y border-border bg-warm-cream py-16 lg:py-20" aria-labelledby="specials-heading">
+      <div className="mx-auto grid max-w-[1240px] gap-12 px-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.35fr)] lg:gap-20">
         <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="text-sm font-semibold tracking-[0.18em] text-[#ef6a24] uppercase">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
             <span>{promo.label}</span>
           </div>
           <h2
             id="specials-heading"
-            className="mt-8 max-w-md text-6xl leading-[0.96] font-semibold tracking-[-0.05em] text-[#17252b]"
+            className="mt-4 max-w-md font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary sm:text-5xl"
           >
             {promo.title}
           </h2>
-          <div className="mt-8 h-1 w-20 rounded-full bg-gradient-to-r from-[#c56f4d] to-[#f0d8c9]" />
+          <div className="mt-6 h-1 w-20 rounded-full bg-secondary" />
         </div>
 
         <div className="min-w-0 lg:pr-3">
-          <p className="max-w-3xl text-2xl text-justify leading-[1.42] tracking-[-0.025em] text-[#17252b] sm:text-3xl">
+          <p className="max-w-3xl text-2xl leading-[1.42] tracking-[-0.025em] text-on-surface sm:text-3xl">
             {promo.description}
           </p>
-          <p className="mt-8 max-w-3xl text-justify text-base leading-relaxed text-[#617181] sm:text-lg">
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-on-surface-muted sm:text-lg">
             {promo.subtitle}
           </p>
 
@@ -35,16 +35,16 @@ export function SpecialsHeader({ promo = FALLBACK_ABOUT_US_BANNER.promo }: Speci
               {promo.cards.map((card, index) => (
                 <article
                   key={card.id}
-                  className="grid grid-cols-[3.4rem_minmax(0,1fr)] gap-4 border-t border-[#ded8d1] py-7"
+                  className="grid grid-cols-[3.4rem_minmax(0,1fr)] gap-4 border-t border-border py-7"
                 >
-                  <p className="pt-1 text-3xl font-semibold tracking-[-0.06em] text-[#c56f4d]">
+                  <p className="pt-1 font-display text-3xl font-semibold tracking-[-0.06em] text-secondary">
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <div className="border-l border-[#e0a98f] pl-4">
-                    <h3 className="text-base font-semibold text-[#17252b] sm:text-lg">
+                  <div className="border-l border-outline pl-4">
+                    <h3 className="font-display text-base font-semibold text-on-surface sm:text-lg">
                       {card.title}
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#71808d] sm:text-base">
+                    <p className="mt-3 text-sm leading-relaxed text-on-surface-muted sm:text-base">
                       {card.body}
                     </p>
                   </div>

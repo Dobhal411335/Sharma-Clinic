@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -59,7 +58,6 @@ export default async function BookAppointmentPage({
     notFound();
   }
 
-  const displayName = formatDoctorDisplayName(doctor.name);
   const initialDate =
     typeof query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.date)
       ? query.date
@@ -71,37 +69,20 @@ export default async function BookAppointmentPage({
       : undefined;
 
   return (
-    <div className="bg-[#f8f5ee]">
-      <div className="container-page py-6 sm:py-8">
-        <nav className="text-md text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/doctors" className="hover:text-foreground">
-            Doctors
-          </Link>
-          <span className="mx-2">/</span>
-          <Link
-            href={`/doctors/${doctorProfileSlug(doctor.name)}`}
-            className="hover:text-foreground"
-          >
-            {displayName}
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">Book appointment</span>
-        </nav>
-
-        <div className="mt-5 max-w-5xl mx-auto">
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Loading booking form…</p>}>
-            <BookAppointmentWizard
-              doctor={doctor}
-              initialDate={initialDate}
-              initialStart={initialStart}
-            />
-          </Suspense>
-        </div>
-      </div>
+    <div className="min-h-screen bg-warm-cream">
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-[1240px] px-6 py-12 text-sm text-on-surface-muted">
+            Loading booking form…
+          </div>
+        }
+      >
+        <BookAppointmentWizard
+          doctor={doctor}
+          initialDate={initialDate}
+          initialStart={initialStart}
+        />
+      </Suspense>
     </div>
   );
 }

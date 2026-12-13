@@ -4,9 +4,7 @@ import { buildCompanyMetadata } from "@/features/company-basic-info/build-compan
 import { getCompanyBasicInfo } from "@/features/company-basic-info/company-basic-info.service";
 import { ToastHost } from "@/lib/toast/toast-host";
 import { CompanyBasicInfoProvider } from "@/providers/company-basic-info-provider";
-import { Outfit } from "next/font/google";
-import { IBM_Plex_Mono } from "next/font/google";
-import { Cormorant_Garamond } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
 /** Company contact details come from the DB and must not be frozen into a static shell. */
@@ -16,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompanyBasicInfo();
   return buildCompanyMetadata(company);
 }
-/** Soft geometric sans — modern beauty / wellness UI. */
-const outfit = Outfit({
+
+/** Clean geometric body & UI sans — Inter. */
+const inter = Inter({
   variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 /** Clean mono for SKUs / product codes. */
@@ -29,17 +29,18 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-/** Elegant editorial serif for product & section headlines. */
-const cormorant = Cormorant_Garamond({
+/** Modern healthcare display & heading sans — Plus Jakarta Sans. */
+const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const company = await getCompanyBasicInfo();
 
   return (
-    <html lang="en-IN" className={`${outfit.variable} ${plexMono.variable} ${cormorant.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${inter.variable} ${plexMono.variable} ${plusJakarta.variable} h-full antialiased`}>
       <body className="">
         <CompanyBasicInfoProvider value={company}>
           {children}

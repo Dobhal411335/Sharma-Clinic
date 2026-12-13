@@ -4,28 +4,31 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   useEffect,
-  useEffectEvent,
   useMemo,
   useRef,
   useState,
 } from "react";
 import {
   ArrowLeft,
-  CalendarDays,
+  ArrowRight,
+  BadgeCheck,
+  CalendarClock,
   Check,
-  CheckCircle2,
-  CreditCard,
-  ImagePlus,
+  ChevronRight,
+  FileUp,
   Loader2,
-  Stethoscope,
+  Lock,
+  MapPin,
+  Pencil,
+  Phone,
+  ShieldCheck,
   Trash2,
-  Upload,
+  Wallet,
 } from "lucide-react";
 
 import { AppointmentDateTimePicker } from "@/components/doctors/appointment-datetime-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   createAppointmentPaymentOrder,
@@ -36,7 +39,7 @@ import {
 } from "@/features/doctors/create-doctor-appointment";
 import { toApiError } from "@/lib/api/client";
 import { showError } from "@/lib/toast";
-import { cn } from "@/lib/utils";
+import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
 import {
   doctorProfileSlug,
   formatDoctorDisplayName,
@@ -81,9 +84,9 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const PHONE_COUNTRY_CODE = "+91";
 
 const STEPS = [
-  { id: 1 as const, label: <p className="text-sm font-medium text-[#168b91]">Patient details</p> as React.ReactNode },
-  { id: 2 as const, label: <p className="text-sm font-medium text-[#168b91]">Payment</p> as React.ReactNode },
-  { id: 3 as const, label: <p className="text-sm font-medium text-[#168b91]">Confirmed</p> as React.ReactNode },
+  { id: 1 as const, stepText: "Step 1", title: "Patient Details" },
+  { id: 2 as const, stepText: "Step 2", title: "Review & Secure Payment" },
+  { id: 3 as const, stepText: "Step 3", title: "Appointment Confirmation" },
 ];
 
 declare global {
@@ -148,99 +151,174 @@ async function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
-function BookingTimeline({ current }: { current: Step }) {
-  const progressPercent = current <= 1 ? 0 : current === 2 ? 50 : 100;
-
+function BookingProgressBar({ current }: { current: Step }) {
   return (
-    <ol
-      className="relative flex w-full items-start justify-between px-4 sm:px-8"
-      aria-label="Booking steps"
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-5 right-14 left-14 z-0 h-[3px] -translate-y-1/2 rounded-full sm:right-16 sm:left-16"
-        style={{ backgroundColor: "#d8d0c2" }}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-5 left-14 z-0 h-[5px] -translate-y-1/2 rounded-full transition-all duration-300 sm:left-16"
-        style={{
-          backgroundColor: "#16a34a",
-          width: `calc((100% - 7rem) * ${progressPercent / 100})`,
-        }}
-      />
-      {STEPS.map((step) => {
-        const done = current > step.id;
-        const active = current === step.id;
-        const filled = active || done;
-        return (
-          <li
-            key={step.id}
-            className="relative z-10 flex w-20 flex-col items-center gap-1.5 sm:w-24"
-          >
-            <span
-              className={cn(
-                "flex size-10 items-center justify-center rounded-full border-2 text-sm font-bold",
-                filled ? "text-black" : "border-[#cfc7b8] bg-white text-black",
-              )}
-              style={
-                filled
-                  ? { backgroundColor: "#16a34a", borderColor: "#16a34a" }
-                  : undefined
-              }
-              aria-current={active ? "step" : undefined}
+    <div className="mt-8 border-t border-border pt-6">
+      <ol
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        aria-label="Booking progress"
+      >
+        {STEPS.map((s) => {
+          const isDone = current > s.id;
+          const isActive = current === s.id;
+          return (
+            <li
+              key={s.id}
+              aria-current={isActive ? "step" : undefined}
+              className={`flex items-center gap-3 rounded-xl border p-3.5 transition-colors ${
+                isActive
+                  ? "border-secondary bg-soft-mint"
+                  : isDone
+                    ? "border-border bg-soft-mint/60"
+                    : "border-border bg-surface"
+              }`}
             >
-              {done && !active ? (
-                <Check className="size-4 stroke-[3] text-white" aria-hidden />
-              ) : (
-                step.id
-              )}
-            </span>
-            <span
-              className={cn(
-                "text-center text-[11px] font-semibold sm:text-xs",
-                filled ? "text-black" : "text-[#6b7280]",
-              )}
-            >
-              {step.label}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold tabular-nums ${
+                  isActive || isDone
+                    ? "bg-primary text-on-primary"
+                    : "border border-border bg-warm-cream text-on-surface"
+                }`}
+              >
+                {isDone ? (
+                  <Check className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                ) : (
+                  s.id
+                )}
+              </span>
+              <div className="flex flex-col">
+                <span
+                  className={`text-[12px] font-semibold uppercase tracking-[0.75px] ${
+                    isActive || isDone
+                      ? "text-primary"
+                      : "text-on-surface-muted"
+                  }`}
+                >
+                  {s.stepText}
+                </span>
+                <span
+                  className={`font-display text-[15px] font-semibold sm:text-[17px] ${
+                    isActive || isDone ? "text-primary" : "text-on-surface"
+                  }`}
+                >
+                  {s.title}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
-function DoctorPanel({
+function DoctorSummarySidebar({
   doctor,
   displayName,
   feePaise,
+  slot,
+  clinicLocation,
+  clinicPhone,
 }: {
   doctor: DoctorProfile;
   displayName: string;
   feePaise: number;
+  slot: { startsAt: string; endsAt: string } | null;
+  clinicLocation: string;
+  clinicPhone: string;
 }) {
   return (
-    <aside className="relative hidden w-[42%] shrink-0 self-start overflow-hidden rounded-l-md md:sticky md:top-6 md:block md:h-[calc(100vh-7.5rem)] md:min-h-[28rem]">
-      {doctor.photoUrl ? (
-        <Image
-          width={100}
-          height={100}
-          src={doctor.photoUrl}
-          alt={displayName}
-          className="absolute inset-0 h-full w-full object-cover"
-          priority
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#168b91]/15 via-[#d9ecee] to-[#f8f5ee]" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 space-y-1 p-6 text-white">
-        <p className="text-lg font-semibold">{displayName}</p>
-        <p className="text-sm text-white/85">
-          {doctor.specializations.join(", ")}
-        </p>
-        <p className="pt-1 text-sm font-semibold">Fee: {formatInr(feePaise)}</p>
+    <aside className="flex flex-col gap-5 lg:sticky lg:top-24 lg:col-span-4">
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm">
+        <div className="flex items-start gap-4">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-soft-mint">
+            {doctor.photoUrl ? (
+              <Image
+                src={doctor.photoUrl}
+                alt={displayName}
+                fill
+                className="object-cover object-top"
+                sizes="80px"
+                priority
+              />
+            ) : null}
+          </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            {doctor.specializations[0] ? (
+              <span className="inline-block self-start rounded-sm bg-soft-mint px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                {doctor.specializations[0]}
+              </span>
+            ) : null}
+            <h2 className="font-display text-[20px] font-semibold leading-7 text-primary">
+              {displayName}
+            </h2>
+            {doctor.specializations.length > 1 ? (
+              <p className="text-[13px] text-on-surface-muted">
+                {doctor.specializations.join(" · ")}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3.5 border-t border-border pt-4">
+          <div className="flex items-start gap-3">
+            <Wallet
+              className="mt-1 h-4 w-4 shrink-0 text-secondary"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                Consultation Fee
+              </span>
+              <span className="text-[15px] font-medium text-on-surface">
+                {feePaise > 0 ? formatInr(feePaise) : "Free / Clinic Desk"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <MapPin
+              className="mt-1 h-4 w-4 shrink-0 text-secondary"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                Clinic Location
+              </span>
+              <span className="text-[13px] leading-5 text-on-surface">
+                {clinicLocation}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 rounded-lg border border-border bg-soft-mint p-3.5">
+            <CalendarClock
+              className="mt-1 h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                Selected Date &amp; Time
+              </span>
+              <span className="text-[14px] font-medium text-primary">
+                {slot ? formatWhen(slot.startsAt, slot.endsAt) : "Select date & time slot"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+          <span className="text-[13px] text-on-surface-muted">
+            Need help booking?
+          </span>
+          <a
+            href={`tel:${clinicPhone.replace(/\s+/g, "")}`}
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold tabular-nums text-secondary transition-colors hover:text-primary"
+          >
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{clinicPhone}</span>
+          </a>
+        </div>
       </div>
     </aside>
   );
@@ -264,47 +342,12 @@ function normalizeHmm(value: string): string {
   return `${match[1]!.padStart(2, "0")}:${match[2]}`;
 }
 
-function BookingSuccessPercent() {
-  const [percent, setPercent] = useState(0);
-  const [done, setDone] = useState(false);
-
-  const finish = useEffectEvent(() => {
-    setDone(true);
-  });
-
-  useEffect(() => {
-    const durationMs = 1050;
-    const started = performance.now();
-    let frame = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / durationMs);
-      setPercent(Math.round(progress * 100));
-      if (progress < 1) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        finish();
-      }
-    };
-
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [finish]);
-
-  if (done) return null;
-
-  return (
-    <span className="booking-success-percent absolute z-[5] text-sm font-bold tabular-nums text-[#15803d]">
-      {percent}%
-    </span>
-  );
-}
-
 export function BookAppointmentWizard({
   doctor,
   initialDate,
   initialStart,
 }: BookAppointmentWizardProps) {
+  const company = useCompanyBasicInfo();
   const searchParams = useSearchParams();
   const staffDoctorId = doctor.staffDoctorId?.trim() || "";
   const feePaise = doctor.consultationFeePaise ?? 0;
@@ -313,6 +356,11 @@ export function BookAppointmentWizard({
     [doctor.name],
   );
   const doctorHref = `/doctors/${doctorProfileSlug(doctor.name)}`;
+  const clinicPhone = company.contactNumbers?.[0] || "+91 98703 20577";
+  const clinicLocation =
+    doctor.location.trim() ||
+    company.officeAddresses?.[0] ||
+    "Basement, E-16, Har Gyan Singh Arya Marg, South Extension I, New Delhi 110049";
 
   const queryDate = searchParams.get("date")?.trim() || "";
   const queryStart = searchParams.get("start")?.trim() || "";
@@ -356,7 +404,6 @@ export function BookAppointmentWizard({
 
   useEffect(() => {
     if (!staffDoctorId || !prefillDate || !prefillStart) {
-      setSlotPrefillLoading(false);
       return;
     }
 
@@ -565,85 +612,166 @@ export function BookAppointmentWizard({
 
   if (!staffDoctorId) {
     return (
-      <div className="rounded-2xl border border-[#e8e1d4] bg-white/80 p-8 text-center shadow-sm">
-        <h2 className="text-xl font-semibold text-[#1a2330]">
-          Online booking unavailable
-        </h2>
-        <p className="mt-2 text-sm text-[#6b7280]">
-          This doctor is not linked for online appointments yet.
-        </p>
-        <Button asChild className="mt-6">
-          <Link href={doctorHref}>Back to doctor profile</Link>
-        </Button>
+      <div className="mx-auto max-w-[1240px] px-6 py-16">
+        <div className="rounded-xl border border-border bg-surface p-8 text-center shadow-sm">
+          <h2 className="font-display text-[26px] font-semibold text-primary">
+            Online booking unavailable
+          </h2>
+          <p className="mt-2 text-[15px] text-on-surface-muted">
+            This doctor is not linked for online appointments yet.
+          </p>
+          <Link
+            href={doctorHref}
+            className="mt-6 inline-flex items-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+          >
+            Back to doctor profile
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5">
-      <div className="w-full rounded-xl border border-gray-300 bg-white/80 px-4 py-5 sm:px-6">
-        <BookingTimeline current={step} />
-      </div>
+    <main id="booking-flow">
+      {/* SECTION 2: Page Header & Booking Progress Indicator */}
+      <section className="border-b border-border bg-surface py-10">
+        <div className="mx-auto max-w-[1240px] px-6">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 flex flex-wrap items-center gap-2 text-[13px] text-on-surface-muted"
+          >
+            <Link href="/" className="transition-colors hover:text-primary">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link
+              href="/doctors"
+              className="transition-colors hover:text-primary"
+            >
+              Doctors
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link
+              href={doctorHref}
+              className="transition-colors hover:text-primary"
+            >
+              {displayName}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="font-medium text-primary">Book Appointment</span>
+          </nav>
 
-      <div className="rounded-md border border-[#e8e1d4] shadow-sm">
-        {step === 1 ? (
-          <div className="flex items-start">
-            <DoctorPanel
-              doctor={doctor}
-              displayName={displayName}
-              feePaise={feePaise}
-            />
-            <div className="min-w-0 flex-1 rounded-md bg-[#fbf8f2] md:rounded-l-none md:rounded-r-md">
-              <div className="p-4 sm:p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                <div className="mb-4">
-                  <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1a2330] sm:text-2xl">
-                    Book with {displayName}
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                APPOINTMENT BOOKING
+              </span>
+              <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
+                Schedule Your Clinic Visit
+              </h1>
+              <p className="text-[15px] leading-6 text-on-surface-muted">
+                Complete the simple three-step request below. Our clinic desk
+                will verify slot availability and confirm your appointment.
+              </p>
+            </div>
+          </div>
+
+          <BookingProgressBar current={step} />
+        </div>
+      </section>
+
+      {/* SECTION 3: Main Two-Column Booking Workspace */}
+      <section className="py-12 lg:py-16">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-8 px-6 lg:grid-cols-12">
+          <DoctorSummarySidebar
+            doctor={doctor}
+            displayName={displayName}
+            feePaise={feePaise}
+            slot={slot}
+            clinicLocation={clinicLocation}
+            clinicPhone={clinicPhone}
+          />
+
+          <div className="flex flex-col gap-6 lg:col-span-8">
+            {/* STEP 1: PATIENT DETAILS & SLOT SELECTION */}
+            {step === 1 ? (
+              <section
+                aria-labelledby="step-1-heading"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
+              >
+                <div className="flex flex-col gap-1 border-b border-border pb-4">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                    Step 1 of 3
+                  </span>
+                  <h2
+                    id="step-1-heading"
+                    className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary"
+                  >
+                    Patient Details &amp; Preferred Time
                   </h2>
+                  <p className="text-[13px] leading-5 text-on-surface-muted">
+                    Please enter your contact details and choose an appointment
+                    date and time slot.
+                  </p>
                 </div>
 
-                <form onSubmit={goToReview} className="space-y-3 pb-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="book-name">
-                      Full name <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="book-name"
-                      value={patientName}
-                      onChange={(event) => setPatientName(event.target.value)}
-                      className="border-[#e4ddd0] bg-white"
-                      required
-                    />
-                    {errors.patientName ? (
-                      <p className="text-sm text-destructive">
-                        {errors.patientName}
-                      </p>
-                    ) : null}
-                  </div>
+                <form onSubmit={goToReview} noValidate className="flex flex-col gap-6">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="book-name"
+                        className="text-[14px] font-semibold text-on-surface"
+                      >
+                        Full Name <span className="text-error">*</span>
+                      </label>
+                      <Input
+                        id="book-name"
+                        value={patientName}
+                        onChange={(event) => setPatientName(event.target.value)}
+                        placeholder="Enter patient's full name"
+                        className="h-12 rounded border-border bg-surface px-4 text-[15px] text-on-surface focus-visible:border-secondary focus-visible:ring-primary"
+                        required
+                      />
+                      {errors.patientName ? (
+                        <p className="text-[13px] text-error">
+                          {errors.patientName}
+                        </p>
+                      ) : null}
+                    </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="book-email">
-                        Email <span className="text-destructive">*</span>
-                      </Label>
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="book-email"
+                        className="text-[14px] font-semibold text-on-surface"
+                      >
+                        Email Address <span className="text-error">*</span>
+                      </label>
                       <Input
                         id="book-email"
                         type="email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
-                        className="border-[#e4ddd0] bg-white"
+                        placeholder="name@domain.com"
+                        className="h-12 rounded border-border bg-surface px-4 text-[15px] text-on-surface focus-visible:border-secondary focus-visible:ring-primary"
                         required
                       />
                       {errors.email ? (
-                        <p className="text-sm text-destructive">{errors.email}</p>
+                        <p className="text-[13px] text-error">{errors.email}</p>
                       ) : null}
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="book-phone">
-                        Phone <span className="text-destructive">*</span>
-                      </Label>
-                      <div className="flex overflow-hidden rounded-md border border-[#e4ddd0] bg-[#fbf8f2] focus-within:ring-2 focus-within:ring-ring">
-                        <span className="flex select-none items-center border-r border-[#e4ddd0] bg-[#f3efe6] px-3 text-sm font-semibold text-[#1a2330]">
-                          {PHONE_COUNTRY_CODE}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="book-phone"
+                        className="text-[14px] font-semibold text-on-surface"
+                      >
+                        Mobile Number <span className="text-error">*</span>
+                      </label>
+                      <div className="flex items-stretch gap-2">
+                        <span className="flex shrink-0 items-center rounded border border-border bg-warm-cream px-3 text-[14px] font-semibold text-on-surface">
+                          +91 (IN)
                         </span>
                         <Input
                           id="book-phone"
@@ -653,65 +781,83 @@ export function BookAppointmentWizard({
                           onChange={(event) =>
                             setPhone(phoneDigitsOnly(event.target.value))
                           }
-                          placeholder="9876543210"
+                          placeholder="98XXX XXXXX"
                           maxLength={10}
-                          className="border-0 bg-transparent shadow-none focus-visible:ring-0"
+                          className="h-12 w-full rounded border-border bg-surface px-4 text-[15px] tabular-nums text-on-surface focus-visible:border-secondary focus-visible:ring-primary"
                           required
                         />
                       </div>
                       {errors.phone ? (
-                        <p className="text-sm text-destructive">{errors.phone}</p>
+                        <p className="text-[13px] text-error">{errors.phone}</p>
+                      ) : null}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[14px] font-semibold text-on-surface">
+                        Date &amp; Time <span className="text-error">*</span>
+                      </label>
+                      {slotPrefillLoading ? (
+                        <div className="flex h-12 items-center gap-2 rounded border border-border bg-warm-cream px-3 text-[13px] text-on-surface-muted">
+                          <Loader2
+                            className="h-4 w-4 animate-spin text-secondary"
+                            aria-hidden
+                          />
+                          Loading selected schedule…
+                        </div>
+                      ) : (
+                        <AppointmentDateTimePicker
+                          doctorId={staffDoctorId}
+                          value={slot}
+                          onChange={setSlot}
+                        />
+                      )}
+                      {slot && prefillDate && prefillStart ? (
+                        <p className="text-[12px] text-on-surface-muted">
+                          Prefill from doctor schedule. You can change it if needed.
+                        </p>
+                      ) : null}
+                      {errors.scheduledAt ? (
+                        <p className="text-[13px] text-error">
+                          {errors.scheduledAt}
+                        </p>
                       ) : null}
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>
-                      Date &amp; time <span className="text-destructive">*</span>
-                    </Label>
-                    {slotPrefillLoading ? (
-                      <div className="flex h-10 items-center gap-2 rounded-md border border-[#e4ddd0] bg-[#fbf8f2] px-3 text-sm text-muted-foreground">
-                        <Loader2 className="size-4 animate-spin" aria-hidden />
-                        Loading selected schedule…
-                      </div>
-                    ) : (
-                      <AppointmentDateTimePicker
-                        doctorId={staffDoctorId}
-                        value={slot}
-                        onChange={setSlot}
-                      />
-                    )}
-                    {slot && prefillDate && prefillStart ? (
-                      <p className="text-xs text-muted-foreground">
-                        Prefill from doctor schedule. You can change it if needed.
-                      </p>
-                    ) : null}
-                    {errors.scheduledAt ? (
-                      <p className="text-sm text-destructive">
-                        {errors.scheduledAt}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="book-problem">
-                      Problem / reason{" "}
-                      <span className="font-normal text-[#8a8376]">
-                        (optional)
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="book-problem"
+                      className="text-[14px] font-semibold text-on-surface"
+                    >
+                      Reason for Visit{" "}
+                      <span className="text-[13px] font-normal text-on-surface-muted">
+                        (Optional)
                       </span>
-                    </Label>
+                    </label>
                     <Textarea
                       id="book-problem"
-                      rows={3}
+                      rows={2}
                       value={problem}
                       onChange={(event) => setProblem(event.target.value)}
-                      className="border-[#e4ddd0] bg-white"
-                      placeholder="Briefly describe your concern"
+                      className="rounded border-border bg-surface px-4 py-3 text-[15px] text-on-surface focus-visible:border-secondary focus-visible:ring-primary"
+                      placeholder="Briefly mention your consultation purpose (e.g., routine check-up, follow-up)"
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>Medical history image (optional)</Label>
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-soft-mint p-5">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[14px] font-semibold text-primary">
+                        Medical History / Report Upload{" "}
+                        <span className="text-[13px] font-normal text-on-soft-mint">
+                          (Optional)
+                        </span>
+                      </span>
+                      <p className="text-[13px] leading-5 text-on-soft-mint/90">
+                        Attach a recent prescription or lab report (JPG, PNG, or
+                        WebP up to 10 MB). Optional reports are shared only with
+                        your consulting doctor to prepare for your visit.
+                      </p>
+                    </div>
                     <input
                       ref={medicalHistoryInputRef}
                       type="file"
@@ -722,19 +868,19 @@ export function BookAppointmentWizard({
                       }
                     />
                     {medicalHistoryPreview ? (
-                      <div className="flex items-center gap-3 rounded-xl border border-[#e4ddd0] bg-white p-3">
+                      <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={medicalHistoryPreview}
-                          alt=""
-                          className="size-14 rounded-md object-cover"
+                          alt="Uploaded medical history preview"
+                          className="h-14 w-14 rounded-md object-cover"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm">
+                          <p className="truncate text-[14px] font-medium text-primary">
                             {medicalHistoryFileName}
                           </p>
                           {medicalHistoryUploading ? (
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-[12px] text-on-surface-muted">
                               Uploading…
                             </p>
                           ) : null}
@@ -744,269 +890,371 @@ export function BookAppointmentWizard({
                           size="icon"
                           variant="ghost"
                           onClick={clearMedicalHistory}
+                          aria-label="Remove uploaded image"
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="h-4 w-4 text-error" />
                         </Button>
                       </div>
                     ) : (
-                      <Button
+                      <button
                         type="button"
-                        variant="outline"
-                        className="w-full justify-start gap-2 border-[#e4ddd0] bg-white"
                         onClick={() => medicalHistoryInputRef.current?.click()}
+                        className="flex items-center justify-between gap-4 rounded-lg border border-dashed border-secondary bg-surface px-4 py-3 text-left transition-colors hover:bg-warm-cream"
                       >
-                        <Upload className="size-4" />
-                        <ImagePlus className="size-4" />
-                        Upload image
-                      </Button>
+                        <span className="inline-flex items-center gap-2.5 text-primary">
+                          <FileUp
+                            className="h-5 w-5 text-secondary"
+                            aria-hidden="true"
+                          />
+                          <span className="text-[15px]">
+                            Choose a file or skip this step
+                          </span>
+                        </span>
+                        <span className="rounded bg-soft-mint px-3 py-1 text-[12px] font-semibold text-primary">
+                          Browse
+                        </span>
+                      </button>
                     )}
                     {errors.medicalHistory ? (
-                      <p className="text-sm text-destructive">
+                      <p className="text-[13px] text-error">
                         {errors.medicalHistory}
                       </p>
                     ) : null}
                   </div>
 
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="h-12 w-full bg-[#168b91] text-base hover:bg-[#12757a]"
-                    disabled={medicalHistoryUploading}
-                  >
-                    Continue to Review
-                  </Button>
-                </form>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {step === 2 ? (
-          <div className="flex items-start">
-            <DoctorPanel
-              doctor={doctor}
-              displayName={displayName}
-              feePaise={feePaise}
-            />
-            <div className="min-w-0 flex-1 rounded-md bg-[#fbf8f2] p-5 sm:p-8 md:rounded-l-none md:rounded-r-md [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              <div className="mb-6">
-                <p className="text-sm font-medium text-[#168b91]">
-                  Step 2 · Review &amp; pay
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1a2330]">
-                  Confirm your booking
-                </h2>
-                <p className="mt-1 text-sm text-[#6b7280]">
-                  Check the details below
-                  {feePaise > 0
-                    ? ", then pay securely with Razorpay."
-                    : ", then confirm your appointment."}
-                </p>
-              </div>
-
-              <dl className="space-y-3 rounded-xl border border-[#e4ddd0] bg-white px-4 py-4 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#6b7280]">Doctor</dt>
-                  <dd className="text-right font-medium text-[#1a2330]">
-                    {displayName}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#6b7280]">Patient</dt>
-                  <dd className="text-right font-medium text-[#1a2330]">
-                    {patientName.trim()}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#6b7280]">Email</dt>
-                  <dd className="text-right font-medium text-[#1a2330]">
-                    {email.trim()}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#6b7280]">Phone</dt>
-                  <dd className="text-right font-medium text-[#1a2330]">
-                    {PHONE_COUNTRY_CODE} {phoneDigitsOnly(phone)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#6b7280]">When</dt>
-                  <dd className="text-right font-medium text-[#1a2330]">
-                    {slot ? formatWhen(slot.startsAt, slot.endsAt) : "—"}
-                  </dd>
-                </div>
-                {problem.trim() ? (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-[#6b7280]">Reason</dt>
-                    <dd className="max-w-[60%] text-right font-medium text-[#1a2330]">
-                      {problem.trim()}
-                    </dd>
+                  <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+                    <Link
+                      href={doctorHref}
+                      className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Back to Doctor</span>
+                    </Link>
+                    <button
+                      type="submit"
+                      disabled={medicalHistoryUploading}
+                      className="inline-flex items-center justify-center gap-2 rounded bg-primary px-7 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
+                    >
+                      <span>Continue to Review</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
-                ) : null}
-                <div className="flex justify-between gap-4 border-t border-[#efe9dd] pt-3">
-                  <dt className="text-[#6b7280]">Fee</dt>
-                  <dd className="text-right text-base font-semibold text-[#1a2330]">
-                    {formatInr(booking?.feeSnapshotPaise ?? feePaise)}
-                  </dd>
-                </div>
-              </dl>
+                </form>
+              </section>
+            ) : null}
 
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-14 flex-1 border-[#e4ddd0] bg-white text-base font-semibold"
-                  disabled={submitting}
-                  onClick={() => setStep(1)}
-                >
-                  <ArrowLeft className="size-5" />
-                  Edit details
-                </Button>
-                <Button
-                  type="button"
-                  size="lg"
-                  className="h-14 flex-[1.4] bg-[#168b91] text-base font-semibold hover:bg-[#12757a]"
-                  disabled={submitting}
-                  onClick={() => void confirmAndPay()}
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="size-5 animate-spin" />
-                      {feePaise > 0 ? "Opening Razorpay…" : "Confirming…"}
-                    </>
-                  ) : feePaise > 0 ? (
-                    <>
-                      <CreditCard className="size-5" />
-                      Pay with Razorpay ({formatInr(feePaise)})
-                    </>
-                  ) : (
-                    "Confirm booking"
-                  )}
-                </Button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {step === 3 && booking ? (
-          <div className="bg-[#fbf8f2] px-5 py-10 sm:px-10 sm:py-14">
-            <div className="mx-auto max-w-xl text-center">
-              <div
-                className="relative mx-auto mb-6 flex size-28 items-center justify-center"
-                aria-hidden
+            {/* STEP 2: REVIEW & SECURE ONLINE PAYMENT */}
+            {step === 2 ? (
+              <section
+                aria-labelledby="step-2-heading"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
               >
-                <svg
-                  className="absolute inset-0 size-full -rotate-90"
-                  viewBox="0 0 100 100"
-                  role="presentation"
-                >
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="rgba(22, 163, 74, 0.15)"
-                    strokeWidth="8"
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                      Step 2 of 3
+                    </span>
+                    <h2
+                      id="step-2-heading"
+                      className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary"
+                    >
+                      Review &amp; Secure Online Payment
+                    </h2>
+                    <p className="text-[13px] leading-5 text-on-surface-muted">
+                      {feePaise > 0
+                        ? "Online payment via Razorpay is required to confirm your consultation slot."
+                        : "Please verify your details below and confirm your appointment."}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-soft-mint px-3 py-1.5 text-[12px] font-semibold text-primary">
+                    <ShieldCheck
+                      className="h-4 w-4 text-secondary"
+                      aria-hidden="true"
+                    />
+                    <span>256-Bit SSL Encrypted</span>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-warm-cream p-5">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                      Doctor &amp; Schedule
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-soft-mint">
+                        {doctor.photoUrl ? (
+                          <Image
+                            src={doctor.photoUrl}
+                            alt={displayName}
+                            fill
+                            className="object-cover object-top"
+                            sizes="56px"
+                          />
+                        ) : null}
+                      </div>
+                      <div>
+                        <p className="font-display text-[17px] font-semibold text-primary">
+                          {displayName}
+                        </p>
+                        <p className="text-[13px] text-on-surface-muted">
+                          {doctor.specializations.join(" · ")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] text-on-surface-muted">
+                          When
+                        </span>
+                        <span className="text-right text-[12px] font-semibold tabular-nums text-on-surface">
+                          {slot ? formatWhen(slot.startsAt, slot.endsAt) : "—"}
+                        </span>
+                      </div>
+                      {problem.trim() ? (
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[13px] text-on-surface-muted">
+                            Reason
+                          </span>
+                          <span className="max-w-[65%] text-right text-[13px] text-on-surface">
+                            {problem.trim()}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-warm-cream p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                        Patient Details
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="text-[12px] font-semibold text-secondary underline hover:text-primary"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] text-on-surface-muted">
+                          Name
+                        </span>
+                        <span className="text-[12px] font-semibold text-on-surface">
+                          {patientName.trim()}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] text-on-surface-muted">
+                          Email
+                        </span>
+                        <span className="truncate text-[13px] text-on-surface">
+                          {email.trim()}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] text-on-surface-muted">
+                          Mobile
+                        </span>
+                        <span className="text-[12px] font-semibold tabular-nums text-on-surface">
+                          {PHONE_COUNTRY_CODE} {phoneDigitsOnly(phone)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[13px] text-on-surface-muted">
+                          Report
+                        </span>
+                        <span className="truncate text-[13px] text-on-surface">
+                          {medicalHistoryFileName || "No file attached"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-warm-cream p-5">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                    Fee Breakdown
+                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[15px] text-on-surface-muted">
+                      Consultation Fee
+                    </span>
+                    <span className="text-[15px] text-on-surface">
+                      {formatInr(booking?.feeSnapshotPaise ?? feePaise)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border pt-3">
+                    <span className="font-display text-[17px] font-semibold text-primary">
+                      Final Payable Amount
+                    </span>
+                    <span className="font-display text-[20px] font-semibold text-primary">
+                      {formatInr(booking?.feeSnapshotPaise ?? feePaise)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 rounded-lg border border-border bg-soft-mint p-3.5">
+                  <Lock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
                   />
-                  <circle
-                    className="booking-success-progress-ring"
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="none"
-                    stroke="#16a34a"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                <BookingSuccessPercent />
-
-                <span
-                  className="booking-success-check absolute z-10 flex size-16 items-center justify-center rounded-full text-white"
-                  style={{
-                    backgroundColor: "#16a34a",
-                    boxShadow: "0 10px 24px rgba(22, 163, 74, 0.35)",
-                  }}
-                >
-                  <CheckCircle2 className="size-9 text-white" aria-hidden />
-                </span>
-              </div>
-
-              <p className="text-sm font-medium" style={{ color: "#15803d" }}>
-                Step 3 · Confirmed
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#1a2330]">
-                Thank you for booking
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#6b7280]">
-                Your appointment request is received
-                {booking.requiresPayment ? " and payment is confirmed" : ""}.
-                The clinic will review and accept it shortly. A confirmation
-                email will follow once accepted.
-              </p>
-
-              <div className="mt-8 overflow-hidden rounded-2xl border border-[#e4ddd0] bg-white text-left shadow-sm">
-                <div className="border-b border-[#efe9dd] bg-[#f8f5ee] px-5 py-3">
-                  <p className="text-xs font-semibold tracking-wide text-[#6b7280] uppercase">
-                    Booking summary
-                  </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#1a2330]">
-                    {booking.bookingReference}
+                  <p className="text-[13px] text-on-soft-mint">
+                    {feePaise > 0
+                      ? "Clicking Pay Now opens Razorpay secure checkout (UPI, Cards, Net Banking, Wallets). Your appointment is confirmed after payment verification."
+                      : "Your appointment request will be sent directly to the clinic desk for confirmation."}
                   </p>
                 </div>
-                <ul className="divide-y divide-[#efe9dd]">
-                  <li className="flex items-start gap-3 px-5 py-4">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#d9ecee] text-[#168b91]">
-                      <Stethoscope className="size-4" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-xs text-[#6b7280]">Doctor</p>
-                      <p className="font-semibold text-[#1a2330]">
-                        {booking.doctorName}
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex items-start gap-3 px-5 py-4">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#d9ecee] text-[#168b91]">
-                      <CalendarDays className="size-4" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-xs text-[#6b7280]">When</p>
-                      <p className="font-semibold text-[#1a2330]">
-                        {formatWhen(
-                          slot?.startsAt ?? booking.startsAt,
-                          slot?.endsAt ?? booking.endsAt,
-                        )}
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex items-start gap-3 px-5 py-4">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#d9ecee] text-[#168b91]">
-                      <CreditCard className="size-4" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-xs text-[#6b7280]">Fee</p>
-                      <p className="text-lg font-bold text-[#1a2330]">
-                        {formatInr(booking.feeSnapshotPaise)}
-                      </p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
 
-              <Button
-                asChild
-                size="lg"
-                className="mt-8 h-12 w-full bg-[#168b91] text-base hover:bg-[#12757a] sm:w-auto sm:min-w-56"
+                <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => setStep(1)}
+                    className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream disabled:opacity-50"
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    <span>Edit Details</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void confirmAndPay()}
+                    className="inline-flex items-center justify-center gap-2 rounded bg-primary px-8 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {feePaise > 0 ? "Opening Razorpay…" : "Confirming…"}
+                        </span>
+                      </>
+                    ) : feePaise > 0 ? (
+                      <>
+                        <Lock className="h-4 w-4" aria-hidden="true" />
+                        <span>Pay Now ({formatInr(feePaise)})</span>
+                      </>
+                    ) : (
+                      <span>Confirm Booking</span>
+                    )}
+                  </button>
+                </div>
+              </section>
+            ) : null}
+
+            {/* STEP 3: APPOINTMENT CONFIRMATION */}
+            {step === 3 && booking ? (
+              <section
+                aria-labelledby="step-3-heading"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
               >
-                <Link href="/">Go to home page</Link>
-              </Button>
-            </div>
+                <div className="flex flex-col justify-between gap-4 rounded-xl border border-secondary bg-soft-mint p-6 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                      <BadgeCheck className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div className="flex flex-col gap-1">
+                      <span className="inline-block self-start rounded-sm border border-secondary bg-surface px-2.5 py-0.5 text-[12px] font-semibold uppercase text-primary">
+                        Confirmed{booking.requiresPayment ? " · Payment Verified" : ""}
+                      </span>
+                      <h2
+                        id="step-3-heading"
+                        className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary"
+                      >
+                        Appointment Confirmed
+                      </h2>
+                      <p className="text-[13px] leading-5 text-on-soft-mint">
+                        Your appointment request has been received
+                        {booking.requiresPayment
+                          ? " and payment is verified"
+                          : ""}
+                        . A confirmation email will follow shortly.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-col sm:items-end">
+                    <span className="text-[12px] font-semibold uppercase text-on-soft-mint">
+                      Booking Reference
+                    </span>
+                    <span className="font-display text-[20px] font-semibold tabular-nums text-primary">
+                      {booking.bookingReference}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1 rounded-xl border border-border bg-warm-cream p-4">
+                    <span className="text-[12px] font-semibold uppercase text-on-surface-muted">
+                      Doctor Information
+                    </span>
+                    <span className="font-display text-[17px] font-semibold text-primary">
+                      {booking.doctorName}
+                    </span>
+                    <span className="text-[13px] text-on-surface-muted">
+                      {doctor.specializations.join(" · ")}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1 rounded-xl border border-border bg-warm-cream p-4">
+                    <span className="text-[12px] font-semibold uppercase text-on-surface-muted">
+                      Appointment Date &amp; Time
+                    </span>
+                    <span className="font-display text-[17px] font-semibold tabular-nums text-primary">
+                      {formatWhen(
+                        slot?.startsAt ?? booking.startsAt,
+                        slot?.endsAt ?? booking.endsAt,
+                      )}
+                    </span>
+                    <span className="text-[13px] text-on-surface-muted">
+                      {clinicLocation}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1 rounded-xl border border-border bg-warm-cream p-4">
+                    <span className="text-[12px] font-semibold uppercase text-on-surface-muted">
+                      Patient Details
+                    </span>
+                    <span className="font-display text-[17px] font-semibold text-primary">
+                      {patientName.trim()}
+                    </span>
+                    <span className="text-[13px] tabular-nums text-on-surface-muted">
+                      {PHONE_COUNTRY_CODE} {phoneDigitsOnly(phone)}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1 rounded-xl border border-border bg-warm-cream p-4">
+                    <span className="text-[12px] font-semibold uppercase text-on-surface-muted">
+                      Consultation Fee
+                    </span>
+                    <span className="font-display text-[17px] font-semibold text-primary">
+                      {formatInr(booking.feeSnapshotPaise)}
+                    </span>
+                    <span className="text-[13px] text-on-surface-muted">
+                      {booking.requiresPayment ? "Paid Online" : "Pay at Clinic"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <Link
+                    href={doctorHref}
+                    className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+                  >
+                    Back to Doctor Profile
+                  </Link>
+                  <Link
+                    href="/"
+                    className="inline-flex items-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+                  >
+                    Go to Home Page
+                  </Link>
+                </div>
+              </section>
+            ) : null}
           </div>
-        ) : null}
-      </div>
-    </div>
+        </div>
+      </section>
+    </main>
   );
 }

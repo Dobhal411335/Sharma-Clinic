@@ -21,9 +21,9 @@ import { cn } from "@/lib/utils";
 import type { GalleryItem } from "@/types/gallery";
 
 const TEXT_CARD_TONES = [
-  "bg-[#d7dde4] text-foreground",
-  "bg-[#e8e0d4] text-foreground",
-  "bg-[#dde6df] text-foreground",
+  "bg-soft-mint text-on-soft-mint border border-border",
+  "bg-warm-cream text-on-warm-cream border border-border",
+  "bg-surface text-on-surface border border-border",
 ] as const;
 
 function optionalHref(url: string | undefined): string {
@@ -260,34 +260,39 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <section
-      className="container-page section-space"
+      className="bg-warm-cream py-16 lg:py-20"
       aria-labelledby="gallery-heading"
     >
-      <div className="">
-        <h2
-          id="gallery-heading"
-          className="font-sans text-4xl font-semibold tracking-tight"
-        >
-          #Lookbook Gallery
-        </h2>
-        <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#ef6a24] to-[#f0d8c9]" />
-      </div>
+      <div className="mx-auto max-w-[1240px] px-6">
+        <div>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+            CLINIC GALLERY
+          </span>
+          <h2
+            id="gallery-heading"
+            className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
+          >
+            #Lookbook Gallery
+          </h2>
+          <div className="mt-4 h-1 w-20 rounded-full bg-secondary" />
+        </div>
 
-      <div className="mt-10">
-        <PackedMasonry
-          items={items}
-          columnCount={GALLERY_MOBILE_COLUMNS}
-          className="lg:hidden"
-        />
-        <PackedMasonry
-          items={items}
-          columnCount={GALLERY_DESKTOP_COLUMNS}
-          className="hidden lg:flex"
-        />
-      </div>
+        <div className="mt-10">
+          <PackedMasonry
+            items={items}
+            columnCount={GALLERY_MOBILE_COLUMNS}
+            className="lg:hidden"
+          />
+          <PackedMasonry
+            items={items}
+            columnCount={GALLERY_DESKTOP_COLUMNS}
+            className="hidden lg:flex"
+          />
+        </div>
 
-      <div className="mt-8 flex justify-center">
-        <FullscreenGallery items={items} />
+        <div className="mt-8 flex justify-center">
+          <FullscreenGallery items={items} />
+        </div>
       </div>
     </section>
   );

@@ -1,8 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import {
+  Award,
+  CalendarCheck,
+  ChevronRight,
+  Mail,
+  MapPin,
+  Phone,
+  Stethoscope,
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { HtmlBlock } from "@/features/webpages/utils/html-block";
 import { isFilledText } from "@/features/webpages/utils/is-filled-text";
 import {
@@ -26,15 +33,6 @@ type DoctorDetailsHeroProps = {
   doctor: DoctorProfile;
 };
 
-const QUALIFICATION_CARD_COLORS = [
-  "bg-[#eef4ff] border-[#dce6f7]",
-  "bg-[#fdf2ee] border-[#f3ded6]",
-  "bg-[#f3effb] border-[#e4dcf5]",
-  "bg-[#fff7e6] border-[#f5e8c2]",
-  "bg-[#fceff4] border-[#f3dbe4]",
-  "bg-[#e9f5f9] border-[#d4eaf2]",
-] as const;
-
 export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
   const displayName = formatDoctorDisplayName(doctor.name);
   const givenName = doctorGivenName(doctor.name);
@@ -46,7 +44,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
     [doctor.city, doctor.state].filter(Boolean).join(", ");
   const about = doctor.about.trim();
   const qualificationTitle =
-    doctor.qualificationTitle.trim() || "Qualification";
+    doctor.qualificationTitle.trim() || "Qualifications & Experience";
   const qualificationCards = (doctor.qualificationCards ?? []).filter(
     (card) =>
       card.heading.trim() ||
@@ -56,176 +54,229 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
   const bookingHref = `/book-appointment/${doctorProfileSlug(doctor.name)}`;
 
   return (
-    <section className="bg-background" aria-labelledby="doctor-details-heading">
-      <div className="container-page pb-14 pt-5 sm:pb-16 lg:pb-20">
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.4fr)] lg:gap-8 xl:gap-10">
-          <div className="relative aspect-5/5 overflow-hidden rounded-[28px] bg-muted lg:sticky lg:top-20 lg:self-start">
-            <Image
-              src={doctor.photoUrl}
-              alt={displayName}
-              fill
-              priority
-              className="object-cover object-top"
-              sizes="(max-width: 1024px) 92vw, 38vw"
-            />
-          </div>
+    <>
+      {/* Breadcrumb + Doctor Profile Hero */}
+      <section
+        className="border-b border-border bg-warm-cream py-10 lg:py-14"
+        aria-labelledby="doctor-details-heading"
+      >
+        <div className="mx-auto max-w-[1240px] px-6">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-8 flex items-center gap-2 text-[13px] text-on-surface-muted"
+          >
+            <Link href="/" className="transition-colors hover:text-primary">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link href="/doctors" className="transition-colors hover:text-primary">
+              Doctors
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="font-medium text-primary">{displayName}</span>
+          </nav>
 
-          <div className="flex min-w-0 flex-col gap-5 lg:gap-6 lg:py-1">
-            <div className="rounded-[24px] bg-[#eef2f6] px-6 py-7 sm:px-8 sm:py-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <h1
-                    id="doctor-details-heading"
-                    className="text-3xl font-bold tracking-tight text-secondary sm:text-4xl"
-                  >
-                    {displayName}
-                  </h1>
-                  {specialty.length > 0 ? (
-                    <p className="mt-2 text-base font-medium text-primary sm:text-lg">
-                      {specialty.join(" · ")}
-                    </p>
-                  ) : null}
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left: Framed Doctor Portrait */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-md">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-soft-mint">
+                  <Image
+                    src={doctor.photoUrl}
+                    alt={displayName}
+                    fill
+                    priority
+                    className="object-cover object-top"
+                    sizes="(max-width: 1024px) 92vw, 38vw"
+                  />
                 </div>
-              </div>
-
-              <ul className="mt-7 space-y-3.5">
-                {phone ? (
-                  <li className="flex items-center gap-3 text-sm text-[#4b5563] sm:text-[15px]">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Phone className="size-4" aria-hidden />
-                    </span>
-                    <a
-                      href={`tel:${phone.replace(/\s/g, "")}`}
-                      className="transition-colors hover:text-primary"
-                    >
-                      {phone}
-                    </a>
-                  </li>
-                ) : null}
-                {email ? (
-                  <li className="flex items-center gap-3 text-sm text-[#4b5563] sm:text-[15px]">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Mail className="size-4" aria-hidden />
-                    </span>
-                    <a
-                      href={`mailto:${email}`}
-                      className="truncate transition-colors hover:text-primary"
-                    >
-                      {email}
-                    </a>
-                  </li>
-                ) : null}
-                {location ? (
-                  <li className="flex items-start gap-3 text-sm text-[#4b5563] sm:text-[15px]">
-                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <MapPin className="size-4" aria-hidden />
-                    </span>
-                    <span className="leading-relaxed">{location}</span>
-                  </li>
-                ) : null}
-              </ul>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {canBook ? (
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="default"
-                    className="group h-12 rounded-full bg-red-500 px-6 pr-2 text-md font-semibold shadow-none transition-colors duration-300 ease-out hover:bg-red-600"
-                  >
-                    <Link href={bookingHref}>
-                      Book An Appointment
-                      <span className="ml-2 flex size-8 items-center justify-center rounded-full bg-white text-destructive">
-                        <ArrowRight
-                          className="size-6 transition-transform duration-300 ease-out group-hover:-rotate-45"
-                          aria-hidden
-                        />
-                      </span>
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant="destructive"
-                    disabled
-                    className="h-12 rounded-full px-6 pr-2 text-sm font-semibold shadow-none"
-                  >
-                    Book An Appointment
-                    <span className="ml-2 flex size-8 items-center justify-center rounded-full bg-white text-destructive">
-                      <ArrowRight className="size-4" aria-hidden />
-                    </span>
-                  </Button>
-                )}
               </div>
             </div>
 
-            {isFilledText(about) || qualificationCards.length > 0 ? (
-              <div className="grid gap-5 lg:gap-6">
-                {isFilledText(about) ? (
-                  <article className="rounded-[24px] bg-[#f6ebe7] px-6 py-7 sm:px-7 sm:py-8">
-                    <h2 className="text-xl font-bold tracking-tight text-secondary sm:text-2xl">
-                      About {givenName}
-                    </h2>
-                    <HtmlBlock
-                      html={about}
-                      className="mt-4 text-sm leading-7 text-[#5b6470] sm:text-[15px]"
-                    />
-                  </article>
-                ) : null}
+            {/* Right: Key Profile Details */}
+            <div className="flex flex-col items-start gap-5 lg:col-span-7">
+              {specialty.length > 0 ? (
+                <span className="rounded-sm bg-soft-mint px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                  {specialty[0]}
+                </span>
+              ) : null}
 
-                {qualificationCards.length > 0 ? (
-                  <article className="rounded-[24px] bg-[#e7f2ed] px-6 py-7 sm:px-7 sm:py-8">
-                    <h2 className="text-xl font-bold tracking-tight text-secondary sm:text-2xl">
-                      {qualificationTitle}
-                    </h2>
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                      {qualificationCards.map((card, index) => {
-                        const colorClasses =
-                          QUALIFICATION_CARD_COLORS[
-                            index % QUALIFICATION_CARD_COLORS.length
-                          ];
+              <h1
+                id="doctor-details-heading"
+                className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.5px] text-primary sm:text-[48px] sm:leading-[56px] sm:tracking-[-1px]"
+              >
+                {displayName}
+              </h1>
 
-                        return (
-                          <div
-                            key={card.id}
-                            className={`rounded-2xl border p-5 ${colorClasses}`}
-                          >
-                            {card.heading.trim() ? (
-                              <h3 className="text-base font-semibold text-secondary">
-                                {card.heading.trim()}
-                              </h3>
-                            ) : null}
-                            <div
-                              className={
-                                card.heading.trim()
-                                  ? "mt-2 space-y-3"
-                                  : "space-y-3"
-                              }
-                            >
-                              {card.descriptions
-                                .filter((description) =>
-                                  isFilledText(description),
-                                )
-                                .map((description, descriptionIndex) => (
-                                  <HtmlBlock
-                                    key={`${card.id}-${descriptionIndex}`}
-                                    html={description}
-                                    className="text-sm font-medium leading-relaxed text-[#5b6470]"
-                                  />
-                                ))}
-                            </div>
-                          </div>
-                        );
-                      })}
+              {/* 2x2 Key Information Card */}
+              <div className="grid w-full grid-cols-1 gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2">
+                {specialty.length > 0 ? (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft-mint text-primary">
+                      <Stethoscope className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                        Specialisation
+                      </p>
+                      <p className="mt-0.5 text-[15px] leading-6 text-on-surface">
+                        {specialty.join(" · ")}
+                      </p>
                     </div>
-                  </article>
+                  </div>
                 ) : null}
+
+                {phone ? (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft-mint text-primary">
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                        Clinic Appointment Desk
+                      </p>
+                      <a
+                        href={`tel:${phone.replace(/\s/g, "")}`}
+                        className="mt-0.5 inline-block text-[15px] tabular-nums text-primary transition-colors hover:text-secondary"
+                      >
+                        {phone}
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
+
+                {email ? (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft-mint text-primary">
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                        Email
+                      </p>
+                      <a
+                        href={`mailto:${email}`}
+                        className="mt-0.5 block truncate text-[15px] text-primary transition-colors hover:text-secondary"
+                      >
+                        {email}
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
+
+                {location ? (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft-mint text-primary">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-on-surface-muted">
+                        Clinic Location
+                      </p>
+                      <p className="mt-0.5 text-[15px] leading-6 text-on-surface">
+                        {location}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Action Buttons -> Direct link to Appointment Page */}
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                {canBook ? (
+                  <Link
+                    href={bookingHref}
+                    className="inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Book Appointment</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded bg-primary/50 px-6 py-3 text-[14px] font-semibold text-on-primary"
+                  >
+                    <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>Book Appointment</span>
+                  </button>
+                )}
+
+                {phone ? (
+                  <a
+                    href={`tel:${phone.replace(/\s/g, "")}`}
+                    className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    <span>Call Clinic</span>
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About the Doctor + Qualifications */}
+      {isFilledText(about) || qualificationCards.length > 0 ? (
+        <section className="border-b border-border bg-surface py-14 lg:py-16">
+          <div className="mx-auto flex max-w-[1240px] flex-col gap-10 px-6">
+            {isFilledText(about) ? (
+              <div className="flex flex-col gap-4">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
+                  ABOUT THE DOCTOR
+                </span>
+                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]">
+                  About {givenName}
+                </h2>
+                <HtmlBlock
+                  html={about}
+                  className="max-w-prose text-[16px] leading-7 text-on-surface-muted"
+                />
+              </div>
+            ) : null}
+
+            {qualificationCards.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                <h2 className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary">
+                  {qualificationTitle}
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {qualificationCards.map((card) => (
+                    <div
+                      key={card.id}
+                      className="flex flex-col gap-2 rounded-lg border border-border bg-warm-cream p-5"
+                    >
+                      {card.heading.trim() ? (
+                        <div className="flex items-center gap-2.5 text-primary">
+                          <Award
+                            className="h-4 w-4 shrink-0 text-secondary"
+                            aria-hidden="true"
+                          />
+                          <h3 className="font-display text-[17px] font-semibold">
+                            {card.heading.trim()}
+                          </h3>
+                        </div>
+                      ) : null}
+                      <div className="space-y-2">
+                        {card.descriptions
+                          .filter((description) => isFilledText(description))
+                          .map((description, descriptionIndex) => (
+                            <HtmlBlock
+                              key={`${card.id}-${descriptionIndex}`}
+                              html={description}
+                              className="text-[13px] leading-5 text-on-surface-muted"
+                            />
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : null}
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
+      ) : null}
+    </>
   );
 }

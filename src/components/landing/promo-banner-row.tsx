@@ -19,28 +19,28 @@ type PromoBannerRowProps = {
 
 const PROMO_TONES = [
   {
-    card: "bg-[#e8f4f0]",
-    accent: "bg-[#cfe6df]",
-    eyebrow: "text-[#006f70]",
-    button: "bg-[#007d7d] text-white hover:bg-[#006666]",
+    card: "bg-soft-mint border border-border",
+    accent: "bg-primary/10",
+    eyebrow: "text-secondary",
+    button: "bg-primary text-on-primary hover:bg-secondary",
   },
   {
-    card: "bg-[#eaf1fb]",
-    accent: "bg-[#d4e0f0]",
-    eyebrow: "text-[#355d88]",
-    button: "bg-[#466987] text-white hover:bg-[#375674]",
+    card: "bg-warm-cream border border-border",
+    accent: "bg-soft-mint",
+    eyebrow: "text-secondary",
+    button: "bg-primary text-on-primary hover:bg-secondary",
   },
   {
-    card: "bg-[#f1f0ed]",
-    accent: "bg-[#e2e1dc]",
-    eyebrow: "text-[#6d6b63]",
-    button: "bg-white text-[#1d2529] shadow-sm hover:bg-white/80",
+    card: "bg-surface border border-border",
+    accent: "bg-warm-cream",
+    eyebrow: "text-secondary",
+    button: "bg-primary text-on-primary hover:bg-secondary",
   },
   {
-    card: "bg-[#f8eee8]",
-    accent: "bg-[#eed8cc]",
-    eyebrow: "text-[#a05f43]",
-    button: "bg-[#a9684d] text-white hover:bg-[#8f543d]",
+    card: "bg-soft-mint border border-border",
+    accent: "bg-surface",
+    eyebrow: "text-primary",
+    button: "bg-secondary text-on-secondary hover:bg-primary",
   },
 ] as const;
 

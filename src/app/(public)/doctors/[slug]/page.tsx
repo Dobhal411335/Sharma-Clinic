@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DoctorDetailsHero } from "@/components/doctors/doctor-details-hero";
 import { DoctorWeekScheduleSection } from "@/components/doctors/doctor-week-schedule";
+import { OtherDoctorsSection } from "@/components/doctors/other-doctors-section";
 import { pageSeo } from "@/data/site";
 import { buildDoctorWeekSchedule } from "@/features/doctors/doctor-availability.service";
 import {
@@ -55,13 +55,17 @@ export default async function DoctorDetailsPage({
   params,
 }: DoctorDetailsPageProps) {
   const { slug } = await params;
-  const doctor = await getDoctorBySlug(slug);
+  const [doctor, allDoctors] = await Promise.all([
+    getDoctorBySlug(slug),
+    getDoctorProfiles(),
+  ]);
 
   if (!doctor) {
     notFound();
   }
 
-  const displayName = formatDoctorDisplayName(doctor.name);
+  const otherDoctors = allDoctors.filter((item) => item.id !== doctor.id);
+
   const weekSchedule =
     doctor.staffDoctorId
       ? await buildDoctorWeekSchedule({
@@ -73,25 +77,13 @@ export default async function DoctorDetailsPage({
 
   return (
     <div className="bg-background">
-      <div className="container-page pt-8 sm:pt-10">
-        <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-foreground">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/doctors" className="hover:text-foreground">
-            Doctors
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">{displayName}</span>
-        </nav>
-      </div>
-
       <DoctorDetailsHero doctor={doctor} />
 
       {weekSchedule ? (
         <DoctorWeekScheduleSection doctor={doctor} schedule={weekSchedule} />
       ) : null}
+
+      <OtherDoctorsSection doctors={otherDoctors} />
     </div>
   );
 }
