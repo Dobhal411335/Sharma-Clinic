@@ -801,32 +801,32 @@
 ========================================= */
 
 .admin-shell {
-  --sidebar: #167d91;
-  --sidebar-foreground: #eaf1f7;
-  --sidebar-primary: #167d91;
+  --sidebar: #173f38;
+  --sidebar-foreground: #e7f2ed;
+  --sidebar-primary: #173f38;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgb(255 255 255 / 12%);
+  --sidebar-accent: rgb(231 242 237 / 14%);
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 16%);
-  --sidebar-ring: #6cd0df;
-  --background: #f4f7f8;
-  --muted: #e8eef2;
+  --sidebar-border: rgb(231 242 237 / 18%);
+  --sidebar-ring: #237c70;
+  --background: #f8f6ef;
+  --muted: #e7f2ed;
 }
 
 .admin-shell [data-sidebar="menu-button"][data-active="true"],
 .admin-shell [data-sidebar="menu-sub-button"][data-active="true"] {
   background-color: #ffffff;
-  color: #000000;
+  color: #173f38;
 }
 
 .admin-shell [data-sidebar="menu-button"][data-active="true"] span,
 .admin-shell [data-sidebar="menu-sub-button"][data-active="true"] span,
 .admin-shell [data-sidebar="menu-button"][data-active="true"] svg,
 .admin-shell [data-sidebar="menu-sub-button"][data-active="true"] svg {
-  color: #000000;
+  color: #173f38;
 }
 
-/* Expand chevron sits beside the button; match active white pill with black icon. */
+/* Expand chevron sits beside the button; match active white pill with forest-green icon. */
 .admin-shell
   [data-sidebar="menu-button"][data-active="true"]
   ~ [data-sidebar="menu-action"],
@@ -834,7 +834,7 @@
   [data-sidebar="menu-button"][data-active="true"]
   ~ [data-sidebar="menu-action"]
   svg {
-  color: #000000;
+  color: #173f38;
 }
 
 .admin-shell .admin-accordion {

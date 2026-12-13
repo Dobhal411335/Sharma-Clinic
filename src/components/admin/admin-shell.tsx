@@ -48,15 +48,15 @@ export function AdminShell({
       style={{ "--sidebar-width": "17.5rem" } as React.CSSProperties}
     >
       <AdminSidebar email={email} signOut={signOut} />
-      <SidebarInset className="bg-[#f3f6f8]">
+      <SidebarInset className="bg-warm-cream">
         <header className="px-4 pt-5 md:px-6">
           <div className="mb-3 flex items-center gap-2">
             <SidebarTrigger className="md:hidden" />
             <Breadcrumb>
-              <BreadcrumbList className="text-sm text-[#667085]">
+              <BreadcrumbList className="font-body text-sm text-on-surface-muted">
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
-                    <Link href="/admin/dashboard">{brandName}</Link>
+                    <Link href="/admin/dashboard" className="hover:text-primary">{brandName}</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 {trail.map((item, index) => {
@@ -66,10 +66,10 @@ export function AdminShell({
                       <BreadcrumbSeparator />
                       <BreadcrumbItem>
                         {last ? (
-                          <BreadcrumbPage className="text-[#667085]">{item.title}</BreadcrumbPage>
+                          <BreadcrumbPage className="font-medium text-primary">{item.title}</BreadcrumbPage>
                         ) : item.href ? (
                           <BreadcrumbLink asChild>
-                            <Link href={item.href}>{item.title}</Link>
+                            <Link href={item.href} className="hover:text-primary">{item.title}</Link>
                           </BreadcrumbLink>
                         ) : (
                           <span>{item.title}</span>
@@ -83,11 +83,11 @@ export function AdminShell({
           </div>
           <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0 flex-1">
-              <h1 className="text-[1.75rem] leading-none font-semibold tracking-tight text-[#1a1d21]">
+              <h1 className="font-display text-[1.75rem] leading-none font-bold tracking-tight text-primary">
                 {current?.title ?? "Admin"}
               </h1>
               {current?.description ? (
-                <p className="mt-2 max-w-xl text-sm text-[#667085]">
+                <p className="mt-2 max-w-xl font-body text-sm text-on-surface-muted">
                   {current.description.endsWith(".")
                     ? current.description
                     : `${current.description}.`}
@@ -100,12 +100,12 @@ export function AdminShell({
                   <DashboardRangeForm />
                 </Suspense>
               ) : null}
-              <div className="flex shrink-0 items-center gap-3 rounded-xl border border-[#e6eaee] bg-white px-3 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+              <div className="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-xs">
                 <div className="min-w-0 text-right">
-                  <p className="max-w-60 truncate text-sm font-medium text-[#1a1d21]">
+                  <p className="max-w-60 truncate font-title text-sm font-semibold text-primary">
                     {displayName}
                   </p>
-                  <p className="text-[10px] font-medium tracking-[0.08em] text-[#98a2b3] uppercase">
+                  <p className="font-label text-[10px] font-semibold tracking-[0.08em] text-secondary uppercase">
                     Admin
                   </p>
                 </div>

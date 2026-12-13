@@ -35,7 +35,7 @@ export default async function Page({
 
   if (!doctorId) {
     return (
-      <div className="rounded-xl border border-[#e7ebef] bg-white p-6 text-sm text-[#667085]">
+      <div className="rounded-xl border border-border bg-surface p-6 font-body text-sm text-on-surface-muted shadow-xs">
         Your account is not linked to a doctor profile yet. Contact the clinic admin.
       </div>
     );

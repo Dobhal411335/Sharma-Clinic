@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { parseDashboardRange } from "@/features/reports/dashboard-range";
 
 const fieldClass =
-  "h-9 w-[9.25rem] rounded-lg border-[#e6eaee] bg-white px-2.5 text-sm text-[#1a1d21] shadow-xs";
+  "h-9 w-[9.25rem] rounded border-border bg-surface px-2.5 text-sm text-primary shadow-xs";
 
 export function DashboardRangeForm() {
   const params = useSearchParams();
@@ -23,7 +23,7 @@ export function DashboardRangeForm() {
       method="get"
       className="flex flex-wrap items-center gap-2"
     >
-      <label htmlFor="dashboard-from" className="text-sm text-[#667085]">
+      <label htmlFor="dashboard-from" className="font-body text-sm text-on-surface-muted">
         From
       </label>
       <Input
@@ -34,7 +34,7 @@ export function DashboardRangeForm() {
         required
         className={fieldClass}
       />
-      <label htmlFor="dashboard-to" className="text-sm text-[#667085]">
+      <label htmlFor="dashboard-to" className="font-body text-sm text-on-surface-muted">
         To
       </label>
       <Input
@@ -47,8 +47,7 @@ export function DashboardRangeForm() {
       />
       <Button
         type="submit"
-        variant="outline"
-        className="h-9 rounded-lg border-[#e6eaee] bg-white px-3 text-[#1a1d21] shadow-xs hover:bg-[#f7f8f9]"
+        className="h-9 rounded bg-primary px-3.5 font-label text-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-secondary"
       >
         <RefreshCw className="size-4" strokeWidth={1.5} />
         Refresh

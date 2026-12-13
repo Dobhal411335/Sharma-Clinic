@@ -156,13 +156,13 @@ export function SiteHeader() {
               aria-label={brandName}
             >
               {logoUrl ? (
-                <span className="relative block h-11 w-[150px] sm:h-12 sm:w-[175px]">
+                <span className="relative block h-11 w-[150px] sm:h-12 sm:w-[200px]">
                   <Image
                     src={logoUrl}
                     alt={brandName}
                     fill
                     className="object-contain object-left"
-                    sizes="160px"
+                    sizes="250px"
                     preload
                   />
                 </span>

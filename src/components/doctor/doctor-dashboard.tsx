@@ -27,7 +27,7 @@ const APPOINTMENT_LABELS: Record<AppointmentStatus, string> = {
 };
 
 const cardClass =
-  "block rounded-xl bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-[#e7ebef] transition-colors hover:bg-[#fbfcfd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287f79]";
+  "block rounded-xl border border-border bg-surface p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary";
 
 function MetricCard({
   href,
@@ -45,16 +45,16 @@ function MetricCard({
   return (
     <Link href={href} className={cardClass}>
       <div className="flex items-start justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-[#1a1d21]">
+        <p className="flex items-center gap-1.5 font-title text-sm font-medium text-primary">
           {label}
-          <ArrowUpRight aria-hidden className="size-3.5 text-[#98a2b3]" strokeWidth={1.5} />
+          <ArrowUpRight aria-hidden className="size-3.5 text-on-surface-muted" strokeWidth={1.5} />
         </p>
-        <span className="text-[#287f79]">{icon}</span>
+        <span className="flex size-8 items-center justify-center rounded-lg bg-soft-mint text-secondary">{icon}</span>
       </div>
-      <p className="mt-4 text-[1.75rem] leading-none font-semibold text-[#1a1d21] tabular-nums">
+      <p className="mt-4 font-display text-[1.75rem] leading-none font-bold text-primary tabular-nums">
         {value}
       </p>
-      <p className="mt-2 text-sm text-[#667085]">{hint}</p>
+      <p className="mt-2 font-body text-sm text-on-surface-muted">{hint}</p>
     </Link>
   );
 }
@@ -69,9 +69,9 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="min-h-44 rounded-xl bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-[#e7ebef]">
-      <h2 className="text-base font-semibold text-[#1a1d21]">{title}</h2>
-      <p className="mt-1 text-sm text-[#667085]">{hint}</p>
+    <section className="min-h-44 rounded-xl border border-border bg-surface p-5 shadow-xs">
+      <h2 className="font-title text-base font-semibold text-primary">{title}</h2>
+      <p className="mt-1 font-body text-sm text-on-surface-muted">{hint}</p>
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -149,7 +149,7 @@ export function DoctorDashboard({ summary }: { summary: DoctorDashboardSummary }
       <section className="grid gap-4 lg:grid-cols-1">
         <Panel title="Appointments by status" hint="Booked in this range">
           {appointmentTotal === 0 ? (
-            <p className="text-sm text-[#667085]">No appointments in this range</p>
+            <p className="font-body text-sm text-on-surface-muted">No appointments in this range</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {appointmentRows.map((row) => {
@@ -158,12 +158,12 @@ export function DoctorDashboard({ summary }: { summary: DoctorDashboardSummary }
                 return (
                   <li key={row.label}>
                     <div className="mb-1 flex items-center justify-between text-sm">
-                      <span className="text-[#1a1d21]">{row.label}</span>
-                      <span className="font-medium text-[#1a1d21] tabular-nums">{row.count}</span>
+                      <span className="font-body text-on-surface">{row.label}</span>
+                      <span className="font-semibold text-primary tabular-nums">{row.count}</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-sm bg-[#e8eef2]">
+                    <div className="h-2 overflow-hidden rounded-sm bg-soft-mint">
                       <div
-                        className={accent ? "h-full bg-[#287f79]" : "h-full bg-[#c5ced6]"}
+                        className={accent ? "h-full bg-primary" : "h-full bg-secondary/55"}
                         style={{ width: `${width}%` }}
                       />
                     </div>

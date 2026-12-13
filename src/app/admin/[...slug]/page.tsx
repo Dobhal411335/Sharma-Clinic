@@ -19,8 +19,8 @@ export default async function AdminPlaceholderPage({ params }: AdminPlaceholderP
   if (!item?.href) notFound();
 
   return (
-    <section className="rounded-xl bg-white p-6 ring-1 ring-[#e4e7eb]">
-      <p className="text-sm text-[#626a73]">
+    <section className="rounded-xl border border-border bg-surface p-6 shadow-xs">
+      <p className="font-body text-sm text-on-surface-muted">
         This screen is ready for a page from the other project.
       </p>
     </section>

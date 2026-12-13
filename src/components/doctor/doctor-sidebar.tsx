@@ -53,8 +53,8 @@ export function DoctorSidebar({
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
-        <p className="text-xs text-white/70">Doctor</p>
-        <p className="mt-1 text-base leading-snug font-medium text-white">{brandName}</p>
+        <p className="font-label text-xs font-semibold tracking-wider text-soft-mint/80 uppercase">Doctor</p>
+        <p className="mt-1 font-title text-base leading-snug font-semibold text-on-primary">{brandName}</p>
       </SidebarHeader>
       <SidebarContent className="overflow-hidden">
         <ScrollArea className="h-full">
@@ -70,11 +70,11 @@ export function DoctorSidebar({
                         pathname.startsWith(`${item.href}/`))
                     }
                     tooltip={item.title}
-                    className="data-[active=true]:bg-white data-[active=true]:text-black data-[active=true]:hover:bg-white data-[active=true]:hover:text-black"
+                    className="data-[active=true]:bg-surface data-[active=true]:text-primary data-[active=true]:hover:bg-surface data-[active=true]:hover:text-primary"
                   >
                     <Link href={item.href}>
                       <NavIcon name={item.icon} />
-                      <span className="font-serif text-base">{item.title}</span>
+                      <span className="font-label text-sm font-medium">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -84,7 +84,7 @@ export function DoctorSidebar({
         </ScrollArea>
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
-        {email ? <p className="truncate px-2 text-xs text-white">{email}</p> : null}
+        {email ? <p className="truncate px-2 font-body text-xs text-soft-mint">{email}</p> : null}
         {signOut}
       </SidebarFooter>
     </Sidebar>

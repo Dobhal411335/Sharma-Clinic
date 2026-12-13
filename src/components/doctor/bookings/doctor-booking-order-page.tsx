@@ -94,8 +94,8 @@ function DetailRow({
 }) {
   return (
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 text-sm sm:grid-cols-[10rem_minmax(0,1fr)]">
-      <dt className="text-[#626a73]">{label}</dt>
-      <dd className="min-w-0 break-words font-medium text-[#1f2937]">{value}</dd>
+      <dt className="text-on-surface-muted">{label}</dt>
+      <dd className="min-w-0 break-words font-medium text-primary">{value}</dd>
     </div>
   );
 }
@@ -108,8 +108,8 @@ function DetailSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-[#e8ecf0] bg-[#fafbfc] p-4">
-      <h3 className="mb-3 text-xs font-semibold tracking-wide text-[#626a73] uppercase">
+    <section className="rounded-xl border border-border bg-warm-cream p-4">
+      <h3 className="mb-3 text-xs font-semibold tracking-wide text-on-surface-muted uppercase">
         {title}
       </h3>
       <dl className="space-y-2.5">{children}</dl>
@@ -410,19 +410,19 @@ export function DoctorBookingOrderPage({
         {cards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl bg-white px-4 py-3 ring-1 ring-[#e4e7eb]"
+            className="rounded-xl bg-white px-4 py-3 ring-1 ring-border"
           >
-            <p className="text-xs font-medium uppercase tracking-wide text-[#626a73]">
+            <p className="text-xs font-medium uppercase tracking-wide text-on-surface-muted">
               {card.label}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-[#1f2937]">
+            <p className="mt-1 text-2xl font-semibold text-primary">
               {card.value}
             </p>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 ring-1 ring-[#e4e7eb]">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 ring-1 ring-border">
         <div className="space-y-1.5">
           <Label htmlFor="doctor-booking-date">Date</Label>
           <div className="flex items-center gap-2">
@@ -485,9 +485,9 @@ export function DoctorBookingOrderPage({
         </Alert>
       ) : null}
 
-      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#e4e7eb]">
+      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-border">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-[#eef0f2] bg-[#fafbfc] text-xs uppercase tracking-wide text-[#626a73]">
+          <thead className="border-b border-border bg-warm-cream text-xs uppercase tracking-wide text-on-surface-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Patient</th>
               <th className="px-4 py-3 font-medium">Slot</th>
@@ -500,24 +500,24 @@ export function DoctorBookingOrderPage({
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#626a73]">
+                <td colSpan={6} className="px-4 py-8 text-center text-on-surface-muted">
                   Loading bookings…
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#626a73]">
+                <td colSpan={6} className="px-4 py-8 text-center text-on-surface-muted">
                   No bookings for these filters.
                 </td>
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} className="border-b border-[#f1f3f5] last:border-0">
+                <tr key={item.id} className="border-b border-border last:border-0">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-[#1f2937]">
+                    <div className="font-medium text-primary">
                       {item.patientName}
                     </div>
-                    <div className="text-xs text-[#626a73]">
+                    <div className="text-xs text-on-surface-muted">
                       {item.patientEmail}
                       {item.patientPhone ? ` · ${item.patientPhone}` : ""}
                     </div>
@@ -616,7 +616,7 @@ export function DoctorBookingOrderPage({
 
       <div
         ref={loadMoreRef}
-        className="flex flex-col items-center justify-center gap-2 py-2 text-xs text-[#626a73]"
+        className="flex flex-col items-center justify-center gap-2 py-2 text-xs text-on-surface-muted"
       >
         {isLoadingMore ? (
           <span>Loading more bookings…</span>
@@ -641,7 +641,7 @@ export function DoctorBookingOrderPage({
         }}
       >
         <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="border-b border-[#e8ecf0] px-6 py-4 text-left">
+          <DialogHeader className="border-b border-border px-6 py-4 text-left">
             <DialogTitle>Booking details</DialogTitle>
             <DialogDescription>
               {viewItem
@@ -745,7 +745,7 @@ export function DoctorBookingOrderPage({
                           href={viewItem.medicalHistoryImageUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#168b91] underline-offset-2 hover:underline"
+                          className="text-secondary underline-offset-2 hover:underline"
                         >
                           View full image
                         </a>
@@ -753,7 +753,7 @@ export function DoctorBookingOrderPage({
                     />
                   </div>
                 ) : (
-                  <p className="text-sm text-[#626a73]">
+                  <p className="text-sm text-on-surface-muted">
                     No medical history image uploaded.
                   </p>
                 )}
@@ -804,8 +804,8 @@ export function DoctorBookingOrderPage({
                 )}
               </DetailSection>
 
-              <section className="rounded-xl border border-[#e8ecf0] bg-white p-4">
-                <h3 className="mb-3 text-xs font-semibold tracking-wide text-[#626a73] uppercase">
+              <section className="rounded-xl border border-border bg-white p-4">
+                <h3 className="mb-3 text-xs font-semibold tracking-wide text-on-surface-muted uppercase">
                   Action
                 </h3>
                 <div className="space-y-3">
@@ -852,7 +852,7 @@ export function DoctorBookingOrderPage({
             </div>
           ) : null}
 
-          <DialogFooter className="mb-1 border-t border-[#e8ecf0] px-6 py-4 sm:justify-end">
+          <DialogFooter className="mb-1 border-t border-border px-6 py-4 sm:justify-end">
             <Button
               type="button"
               variant="outline"

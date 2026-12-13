@@ -110,11 +110,11 @@ const wrapLabel =
   "h-auto min-h-7 whitespace-normal py-1.5 [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal";
 
 const activeNavClass =
-  "data-[active=true]:bg-white data-[active=true]:text-black data-[active=true]:hover:bg-white data-[active=true]:hover:text-black";
+  "data-[active=true]:bg-surface data-[active=true]:text-primary data-[active=true]:hover:bg-surface data-[active=true]:hover:text-primary";
 
-/** Sibling expand control: white on teal, black when the peer nav button is active. */
+/** Sibling expand control: soft-mint on forest green, primary when the peer nav button is active. */
 const activeMenuActionClass =
-  "text-white hover:text-white peer-data-[active=true]/menu-button:text-black peer-data-[active=true]/menu-button:hover:bg-transparent peer-data-[active=true]/menu-button:hover:text-black";
+  "text-soft-mint hover:text-on-primary peer-data-[active=true]/menu-button:text-primary peer-data-[active=true]/menu-button:hover:bg-transparent peer-data-[active=true]/menu-button:hover:text-primary";
 
 function isNavActive(href: string | undefined, pathname: string): boolean {
   if (!href) return false;
@@ -303,8 +303,8 @@ export function AdminSidebar({
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
-        <p className="text-xs text-white/70">Admin</p>
-        <p className="mt-1 text-base leading-snug font-medium text-white">{brandName}</p>
+        <p className="font-label text-xs font-semibold tracking-wider text-soft-mint/80 uppercase">Admin</p>
+        <p className="mt-1 font-title text-base leading-snug font-semibold text-on-primary">{brandName}</p>
       </SidebarHeader>
       <SidebarContent className="overflow-hidden">
         <ScrollArea className="h-full">
@@ -316,7 +316,7 @@ export function AdminSidebar({
         </ScrollArea>
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
-        {email ? <p className="truncate px-2 text-xs text-white">{email}</p> : null}
+        {email ? <p className="truncate px-2 font-body text-xs text-soft-mint">{email}</p> : null}
         {signOut}
       </SidebarFooter>
     </Sidebar>
