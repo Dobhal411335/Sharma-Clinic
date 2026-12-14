@@ -17,12 +17,14 @@ export const DOCTOR_FILTER_ALL = "__all__";
 const FILTER_CONTROL_CLASS =
   "h-11 min-h-11 rounded border border-border bg-surface px-3.5 py-2.5 text-[15px] text-on-surface shadow-none focus-visible:border-secondary focus-visible:ring-2 focus-visible:ring-primary/20 data-[size=default]:h-11 data-[size=default]:min-h-11";
 
+export type DoctorTimingFilter = "" | "morning" | "afternoon" | "evening";
+
 export type DoctorSearchFilters = {
   name: string;
   speciality: string;
   state: string;
   city: string;
-  location: string;
+  timing: DoctorTimingFilter;
 };
 
 type DoctorsAppointmentBarProps = {
@@ -37,7 +39,7 @@ type DoctorsAppointmentBarProps = {
 };
 
 /**
- * Doctor search bar — name, location, specialization, state, and city filters.
+ * Doctor search bar — name, specialization, timing, state, and city filters.
  * Options come from the doctor profiles currently shown on the page.
  */
 export function DoctorsAppointmentBar({
@@ -50,11 +52,6 @@ export function DoctorsAppointmentBar({
   isSearching,
   selectKey,
 }: DoctorsAppointmentBarProps) {
-  const cityOptions = filters.state
-    ? (facets.citiesByState[filters.state] ?? [])
-    : [];
-  const cityDisabled = !filters.state;
-
   const patch = (partial: Partial<DoctorSearchFilters>) => {
     onFiltersChange({ ...filters, ...partial });
   };
@@ -134,21 +131,40 @@ export function DoctorsAppointmentBar({
                 </Select>
               </div>
 
-              {/* Location Input */}
-              <label className="flex flex-col gap-1.5 md:col-span-3">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
-                  Location / City
-                </span>
-                <input
-                  type="search"
-                  name="doctor-location"
-                  value={filters.location}
-                  onChange={(event) => patch({ location: event.target.value })}
-                  placeholder="City or clinic location..."
-                  autoComplete="off"
-                  className={`${FILTER_CONTROL_CLASS} w-full outline-none placeholder:text-on-surface-muted`}
-                />
-              </label>
+              {/* Select by Timing */}
+              <div className="flex flex-col gap-1.5 md:col-span-3">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                  Select by Timing
+                </p>
+                <Select
+                  key={`timing-${selectKey}`}
+                  value={filters.timing || DOCTOR_FILTER_ALL}
+                  onValueChange={(value) =>
+                    patch({
+                      timing:
+                        value === DOCTOR_FILTER_ALL
+                          ? ""
+                          : (value as Exclude<DoctorTimingFilter, "">),
+                    })
+                  }
+                >
+                  <SelectTrigger
+                    id="doctor-timing"
+                    aria-label="Select by timing"
+                    className={`${FILTER_CONTROL_CLASS} w-full`}
+                  >
+                    <SelectValue placeholder="Morning / Afternoon / Evening" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={DOCTOR_FILTER_ALL}>
+                      Morning / Afternoon / Evening
+                    </SelectItem>
+                    <SelectItem value="morning">Morning</SelectItem>
+                    <SelectItem value="afternoon">Afternoon</SelectItem>
+                    <SelectItem value="evening">Evening</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
               {/* Clear Filters Button */}
               <div className="md:col-span-2">

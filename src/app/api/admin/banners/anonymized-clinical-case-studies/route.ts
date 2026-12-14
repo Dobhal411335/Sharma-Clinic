@@ -1,11 +1,11 @@
 import { collectionHandlers } from "@/features/cms/handlers";
-import { activeOrderPatchSchema, ourServiceBodySchema, parseRecord } from "@/features/cms/parse";
+import { activePatchSchema, galleryBodySchema, parseRecord } from "@/features/cms/parse";
 
 const handlers = collectionHandlers({
-  kind: "our-service",
-  message: "Our services",
-  parse: parseRecord(ourServiceBodySchema),
-  patch: parseRecord(activeOrderPatchSchema),
+  kind: "anonymized-case-studies",
+  message: "Anonymized clinical case studies",
+  parse: parseRecord(galleryBodySchema),
+  patch: parseRecord(activePatchSchema),
 });
 
 export const GET = handlers.GET;

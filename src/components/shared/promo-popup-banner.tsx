@@ -109,6 +109,7 @@ export function PromoPopupBanner({
         {/* Close Button (Upper-Right) */}
         <DialogClose
           aria-label="Close clinic introduction modal"
+          autoFocus
           className="absolute top-4 right-4 z-10 flex size-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-warm-cream text-on-surface transition-colors hover:bg-soft-mint hover:text-primary"
         >
           <X className="size-4" aria-hidden="true" />

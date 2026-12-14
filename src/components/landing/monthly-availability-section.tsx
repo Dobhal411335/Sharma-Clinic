@@ -3,18 +3,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { formatTimeRangeAmPm } from "@/lib/doctor-time";
 import {
   doctorProfileSlug,
   formatDoctorDisplayName,
   type DoctorProfile,
 } from "@/types/doctors";
+import type {
+  DoctorWeekSchedule,
+  DoctorWeekScheduleCell,
+} from "@/types/doctors-availability";
 
 type MonthlyAvailabilitySectionProps = {
   doctors: DoctorProfile[];
   specialities: string[];
+  schedulesByDoctorId?: Record<string, DoctorWeekSchedule>;
 };
+
+type TimePeriod = "morning" | "afternoon" | "evening";
 
 const MONTH_NAMES = [
   "January",
@@ -33,21 +50,178 @@ const MONTH_NAMES = [
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const DEFAULT_MORNING = ["10:30 AM", "11:30 AM"];
-const DEFAULT_AFTERNOON = ["02:00 PM", "03:30 PM"];
-const DEFAULT_EVENING = ["05:30 PM", "06:15 PM"];
+const PERIOD_META: Array<{ key: TimePeriod; label: string }> = [
+  { key: "morning", label: "Morning" },
+  { key: "afternoon", label: "Afternoon" },
+  { key: "evening", label: "Evening" },
+];
 
 function toIsoDate(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+function classifyTimePeriod(startTimeLocal: string): TimePeriod {
+  const hour = Number(startTimeLocal.split(":")[0] ?? 0);
+  if (hour < 12) return "morning";
+  if (hour < 17) return "afternoon";
+  return "evening";
+}
+
+function getDayWindows(
+  schedule: DoctorWeekSchedule | undefined,
+  dateIso: string,
+): DoctorWeekScheduleCell[] {
+  if (!schedule) return [];
+  return schedule.days.find((d) => d.date === dateIso)?.windows ?? [];
+}
+
+function getTotalSlotsLeft(windows: DoctorWeekScheduleCell[]): number {
+  return windows.reduce(
+    (sum, win) => sum + (win.available && win.href ? win.slotsRemaining : 0),
+    0,
+  );
+}
+
+function SlotWindowCard({ win }: { win: DoctorWeekScheduleCell }) {
+  const isAvailable = win.available && Boolean(win.href);
+  const label = formatTimeRangeAmPm(win.startTimeLocal, win.endTimeLocal);
+
+  if (!isAvailable) {
+    return (
+      <div
+        aria-disabled="true"
+        className="flex flex-col justify-between rounded-lg border border-border bg-warm-cream/70 px-3 py-2.5 text-left opacity-65"
+      >
+        <span className="text-[12px] font-semibold tabular-nums text-on-surface-muted">
+          {label}
+        </span>
+        <span className="mt-1 text-[11px] font-medium text-error">
+          Unavailable
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={win.href}
+      className="flex flex-col justify-between rounded-lg border border-border bg-warm-cream px-3 py-2.5 text-left transition-colors hover:border-primary hover:bg-soft-mint"
+    >
+      <span className="text-[12px] font-semibold tabular-nums text-primary">
+        {label}
+      </span>
+      <span className="mt-1 text-[11px] font-semibold text-secondary">
+        {win.slotsRemaining} slot{win.slotsRemaining === 1 ? "" : "s"} left
+      </span>
+    </Link>
+  );
+}
+
+function DoctorTimeColumns({
+  windows,
+  selectedTime,
+}: {
+  windows: DoctorWeekScheduleCell[];
+  selectedTime: "all" | TimePeriod;
+}) {
+  if (windows.length === 0) {
+    return (
+      <p className="rounded-lg border border-border/70 bg-warm-cream/50 px-3 py-2.5 text-[12px] text-on-surface-muted">
+        No consultation slots scheduled for this date.
+      </p>
+    );
+  }
+
+  const periodsToRender =
+    selectedTime === "all"
+      ? PERIOD_META
+      : PERIOD_META.filter((p) => p.key === selectedTime);
+
+  const grouped = {
+    morning: windows.filter(
+      (w) => classifyTimePeriod(w.startTimeLocal) === "morning",
+    ),
+    afternoon: windows.filter(
+      (w) => classifyTimePeriod(w.startTimeLocal) === "afternoon",
+    ),
+    evening: windows.filter(
+      (w) => classifyTimePeriod(w.startTimeLocal) === "evening",
+    ),
+  };
+
+  if (selectedTime !== "all") {
+    const filtered = grouped[selectedTime];
+    if (filtered.length === 0) {
+      return (
+        <p className="rounded-lg border border-border/70 bg-warm-cream/50 px-3 py-2.5 text-[12px] text-on-surface-muted">
+          No {selectedTime} slots available for this date.
+        </p>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+          {periodsToRender[0]?.label}
+        </span>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {filtered.map((win) => (
+            <SlotWindowCard
+              key={`${win.date}-${win.startTimeLocal}-${win.endTimeLocal}`}
+              win={win}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {periodsToRender.map((period) => {
+        const periodWindows = grouped[period.key];
+        return (
+          <div
+            key={period.key}
+            className="flex flex-col gap-2 rounded-lg border border-border/70 bg-surface p-2.5"
+          >
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+              {period.label}
+            </span>
+            {periodWindows.length === 0 ? (
+              <span className="text-[12px] text-on-surface-muted/75">
+                No slots
+              </span>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {periodWindows.map((win) => (
+                  <SlotWindowCard
+                    key={`${win.date}-${win.startTimeLocal}-${win.endTimeLocal}`}
+                    win={win}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function MonthlyAvailabilitySection({
   doctors,
   specialities,
+  schedulesByDoctorId = {},
 }: MonthlyAvailabilitySectionProps) {
   const now = useMemo(() => new Date(), []);
   const todayIso = useMemo(
-    () => toIsoDate(now.getFullYear(), now.getMonth(), now.getDate()),
+    () =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(now),
     [now],
   );
 
@@ -106,11 +280,10 @@ export function MonthlyAvailabilitySection({
     setYear(nextYear);
   };
 
+  const isStickyLeft = filteredDoctors.length > 1;
+
   return (
-    <section
-      id="availability"
-      className="bg-surface py-16 lg:py-20"
-    >
+    <section id="availability" className="bg-surface py-16 lg:py-20">
       <div className="mx-auto flex max-w-[1290px] flex-col gap-8 px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
@@ -136,10 +309,11 @@ export function MonthlyAvailabilitySection({
               role="tab"
               aria-selected={viewMode === "calendar"}
               onClick={() => setViewMode("calendar")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${viewMode === "calendar"
-                ? "bg-primary text-on-primary"
-                : "text-on-surface hover:bg-soft-mint"
-                }`}
+              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
+                viewMode === "calendar"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface hover:bg-soft-mint"
+              }`}
             >
               Calendar View
             </button>
@@ -148,10 +322,11 @@ export function MonthlyAvailabilitySection({
               role="tab"
               aria-selected={viewMode === "doctor"}
               onClick={() => setViewMode("doctor")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${viewMode === "doctor"
-                ? "bg-primary text-on-primary"
-                : "text-on-surface hover:bg-soft-mint"
-                }`}
+              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
+                viewMode === "doctor"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface hover:bg-soft-mint"
+              }`}
             >
               Doctor View
             </button>
@@ -161,28 +336,36 @@ export function MonthlyAvailabilitySection({
         {viewMode === "calendar" ? (
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Monthly Calendar */}
-            <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 shadow-sm lg:col-span-5">
+            <div
+              className={`flex flex-col gap-4 rounded-xl border border-border bg-surface p-6 shadow-sm lg:col-span-5 ${
+                isStickyLeft ? "lg:sticky lg:top-24" : ""
+              }`}
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-[20px] font-semibold text-primary">
                   {MONTH_NAMES[month]} {year}
                 </h3>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon-sm"
                     onClick={() => handleMonthChange(-1)}
                     aria-label="Previous month"
-                    className="flex h-8 w-8 items-center justify-center rounded border border-border bg-warm-cream hover:bg-soft-mint"
+                    className="bg-warm-cream hover:bg-soft-mint"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon-sm"
                     onClick={() => handleMonthChange(1)}
                     aria-label="Next month"
-                    className="flex h-8 w-8 items-center justify-center rounded border border-border bg-warm-cream hover:bg-soft-mint"
+                    className="bg-warm-cream hover:bg-soft-mint"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -216,23 +399,43 @@ export function MonthlyAvailabilitySection({
                     );
                   }
 
+                  const hasScheduleData = filteredDoctors.some((doc) =>
+                    schedulesByDoctorId[doc.id]?.days.some(
+                      (d) => d.date === iso,
+                    ),
+                  );
+                  const totalDaySlots = filteredDoctors.reduce((sum, doc) => {
+                    const wins = getDayWindows(
+                      schedulesByDoctorId[doc.id],
+                      iso,
+                    );
+                    return sum + getTotalSlotsLeft(wins);
+                  }, 0);
+
                   const dotColor = isSelected
                     ? "#FFFFFF"
-                    : isSunday
-                      ? "#CBD5CE"
-                      : day % 5 === 0
-                        ? "#D97706"
-                        : "#15803D";
+                    : hasScheduleData
+                      ? totalDaySlots === 0
+                        ? "#CBD5CE"
+                        : totalDaySlots <= 3
+                          ? "#D97706"
+                          : "#15803D"
+                      : isSunday
+                        ? "#CBD5CE"
+                        : day % 5 === 0
+                          ? "#D97706"
+                          : "#15803D";
 
                   return (
                     <button
                       key={iso}
                       type="button"
                       onClick={() => setSelectedDate(iso)}
-                      className={`flex flex-col items-center gap-1 rounded-lg p-2 text-[12px] font-semibold transition-colors ${isSelected
-                        ? "bg-primary text-on-primary"
-                        : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
-                        }`}
+                      className={`flex flex-col items-center gap-1 rounded-lg p-2 text-[12px] font-semibold transition-colors ${
+                        isSelected
+                          ? "bg-primary text-on-primary"
+                          : "border border-border bg-surface text-on-surface hover:bg-soft-mint"
+                      }`}
                     >
                       <span>{day}</span>
                       <span
@@ -264,45 +467,61 @@ export function MonthlyAvailabilitySection({
             {/* Filters + Doctor Slot Cards */}
             <div className="flex flex-col gap-4 lg:col-span-7">
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3">
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search doctor..."
-                  className="rounded border border-border bg-warm-cream px-3 py-2 text-[13px] text-on-surface focus:border-secondary focus:outline-none"
-                />
-                <select
-                  value={selectedSpec}
-                  onChange={(e) => setSelectedSpec(e.target.value)}
-                  aria-label="Speciality filter"
-                  className="rounded border border-border bg-warm-cream px-3 py-2 text-[13px] text-on-surface focus:border-secondary focus:outline-none"
-                >
-                  <option value="all">All Specialities</option>
-                  {specialities.map((spec) => (
-                    <option key={spec} value={spec}>
-                      {spec}
-                    </option>
-                  ))}
-                </select>
-                <select
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-on-surface-muted"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search doctor..."
+                    aria-label="Search doctor"
+                    className="h-10 rounded border-border bg-warm-cream pl-9 text-[13px] text-on-surface focus-visible:border-secondary focus-visible:ring-0"
+                  />
+                </div>
+
+                <Select value={selectedSpec} onValueChange={setSelectedSpec}>
+                  <SelectTrigger
+                    aria-label="Speciality filter"
+                    className="h-10 w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface"
+                  >
+                    <SelectValue placeholder="All Specialities" />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    <SelectItem value="all">All Specialities</SelectItem>
+                    {specialities.map((spec) => (
+                      <SelectItem key={spec} value={spec}>
+                        {spec}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select
                   value={selectedTime}
-                  onChange={(e) =>
+                  onValueChange={(value) =>
                     setSelectedTime(
-                      e.target.value as
-                      | "all"
-                      | "morning"
-                      | "afternoon"
-                      | "evening",
+                      value as "all" | "morning" | "afternoon" | "evening",
                     )
                   }
-                  aria-label="Time of day filter"
-                  className="rounded border border-border bg-warm-cream px-3 py-2 text-[13px] text-on-surface focus:border-secondary focus:outline-none"
                 >
-                  <option value="all">Morning / Afternoon / Evening</option>
-                  <option value="morning">Morning</option>
-                  <option value="afternoon">Afternoon</option>
-                  <option value="evening">Evening</option>
-                </select>
+                  <SelectTrigger
+                    aria-label="Time of day filter"
+                    className="h-10 w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface"
+                  >
+                    <SelectValue placeholder="All Day Timings" />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    <SelectItem value="all">
+                      Morning / Afternoon / Evening
+                    </SelectItem>
+                    <SelectItem value="morning">Morning</SelectItem>
+                    <SelectItem value="afternoon">Afternoon</SelectItem>
+                    <SelectItem value="evening">Evening</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-4">
@@ -311,30 +530,29 @@ export function MonthlyAvailabilitySection({
                     No doctors match the selected filters.
                   </p>
                 ) : (
-                  filteredDoctors.slice(0, 3).map((doc) => {
+                  filteredDoctors.map((doc) => {
                     const displayName = formatDoctorDisplayName(doc.name);
-                    const bookHref = `/book-appointment/${doctorProfileSlug(doc.name)}`;
-                    const slots =
-                      selectedTime === "morning"
-                        ? DEFAULT_MORNING
-                        : selectedTime === "afternoon"
-                          ? DEFAULT_AFTERNOON
-                          : selectedTime === "evening"
-                            ? DEFAULT_EVENING
-                            : [
-                              ...DEFAULT_MORNING,
-                              ...DEFAULT_AFTERNOON,
-                              ...DEFAULT_EVENING.slice(0, 1),
-                            ];
+                    const slug = doctorProfileSlug(doc.name);
+                    const doctorDetailHref = `/doctors/${slug}`;
+                    const bookHref = `/book-appointment/${slug}`;
+
+                    const dayWindows = getDayWindows(
+                      schedulesByDoctorId[doc.id],
+                      selectedDate,
+                    );
+                    const totalSlotsLeft = getTotalSlotsLeft(dayWindows);
 
                     return (
                       <div
                         key={doc.id}
                         className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-sm"
                       >
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-soft-mint">
+                            <Link
+                              href={doctorDetailHref}
+                              className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-soft-mint"
+                            >
                               <Image
                                 src={doc.photoUrl}
                                 alt={displayName}
@@ -342,38 +560,54 @@ export function MonthlyAvailabilitySection({
                                 className="object-cover object-top"
                                 sizes="56px"
                               />
-                            </div>
+                            </Link>
                             <div>
                               <span className="text-[12px] font-semibold uppercase text-secondary">
                                 {doc.specializations[0] || "Specialist"}
                               </span>
                               <h4 className="font-display text-[17px] font-semibold text-primary">
-                                {displayName}
+                                <Link
+                                  href={doctorDetailHref}
+                                  className="transition-colors hover:text-secondary hover:underline"
+                                >
+                                  {displayName}
+                                </Link>
                               </h4>
-                              <span className="text-[13px] text-on-surface-muted">
-                                Selected Date: {selectedDate}
-                              </span>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-on-surface-muted">
+                                <span>Selected Date: {selectedDate}</span>
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold ${
+                                    totalSlotsLeft > 0
+                                      ? "bg-soft-mint text-primary"
+                                      : "bg-warm-cream text-on-surface-muted"
+                                  }`}
+                                >
+                                  <Clock
+                                    className="h-3 w-3 text-secondary"
+                                    aria-hidden="true"
+                                  />
+                                  {totalSlotsLeft > 0
+                                    ? `${totalSlotsLeft} total slot${totalSlotsLeft === 1 ? "" : "s"} left`
+                                    : "No slots left"}
+                                </span>
+                              </div>
                             </div>
                           </div>
 
-                          <Link
-                            href={bookHref}
-                            className="shrink-0 rounded bg-primary px-4 py-2 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+                          <Button
+                            asChild
+                            size="sm"
+                            className="shrink-0 rounded bg-primary px-4 py-2 text-[12px] font-semibold text-on-primary hover:bg-secondary"
                           >
-                            Book This Slot
-                          </Link>
+                            <Link href={bookHref}>Book Now</Link>
+                          </Button>
                         </div>
 
-                        <div className="flex flex-wrap gap-2 border-t border-border pt-2">
-                          {slots.map((slot) => (
-                            <Link
-                              key={slot}
-                              href={bookHref}
-                              className="rounded border border-border bg-warm-cream px-3 py-1.5 text-[12px] font-semibold tabular-nums text-on-surface transition-colors hover:border-primary"
-                            >
-                              {slot}
-                            </Link>
-                          ))}
+                        <div className="border-t border-border pt-3">
+                          <DoctorTimeColumns
+                            windows={dayWindows}
+                            selectedTime={selectedTime}
+                          />
                         </div>
                       </div>
                     );
@@ -385,53 +619,74 @@ export function MonthlyAvailabilitySection({
         ) : (
           <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm">
             <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
-              <select
-                value={activeDoctor?.id ?? ""}
-                onChange={(e) => setSelectedDoctorId(e.target.value)}
-                aria-label="Select doctor"
-                className="rounded border border-border bg-warm-cream px-4 py-2.5 font-display text-[17px] font-semibold text-primary focus:border-secondary focus:outline-none"
-              >
-                {doctors.map((doc) => (
-                  <option key={doc.id} value={doc.id}>
-                    {formatDoctorDisplayName(doc.name)}
-                    {doc.specializations[0]
-                      ? ` — ${doc.specializations[0]}`
-                      : ""}
-                  </option>
-                ))}
-              </select>
-              <span className="text-[13px] text-on-surface-muted">
-                Live slot availability confirmed on the booking page
-              </span>
+              <div className="w-full sm:max-w-sm">
+                <Select
+                  value={activeDoctor?.id ?? ""}
+                  onValueChange={setSelectedDoctorId}
+                >
+                  <SelectTrigger
+                    aria-label="Select doctor"
+                    className="h-11 w-full rounded border-border bg-warm-cream px-4 py-2 font-display text-[15px] font-semibold text-primary"
+                  >
+                    <SelectValue placeholder="Select a doctor" />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    {doctors.map((doc) => (
+                      <SelectItem key={doc.id} value={doc.id}>
+                        {formatDoctorDisplayName(doc.name)}
+                        {doc.specializations[0]
+                          ? ` — ${doc.specializations[0]}`
+                          : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {activeDoctor ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/doctors/${doctorProfileSlug(activeDoctor.name)}`}
+                    className="text-[13px] font-semibold text-secondary transition-colors hover:text-primary hover:underline"
+                  >
+                    View Doctor Profile
+                  </Link>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="rounded bg-primary px-4 py-2 text-[12px] font-semibold text-on-primary hover:bg-secondary"
+                  >
+                    <Link
+                      href={`/book-appointment/${doctorProfileSlug(activeDoctor.name)}`}
+                    >
+                      Book Now
+                    </Link>
+                  </Button>
+                </div>
+              ) : null}
             </div>
 
             {activeDoctor ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {[
-                  { label: "Morning", slots: DEFAULT_MORNING },
-                  { label: "Afternoon", slots: DEFAULT_AFTERNOON },
-                  { label: "Evening", slots: DEFAULT_EVENING },
-                ].map((group) => (
-                  <div
-                    key={group.label}
-                    className="flex flex-col gap-2 rounded-xl border border-border bg-warm-cream p-4"
-                  >
-                    <span className="text-[12px] font-semibold uppercase text-secondary">
-                      {group.label}
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {group.slots.map((slot) => (
-                        <Link
-                          key={slot}
-                          href={`/book-appointment/${doctorProfileSlug(activeDoctor.name)}`}
-                          className="rounded border border-border bg-surface px-3 py-1.5 text-[12px] font-semibold tabular-nums text-on-surface transition-colors hover:border-primary"
-                        >
-                          {slot}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-on-surface-muted">
+                  <span>Showing slots for {selectedDate}</span>
+                  <span>
+                    {getTotalSlotsLeft(
+                      getDayWindows(
+                        schedulesByDoctorId[activeDoctor.id],
+                        selectedDate,
+                      ),
+                    )}{" "}
+                    total slots left
+                  </span>
+                </div>
+                <DoctorTimeColumns
+                  windows={getDayWindows(
+                    schedulesByDoctorId[activeDoctor.id],
+                    selectedDate,
+                  )}
+                  selectedTime="all"
+                />
               </div>
             ) : null}
           </div>

@@ -89,7 +89,7 @@ export function HowWeWorkSection() {
 
         <div className="mt-12 flex justify-center">
           <Link
-            href="#book-appointment"
+            href="/doctors"
             className="inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
           >
             Book Appointment

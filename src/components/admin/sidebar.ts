@@ -99,6 +99,12 @@ export const adminNav: AdminNavItem[] = [
     description: "Banners on the public website.",
     children: [
       {
+        title: "Top Advertisement Banner",
+        href: "/admin/banners/top-advertisement",
+        icon: "megaphone",
+        description: "The strip at the top of the public site.",
+      },
+      {
         title: "Pop Up Banner",
         href: "/admin/banners/popup",
         icon: "app-window",
@@ -109,24 +115,6 @@ export const adminNav: AdminNavItem[] = [
         href: "/admin/banners/corner-popup",
         icon: "app-window",
         description: "Left-bottom corner announcement popup on the landing page.",
-      },
-      {
-        title: "Top Advertisement Banner",
-        href: "/admin/banners/top-advertisement",
-        icon: "megaphone",
-        description: "The strip at the top of the public site.",
-      },
-      {
-        title: "About Us Banner",
-        href: "/admin/banners/about-us",
-        icon: "info",
-        description: "The banner on the about section.",
-      },
-      {
-        title: "Promo & Collection Banners",
-        href: "/admin/banners/promo-collection",
-        icon: "badge-percent",
-        description: "Promotional and collection banners.",
       },
       {
         title: "Hero Banner",
@@ -141,16 +129,28 @@ export const adminNav: AdminNavItem[] = [
         description: "The clinical confidence banner.",
       },
       {
-        title: "Our Services",
-        href: "/admin/banners/ourservices",
-        icon: "briefcase-medical",
-        description: "Service cards shown on the landing page.",
+        title: "About Us Banner",
+        href: "/admin/banners/about-us",
+        icon: "info",
+        description: "The banner on the about section.",
+      },
+      {
+        title: "Promo & Collection Banners",
+        href: "/admin/banners/promo-collection",
+        icon: "badge-percent",
+        description: "Promotional and collection banners.",
       },
       {
         title: "Marquee Banner",
         href: "/admin/banners/marquee-banner",
         icon: "megaphone",
         description: "Scrolling marquee items on the landing page.",
+      },
+      {
+        title: "Anonymized Clinical Case Studies",
+        href: "/admin/banners/anonymized-clinical-case-studies",
+        icon: "images",
+        description: "Case studies gallery shown on the public page.",
       },
     ],
   },

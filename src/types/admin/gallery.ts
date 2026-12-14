@@ -2,12 +2,16 @@ import type { SiteCode } from "@/types/admin/auth";
 
 export type GalleryMediaType = "image" | "video" | "text_card";
 
+export type GalleryVideoSource = "upload" | "youtube";
+
 export type GalleryItemDto = {
   id: string;
   siteCode: SiteCode;
   mediaType: GalleryMediaType;
   mediaUrl: string;
   mediaPublicId: string;
+  category?: string;
+  videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;
   description: string;
@@ -22,6 +26,8 @@ export type GalleryItemFormValues = {
   mediaType: GalleryMediaType;
   mediaUrl: string;
   mediaPublicId: string;
+  category?: string;
+  videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;
   description: string;
@@ -34,6 +40,8 @@ export type GalleryItemPayload = {
   mediaType: GalleryMediaType;
   mediaUrl: string;
   mediaPublicId: string;
+  category?: string;
+  videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;
   description: string;

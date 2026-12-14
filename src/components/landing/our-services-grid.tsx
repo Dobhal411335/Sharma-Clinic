@@ -8,8 +8,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { OurServiceItem } from "@/types/our-services";
-
 type StaticServiceCard = {
   id: string;
   title: string;
@@ -58,11 +56,7 @@ const STATIC_SERVICES: StaticServiceCard[] = [
   },
 ];
 
-type OurServicesGridProps = {
-  items?: OurServiceItem[];
-};
-
-export function OurServicesGrid(_props: OurServicesGridProps) {
+export function OurServicesGrid() {
   return (
     <section
       id="specialities"

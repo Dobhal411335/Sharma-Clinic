@@ -238,7 +238,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
               {isFilledText(about) ? (
                 <HtmlBlock
                   html={about}
-                  className="max-w-prose font-body text-[16px] leading-7 text-on-surface-muted"
+                  className="max-w-prose text-justify font-body text-[16px] leading-7 text-on-surface-muted"
                 />
               ) : (
                 <p className="max-w-prose font-body text-[16px] leading-7 text-on-surface-muted">

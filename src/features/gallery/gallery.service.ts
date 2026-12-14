@@ -24,6 +24,8 @@ export const getGalleryItems = cache(async (): Promise<GalleryItem[]> => {
     return items
       .map((item) => ({
         ...item,
+        category: item.category ?? "",
+        videoSource: item.videoSource ?? "upload",
         clickUrl: item.clickUrl ?? "",
         heading: item.heading ?? "",
         description: item.description ?? "",

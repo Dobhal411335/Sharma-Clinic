@@ -71,7 +71,7 @@ export function CornerPopup({ data }: { data: CornerPopupDto }) {
         type="button"
         onClick={handleReopen}
         aria-label="Open clinic hours"
-        className="fixed left-4 bottom-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2.5 font-label text-xs font-semibold tracking-wide text-on-primary shadow-lg transition-colors hover:bg-secondary sm:left-6 sm:bottom-6"
+        className="fixed left-4 bottom-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2.5 font-label text-xs font-semibold tracking-wide text-on-primary shadow-lg transition-colors hover:bg-secondary sm:left-1 sm:bottom-6"
       >
         <Clock className="size-4" aria-hidden="true" />
         <span>Clinic Hours</span>

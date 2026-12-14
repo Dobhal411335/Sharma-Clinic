@@ -24,7 +24,7 @@ import { ApiError } from "@/services/api/errors";
 import type { GalleryMediaType, GalleryPendingUpload } from "@/types/admin/gallery";
 
 type GalleryUploadPanelProps = {
-  
+  apiBase?: string;
   onQueuePending: (pending: GalleryPendingUpload[]) => void;
   onPendingComplete: (id: string) => void;
   onUploaded: () => Promise<void>;
@@ -63,6 +63,7 @@ function createPendingId(): string {
 }
 
 export function GalleryUploadPanel({
+  apiBase,
   onQueuePending,
   onPendingComplete,
   onUploaded,
@@ -124,17 +125,20 @@ export function GalleryUploadPanel({
               ? await uploadGalleryVideo(entry.file)
               : await uploadGalleryImage(entry.file);
 
-          await createGalleryItem({
-            mediaType: entry.mediaType,
-            mediaUrl: uploaded.url,
-            mediaPublicId: uploaded.publicId,
-            clickUrl: "",
-            heading: "",
-            description: "",
-            buttonLabel: "",
-            buttonUrl: "",
-            active: true,
-          });
+          await createGalleryItem(
+            {
+              mediaType: entry.mediaType,
+              mediaUrl: uploaded.url,
+              mediaPublicId: uploaded.publicId,
+              clickUrl: "",
+              heading: "",
+              description: "",
+              buttonLabel: "",
+              buttonUrl: "",
+              active: true,
+            },
+            apiBase,
+          );
           created += 1;
         } catch {
           failed += 1;
@@ -184,17 +188,20 @@ export function GalleryUploadPanel({
 
     setCreatingTextCard(true);
     try {
-      await createGalleryItem({
-        mediaType: "text_card",
-        mediaUrl: "",
-        mediaPublicId: "",
-        clickUrl: "",
-        heading,
-        description,
-        buttonLabel,
-        buttonUrl,
-        active: true,
-      });
+      await createGalleryItem(
+        {
+          mediaType: "text_card",
+          mediaUrl: "",
+          mediaPublicId: "",
+          clickUrl: "",
+          heading,
+          description,
+          buttonLabel,
+          buttonUrl,
+          active: true,
+        },
+        apiBase,
+      );
       showSuccess("Text card created");
       setTextCard(emptyTextCard());
       await onUploaded();

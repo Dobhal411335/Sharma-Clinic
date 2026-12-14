@@ -208,7 +208,7 @@ function FullscreenGallery({ items }: { items: GalleryItem[] }) {
           type="button"
           variant="secondary"
           size="sm"
-          className="rounded-full gap-2 bg-secondary px-4 text-secondary-foreground shadow-sm py-5 text-lg cursor-pointer hover:underline decoration-white decoration-1 underline-offset-4"
+          className="rounded gap-2 bg-primary px-4 text-secondary-foreground shadow-sm py-5 text-lg cursor-pointer hover:underline decoration-white decoration-1 underline-offset-4"
         >
           <Camera className="size-4" />
           View gallery
@@ -253,7 +253,17 @@ function FullscreenGallery({ items }: { items: GalleryItem[] }) {
   );
 }
 
-export function StyleGallery({ items }: { items: GalleryItem[] }) {
+export function StyleGallery({
+  items,
+  eyebrow = "CLINIC GALLERY",
+  heading = "#Lookbook Gallery",
+  subtitle,
+}: {
+  items: GalleryItem[];
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+}) {
   if (!items.length) {
     return null;
   }
@@ -266,14 +276,19 @@ export function StyleGallery({ items }: { items: GalleryItem[] }) {
       <div className="mx-auto max-w-[1290px] px-6">
         <div>
           <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
-            CLINIC GALLERY
+            {eyebrow}
           </span>
           <h2
             id="gallery-heading"
             className="mt-2 font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-primary sm:text-[38px] sm:leading-[46px] sm:tracking-[-0.5px]"
           >
-            #Lookbook Gallery
+            {heading}
           </h2>
+          {subtitle ? (
+            <p className="mt-2 max-w-2xl text-[15px] leading-6 text-on-surface-muted">
+              {subtitle}
+            </p>
+          ) : null}
           <div className="mt-4 h-1 w-20 rounded-full bg-secondary" />
         </div>
 

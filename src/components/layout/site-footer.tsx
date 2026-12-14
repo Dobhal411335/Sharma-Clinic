@@ -223,7 +223,7 @@ export function SiteFooter() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/#book-appointment"
+                href="/doctors"
                 className="inline-flex items-center gap-1.5 rounded bg-surface px-3.5 py-2 text-[12px] font-semibold text-primary transition-colors hover:bg-soft-mint"
               >
                 <PhoneCall className="size-3.5" aria-hidden />

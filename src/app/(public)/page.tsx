@@ -29,21 +29,24 @@ import { getCollectionBanner } from "@/features/collection-banner/collection-ban
 import { getClinicalConfidence } from "@/features/clinical-confidence/clinical-confidence.service";
 import { getCornerPopup } from "@/features/corner-popup/corner-popup.service";
 import { getCustomerReviews } from "@/features/customer-reviews/customer-reviews.service";
+import { buildDoctorWeekSchedule } from "@/features/doctors/doctor-availability.service";
 import {
   getDoctorProfileFacets,
   getDoctorProfiles,
 } from "@/features/doctors/doctors.service";
+import { doctorProfileSlug } from "@/types/doctors";
+import type { DoctorWeekSchedule } from "@/types/doctors-availability";
 import { getLandingFaqs } from "@/features/faq/faq.service";
 import { getGalleryItems } from "@/features/gallery/gallery.service";
 import { getHeroBanners } from "@/features/hero-banner/hero-banner.service";
 import { getMarqueeBannerItems } from "@/features/marquee-banner/marquee-banner.service";
-import { getOurServicesCards } from "@/features/our-services/our-services.service";
 import { getPromoBanners } from "@/features/promo-banner/promo-banner.service";
 // import {
 //   getLandingProductHighlights,
 //   getLandingProducts,
 // } from "@/features/products/product.service";
 import { getSocialPosts } from "@/features/social-posts/social-posts.service";
+import { buildFaqJsonLd } from "@/lib/faq-jsonld";
 
 export default async function HomePage() {
   const [
@@ -58,7 +61,6 @@ export default async function HomePage() {
     clinicalConfidence,
     doctors,
     doctorFacets,
-    ourServicesCards,
     marqueeBannerItems,
     cornerPopup,
   ] = await Promise.all([
@@ -73,24 +75,53 @@ export default async function HomePage() {
     getClinicalConfidence(),
     getDoctorProfiles(),
     getDoctorProfileFacets(),
-    getOurServicesCards(),
     getMarqueeBannerItems(),
     getCornerPopup(),
   ]);
 
+  const scheduleEntries = await Promise.all(
+    doctors
+      .filter((doc) => Boolean(doc.staffDoctorId))
+      .map(async (doc) => {
+        const schedule = await buildDoctorWeekSchedule({
+          doctorId: doc.staffDoctorId!,
+          doctorSlug: doctorProfileSlug(doc.name),
+          daysCount: 30,
+        }).catch(() => null);
+        return [doc.id, schedule] as const;
+      }),
+  );
+
+  const schedulesByDoctorId: Record<string, DoctorWeekSchedule> =
+    Object.fromEntries(
+      scheduleEntries.filter(
+        (entry): entry is readonly [string, DoctorWeekSchedule] =>
+          entry[1] !== null,
+      ),
+    );
+
+  const faqJsonLd = buildFaqJsonLd(landingFaqs);
+
   return (
     <div className="">
+      {faqJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      ) : null}
       {/* Preserved Old Hero */}
       <HeroSection slides={heroSlides} />
 
       {/* Section 2: Trust Indicators */}
       <TrustPillarsBar />
 
+      <ClinicalConfidenceSection config={clinicalConfidence}/>
       {/* Section 3: About Our Clinic */}
       <AboutClinicSection />
 
       {/* Section 4: Medical Specialities */}
-      <OurServicesGrid items={ourServicesCards} />
+      <OurServicesGrid />
 
       {/* Section 7: Our Doctors */}
       <OurDoctorsSection
@@ -102,6 +133,7 @@ export default async function HomePage() {
       <MonthlyAvailabilitySection
         doctors={doctors}
         specialities={doctorFacets.specialities}
+        schedulesByDoctorId={schedulesByDoctorId}
       />
 
       {/* Section 7: Why Choose Sharma Clinic */}
@@ -117,9 +149,10 @@ export default async function HomePage() {
       {/* Section 11: Frequently Asked Questions */}
       <FaqSection items={landingFaqs} />
 
-      <ClinicGallerySection />
+      <ClinicGallerySection items={galleryItems} />
       {/* Section 12: Instagram / Social Media */}
       <SocialPostsSection posts={socialPosts} />
+
       <MarqueeBanner items={marqueeBannerItems} />
 
       {/* Section 13: Contact and Clinic Location */}
@@ -132,9 +165,8 @@ export default async function HomePage() {
           aboutUsBanner.servicesViewAll ?? { label: "View all services", href: "/services" }
         }
         services={aboutUsBanner.services ?? []}
-      /> */}
-      {/* <StyleGallery items={galleryItems} /> */}
-      {/* <CollectionBannerSection banner={collectionBanner} /> */}
+      /> 
+      <CollectionBannerSection banner={collectionBanner} /> */}
       <CornerPopup data={cornerPopup} />
       <CookieConsentBanner />
     </div>

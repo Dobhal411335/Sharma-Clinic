@@ -55,7 +55,15 @@ function dtoToFormValues(item: GalleryItemDto): GalleryItemFormValues {
   };
 }
 
-export function GalleryPage() {
+type GalleryPageProps = {
+  apiBase?: string;
+  itemLabel?: string;
+};
+
+export function GalleryPage({
+  apiBase,
+  itemLabel = "Gallery item",
+}: GalleryPageProps = {}) {
   const [items, setItems] = useState<GalleryItemDto[]>([]);
   const [values, setValues] = useState<GalleryItemFormValues>(createEmptyFormValues);
   const [errors, setErrors] = useState<GalleryItemFormErrors>({});
@@ -75,7 +83,7 @@ export function GalleryPage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const data = await fetchGalleryItems();
+      const data = await fetchGalleryItems(apiBase);
       setItems(data);
     } catch (error) {
       setLoadError(
@@ -87,7 +95,7 @@ export function GalleryPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [apiBase]);
 
   useEffect(() => {
     // Intentional data-fetch for the selected site gallery.
@@ -139,8 +147,8 @@ export function GalleryPage() {
     setIsSubmitting(true);
     try {
       const payload = toGalleryItemPayload(validation.data);
-      await updateGalleryItem(editingId, payload);
-      showSuccess("Gallery item updated");
+      await updateGalleryItem(editingId, payload, apiBase);
+      showSuccess(`${itemLabel} updated`);
       resetForm();
       await load();
     } catch (error) {
@@ -162,8 +170,8 @@ export function GalleryPage() {
   const handleDelete = async (item: GalleryItemDto) => {
     setIsDeleting(true);
     try {
-      await deleteGalleryItem(item.id);
-      showSuccess("Gallery item deleted");
+      await deleteGalleryItem(item.id, apiBase);
+      showSuccess(`${itemLabel} deleted`);
       if (editingId === item.id) {
         resetForm();
       }
@@ -182,7 +190,7 @@ export function GalleryPage() {
 
   const handleToggleActive = async (item: GalleryItemDto) => {
     try {
-      await patchGalleryItem(item.id, { active: !item.active });
+      await patchGalleryItem(item.id, { active: !item.active }, apiBase);
       await load();
     } catch (error) {
       showError(
@@ -210,7 +218,7 @@ export function GalleryPage() {
 
         <div className="space-y-8">
           <GalleryUploadPanel
-
+            apiBase={apiBase}
             onQueuePending={handleQueuePending}
             onPendingComplete={handlePendingComplete}
             onUploaded={load}

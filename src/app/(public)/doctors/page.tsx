@@ -7,11 +7,16 @@ import { DoctorsAboutSection } from "@/components/doctors/doctors-about-section"
 import { DoctorsDirectory } from "@/components/doctors/doctors-directory";
 import { DoctorsServicesSection } from "@/components/doctors/doctors-services-section";
 import { pageSeo } from "@/data/site";
+import { buildDoctorWeekSchedule } from "@/features/doctors/doctor-availability.service";
 import {
   getDoctorPageConfig,
   getDoctorProfileFacets,
   getDoctorProfiles,
 } from "@/features/doctors/doctors.service";
+import { doctorProfileSlug } from "@/types/doctors";
+import type { DoctorWeekSchedule } from "@/types/doctors-availability";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: pageSeo.doctors.title,
@@ -25,12 +30,37 @@ export default async function DoctorsPage() {
     getDoctorProfileFacets(),
   ]);
 
+  const scheduleEntries = await Promise.all(
+    doctors
+      .filter((doc) => Boolean(doc.staffDoctorId))
+      .map(async (doc) => {
+        const schedule = await buildDoctorWeekSchedule({
+          doctorId: doc.staffDoctorId!,
+          doctorSlug: doctorProfileSlug(doc.name),
+          daysCount: 7,
+        }).catch(() => null);
+        return [doc.id, schedule] as const;
+      }),
+  );
+
+  const schedulesByDoctorId: Record<string, DoctorWeekSchedule> =
+    Object.fromEntries(
+      scheduleEntries.filter(
+        (entry): entry is readonly [string, DoctorWeekSchedule] =>
+          entry[1] !== null,
+      ),
+    );
+
   return (
     <div className="bg-surface">
       <DoctorsAboutSection config={pageConfig} />
 
       <Suspense fallback={null}>
-        <DoctorsDirectory doctors={doctors} facets={facets} />
+        <DoctorsDirectory
+          doctors={doctors}
+          facets={facets}
+          schedulesByDoctorId={schedulesByDoctorId}
+        />
       </Suspense>
 
       <DoctorsServicesSection config={pageConfig} />
@@ -63,7 +93,7 @@ export default async function DoctorsPage() {
                 <span>Call Clinic</span>
               </a>
               <Link
-                href="/#contact"
+                href="/contact-us-sharma-multispeciality-clinic-south-extension-i-new-delhi"
                 className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-warm-cream"
               >
                 <MapPin className="h-4 w-4" aria-hidden="true" />

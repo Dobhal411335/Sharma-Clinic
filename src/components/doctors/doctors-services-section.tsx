@@ -39,7 +39,7 @@ export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) 
             ) : null}
           </div>
           {config.servicesSubheading ? (
-            <p className="max-w-md text-[15px] leading-6 text-on-surface-muted lg:text-right">
+            <p className="max-w-md text-[15px] leading-6 text-justify text-on-surface-muted">
               {config.servicesSubheading}
             </p>
           ) : null}
@@ -59,7 +59,7 @@ export function DoctorsServicesSection({ config }: DoctorsServicesSectionProps) 
                   <div>
                     <div className="mb-4 flex items-center gap-3.5">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint text-secondary">
-                        <Icon className="h-5 w-5" aria-hidden />
+                        <Icon className="h-5 w-5 group-hover:scale-105 group-hover:-translate-y-0.5 transition-all duration-300" aria-hidden />
                       </span>
                       <h3 className="font-display text-[17px] font-semibold text-primary">
                         {service.name}

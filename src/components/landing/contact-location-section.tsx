@@ -3,15 +3,46 @@
 import { Clock, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
 
+function formatPhone(number: string): string {
+  const digits = String(number || "").replace(/\D/g, "");
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return number;
+}
+
+function phoneHref(number: string): string {
+  const digits = String(number || "").replace(/\D/g, "");
+  if (digits.length === 10) return `tel:+91${digits}`;
+  if (digits.length > 0) return `tel:+${digits}`;
+  return `tel:${number.replace(/\s+/g, "")}`;
+}
+
 export function ContactLocationSection() {
   const company = useCompanyBasicInfo();
 
-  const address =
-    company.officeAddresses?.[0] ||
-    "Basement, E-16, Har Gyan Singh Arya Marg, South Extension I, Block E, New Delhi, Delhi 110049";
-  const phone = company.contactNumbers?.[0] || "+91 98703 20577";
-  const email =
-    company.emails?.[0] || "sharmamultispecialityclinic@gmail.com";
+  const addresses =
+    company.officeAddresses && company.officeAddresses.filter(Boolean).length > 0
+      ? company.officeAddresses.filter(Boolean)
+      : [
+          "Basement, E-16, Har Gyan Singh Arya Marg, South Extension I, Block E, New Delhi, Delhi 110049",
+        ];
+  const address = addresses[0]!;
+
+  const phones =
+    company.contactNumbers && company.contactNumbers.filter(Boolean).length > 0
+      ? company.contactNumbers.filter(Boolean)
+      : ["+91 98703 20577"];
+
+  const emails =
+    company.emails && company.emails.filter(Boolean).length > 0
+      ? company.emails.filter(Boolean)
+      : ["sharmamultispecialityclinic@gmail.com"];
+
+  const primaryPhone = phones[0]!;
   const mapUrl =
     company.googleMapLink?.trim() ||
     company.googleUrl?.trim() ||
@@ -45,52 +76,105 @@ export function ContactLocationSection() {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="font-display text-[17px] font-semibold text-on-surface">
-                Clinic Address
+                {addresses.length > 1 ? "Clinic Addresses" : "Clinic Address"}
               </h3>
-              <p className="text-[13px] leading-5 text-on-surface-muted">
-                {address}
-              </p>
+              <div className="flex flex-col gap-2">
+                {addresses.map((addr, idx) => (
+                  <p
+                    key={`${addr}-${idx}`}
+                    className="text-[13px] leading-5 text-on-surface-muted"
+                  >
+                    {addr}
+                  </p>
+                ))}
+              </div>
             </div>
 
-            <a
-              href={`tel:${phone.replace(/\s+/g, "")}`}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-6 transition-colors hover:border-secondary"
-            >
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-md bg-soft-mint text-primary">
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="font-display text-[17px] font-semibold text-on-surface">
-                Phone Number
+                {phones.length > 1 ? "Phone Numbers" : "Phone Number"}
               </h3>
-              <p className="text-[15px] tabular-nums text-primary">{phone}</p>
-            </a>
+              <div className="flex flex-col gap-1.5">
+                {phones.map((num, idx) => (
+                  <a
+                    key={`${num}-${idx}`}
+                    href={phoneHref(num)}
+                    className="text-[15px] tabular-nums text-primary transition-colors hover:text-secondary hover:underline"
+                  >
+                    {formatPhone(num)}
+                  </a>
+                ))}
+              </div>
+            </div>
 
-            <a
-              href={`mailto:${email}`}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-6 transition-colors hover:border-secondary"
-            >
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-md bg-soft-mint text-primary">
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="font-display text-[17px] font-semibold text-on-surface">
-                Email Address
+                {emails.length > 1 ? "Email Addresses" : "Email Address"}
               </h3>
-              <p className="break-all text-[13px] text-primary">{email}</p>
-            </a>
+              <div className="flex flex-col gap-1.5">
+                {emails.map((em, idx) => (
+                  <a
+                    key={`${em}-${idx}`}
+                    href={`mailto:${em}`}
+                    className="break-all text-[13px] text-primary transition-colors hover:text-secondary hover:underline"
+                  >
+                    {em}
+                  </a>
+                ))}
+              </div>
+            </div>
 
             <div className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-6">
               <span className="flex h-10 w-10 items-center justify-center rounded-md bg-soft-mint text-primary">
                 <Clock className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="font-display text-[17px] font-semibold text-on-surface">
-                Opening Hours
+                Clinic Hours :
               </h3>
-              <p className="text-[13px] leading-5 text-on-surface-muted">
-                Mon – Sat: 10:30 AM – 1:00 PM &amp; 1:30 PM – 7:00 PM
-              </p>
-              <p className="text-[13px] leading-5 text-on-surface-muted">
-                Sunday: Closed
-              </p>
+              <div className="overflow-hidden rounded-md border border-border bg-surface">
+                <table className="w-full border-collapse text-left text-[13px]">
+                  <thead>
+                    <tr className="border-b border-border bg-soft-mint text-primary">
+                      <th className="border-r border-border px-3 py-2 font-semibold">
+                        Day
+                      </th>
+                      <th className="px-3 py-2 font-semibold">Timings</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border text-on-surface">
+                    <tr>
+                      <td className="border-r border-border px-3 py-2">
+                        Mon – Sat
+                      </td>
+                      <td className="px-3 py-2 tabular-nums">
+                        10:30 AM – 1:00 PM
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="border-r border-border px-3 py-2">
+                        Mon – Sat
+                      </td>
+                      <td className="px-3 py-2 tabular-nums">
+                        1:30 PM – 7:00 PM
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="border-r border-border px-3 py-2">
+                        Sunday
+                      </td>
+                      <td className="px-3 py-2 text-on-surface-muted">
+                        Closed
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
@@ -132,7 +216,7 @@ export function ContactLocationSection() {
                 <span>Get Directions</span>
               </a>
               <a
-                href={`tel:${phone.replace(/\s+/g, "")}`}
+                href={phoneHref(primaryPhone)}
                 className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-warm-cream"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />

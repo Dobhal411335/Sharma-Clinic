@@ -1,4 +1,5 @@
 import { ClipboardCheck, Clock, HeartHandshake, LayoutGrid } from "lucide-react";
+import Image from "next/image";
 
 const REASONS = [
   {
@@ -28,16 +29,18 @@ const REASONS = [
 ] as const;
 
 export function WhyChooseSection() {
-  return (  
+  return (
     <section className="bg-warm-cream py-16 lg:py-20">
       <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-xl border border-border bg-warm-cream shadow-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://lh3.googleusercontent.com/aida/ALJJyrDyMBUeFXstuSuWy54LKvkUGJoNIZK4ZnRvDTPDfDXLNV7AR8cXyTp3HsS-jFG3tmnFIP7Vs0zDTq43b_orCJFO-C30VgYn2D-Lg0VXZfhGuumv65NzNNgWFqGpygijTDV2S790M8G_vBGIZZvgro6yisW5ppK-r1kNbowZJI7dFoDpKOsPhy93gYbetLHiVWCIngpT_GuqV57OqoI1sannE6LnBBqwsBEQfsJ5fJaW8mjWbJ8KCcsjx5nXd3Fyy4Y"
+          <div className="overflow-hidden rounded-xl border border-border bg-warm-cream shadow-sm p-1.5">
+            <Image
+              width={250}
+              height={250}
+              loading="lazy"
+              src="/images/why-choose-us.jpg"
               alt="Doctor listening attentively to a patient during a clinic consultation"
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[4/3] rounded-xl hover:scale-105 transition-all duration-300 w-full object-cover"
             />
           </div>
         </div>
@@ -56,10 +59,10 @@ export function WhyChooseSection() {
             {REASONS.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
-                className="flex flex-col gap-3 rounded-lg border border-border bg-warm-cream p-5"
+                className="group flex flex-col hover:border-primary transition-all duration-300 gap-3 rounded-lg border border-border bg-warm-cream p-5"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-md bg-soft-mint text-primary">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-5 w-5 group-hover:scale-115" aria-hidden="true" />
                 </span>
                 <h3 className="font-display text-[14px] font-semibold leading-5 text-on-surface">
                   {title}

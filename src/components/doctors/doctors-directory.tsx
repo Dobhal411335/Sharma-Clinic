@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   DoctorsAppointmentBar,
   type DoctorSearchFilters,
+  type DoctorTimingFilter,
 } from "@/components/doctors/doctors-appointment-bar";
 import { DoctorsGridSection } from "@/components/doctors/doctors-grid-section";
 import {
@@ -13,10 +14,12 @@ import {
   type DoctorProfile,
   type DoctorProfileFacets,
 } from "@/types/doctors";
+import type { DoctorWeekSchedule } from "@/types/doctors-availability";
 
 type DoctorsDirectoryProps = {
   doctors: DoctorProfile[];
   facets: DoctorProfileFacets;
+  schedulesByDoctorId?: Record<string, DoctorWeekSchedule>;
 };
 
 const EMPTY_FILTERS: DoctorSearchFilters = {
@@ -24,8 +27,14 @@ const EMPTY_FILTERS: DoctorSearchFilters = {
   speciality: "",
   state: "",
   city: "",
-  location: "",
+  timing: "",
 };
+
+function normalizeTiming(value: string): DoctorTimingFilter {
+  const v = value.trim().toLowerCase();
+  if (v === "morning" || v === "afternoon" || v === "evening") return v;
+  return "";
+}
 
 function normalizeFilters(filters: DoctorSearchFilters): DoctorSearchFilters {
   return {
@@ -33,7 +42,7 @@ function normalizeFilters(filters: DoctorSearchFilters): DoctorSearchFilters {
     speciality: filters.speciality.trim(),
     state: filters.state.trim(),
     city: filters.city.trim(),
-    location: filters.location.trim(),
+    timing: normalizeTiming(filters.timing),
   };
 }
 
@@ -44,21 +53,26 @@ function hasFilters(filters: DoctorSearchFilters): boolean {
       normalized.speciality ||
       normalized.state ||
       normalized.city ||
-      normalized.location,
+      normalized.timing,
   );
 }
 
-function locationSearchText(doctor: DoctorProfile): string {
-  return [doctor.location, doctor.city, doctor.state]
-    .join(" ")
-    .toLowerCase();
+function matchesTimingPeriod(
+  startTimeLocal: string,
+  timing: Exclude<DoctorTimingFilter, "">,
+): boolean {
+  const hour = Number(startTimeLocal.split(":")[0] ?? 0);
+  if (timing === "morning") return hour < 12;
+  if (timing === "afternoon") return hour >= 12 && hour < 17;
+  return hour >= 17;
 }
 
 function matchesDoctor(
   doctor: DoctorProfile,
   filters: DoctorSearchFilters,
+  schedulesByDoctorId: Record<string, DoctorWeekSchedule>,
 ): boolean {
-  const { name, speciality, city, state, location } = normalizeFilters(filters);
+  const { name, speciality, city, state, timing } = normalizeFilters(filters);
 
   if (name && !profileSearchText(doctor).includes(name.toLowerCase())) {
     return false;
@@ -77,8 +91,18 @@ function matchesDoctor(
   if (city && doctor.city.toLowerCase() !== city.toLowerCase()) {
     return false;
   }
-  if (location && !locationSearchText(doctor).includes(location.toLowerCase())) {
-    return false;
+  if (timing) {
+    const schedule = schedulesByDoctorId[doctor.id];
+    if (!schedule) return false;
+    const hasMatchingWindow = schedule.days.some((day) =>
+      day.windows.some(
+        (win) =>
+          win.available &&
+          win.slotsRemaining > 0 &&
+          matchesTimingPeriod(win.startTimeLocal, timing),
+      ),
+    );
+    if (!hasMatchingWindow) return false;
   }
 
   return true;
@@ -148,10 +172,16 @@ function profileSearchText(doctor: DoctorProfile): string {
     .toLowerCase();
 }
 
+const TIMING_LABELS: Record<Exclude<DoctorTimingFilter, "">, string> = {
+  morning: "Morning",
+  afternoon: "Afternoon",
+  evening: "Evening",
+};
+
 function formatFilterSummary(filters: DoctorSearchFilters): string {
   const parts = [
     filters.name.trim() || null,
-    filters.location.trim() || null,
+    filters.timing ? TIMING_LABELS[filters.timing] : null,
     filters.speciality.trim() || null,
     filters.city.trim() || null,
     filters.state.trim() || null,
@@ -167,12 +197,16 @@ function filtersFromSearchParams(
     speciality: params.get("speciality")?.trim() ?? "",
     state: params.get("state")?.trim() ?? "",
     city: params.get("city")?.trim() ?? "",
-    location: params.get("location")?.trim() ?? "",
+    timing: normalizeTiming(params.get("timing") ?? ""),
   };
   return hasFilters(next) ? next : null;
 }
 
-export function DoctorsDirectory({ doctors, facets }: DoctorsDirectoryProps) {
+export function DoctorsDirectory({
+  doctors,
+  facets,
+  schedulesByDoctorId = {},
+}: DoctorsDirectoryProps) {
   const searchParams = useSearchParams();
   const initialFromUrl = useMemo(
     () => filtersFromSearchParams(searchParams),
@@ -211,7 +245,7 @@ export function DoctorsDirectory({ doctors, facets }: DoctorsDirectoryProps) {
 
   const liveFacets = useMemo(() => facetsFromDoctors(doctors), [doctors]);
   const filteredDoctors = doctors.filter((doctor) =>
-    matchesDoctor(doctor, applied),
+    matchesDoctor(doctor, applied, schedulesByDoctorId),
   );
   const hasActiveFilter = hasFilters(applied);
   const showSkeleton = isSearching || isPending;
@@ -220,7 +254,7 @@ export function DoctorsDirectory({ doctors, facets }: DoctorsDirectoryProps) {
     const normalized = normalizeFilters(nextFilters);
     setDraft({
       name: nextFilters.name,
-      location: nextFilters.location,
+      timing: normalized.timing,
       speciality: normalized.speciality,
       state: normalized.state,
       city: normalized.city,

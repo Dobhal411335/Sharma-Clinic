@@ -1,9 +1,5 @@
-﻿import type { Metadata } from "next";
+﻿import { ClinicGalleryAdminPage } from "@/components/admin/cms/gallery/clinic-gallery-admin-page";
 
-import { GalleryPage } from "@/components/admin/cms/gallery/gallery-page";
-
-export const metadata: Metadata = { title: "GalleryPage" };
-
-export default function Page() {
-  return <GalleryPage />;
+export default function AdminGalleryPage() {
+  return <ClinicGalleryAdminPage />;
 }

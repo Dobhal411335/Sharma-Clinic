@@ -90,7 +90,7 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
               highlights on Instagram.
             </p>
           </div>
-          <a
+          {/* <a
             href={posts[0]?.postUrl || "https://www.instagram.com/"}
             target="_blank"
             rel="noopener noreferrer"
@@ -98,7 +98,7 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
           >
             <InstagramIcon className="h-4 w-4" />
             <span>Follow Us on Instagram</span>
-          </a>
+          </a> */}
         </div>
 
         <Carousel
@@ -114,7 +114,7 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
               return (
                 <CarouselItem
                   key={post.id}
-                  className="basis-full pl-6 sm:basis-1/2 lg:basis-1/3"
+                  className="basis-full pl-6 sm:basis-1/4 lg:basis-1/4"
                 >
                   <a
                     href={post.postUrl}
@@ -133,13 +133,9 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-primary/95 px-4 py-3 text-on-primary">
-                      <span className="text-[12px] font-semibold">
-                        Clinic Update
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold">
-                        <Icon className="h-4 w-4" />
-                        View Post
+                    <div className="absolute inset-0 flex items-center justify-center bg-primary/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-primary shadow-md">
+                        <Icon className="h-6 w-6" />
                       </span>
                     </div>
                   </a>
@@ -149,8 +145,8 @@ export function SocialPostsSection({ posts }: SocialPostsSectionProps) {
           </CarouselContent>
           {posts.length > 3 ? (
             <>
-              <CarouselPrevious className="left-2 hidden border-border bg-surface text-primary sm:flex" />
-              <CarouselNext className="right-2 hidden border-border bg-surface text-primary sm:flex" />
+              <CarouselPrevious className="left-2 hidden size-10 border-border bg-white! text-primary sm:flex" />
+              <CarouselNext className="right-2 hidden border-border size-10 bg-white! text-primary sm:flex" />
             </>
           ) : null}
         </Carousel>
