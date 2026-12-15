@@ -4,27 +4,27 @@ import Image from "next/image";
 const REASONS = [
   {
     icon: HeartHandshake,
-    title: "Unhurried Consultations",
+    title: "Compassionate Care",
     description:
-      "Dedicated time to hear your concerns thoroughly and answer every question.",
+      "We listen first and treat every patient with warmth, respect, and personal attention. Your comfort and peace of mind matter at every step of your visit.",
   },
   {
     icon: LayoutGrid,
-    title: "Coordinated Care",
+    title: "Experienced Specialists",
     description:
-      "Seamless referrals between skin, general medicine, mental health, and pediatrics.",
+      "Our doctors bring trusted clinical expertise across multiple specialties under one roof. You get accurate guidance and coordinated care without running between clinics.",
   },
   {
     icon: ClipboardCheck,
-    title: "Tailored Follow-Up Plans",
+    title: "Modern Diagnostics",
     description:
-      "Practical, step-by-step guidance built around your daily routine and history.",
+      "Timely tests and clear evaluations help us catch concerns early and plan effectively. Everything is streamlined so you spend less time waiting and more time healing.",
   },
   {
     icon: Clock,
-    title: "Transparent Timings",
+    title: "Transparent & Timely Care",
     description:
-      "Consistent morning and evening clinic hours with prompt confirmation.",
+      "We keep treatment options clear, honest, and easy to understand from day one. Smooth scheduling and prompt follow-ups make quality healthcare stress-free.",
   },
 ] as const;
 

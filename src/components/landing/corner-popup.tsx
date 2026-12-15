@@ -23,22 +23,39 @@ export function CornerPopup({ data }: { data: CornerPopupDto }) {
   useEffect(() => {
     if (!data.active || !hasContent) return;
 
+    const SCROLL_THRESHOLD = 320;
+    let isLoaded = document.readyState === "complete";
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let hasShown = false;
 
-    const showAfterLoad = () => {
+    const tryShow = () => {
+      if (hasShown || !isLoaded || window.scrollY < SCROLL_THRESHOLD) return;
+      hasShown = true;
+      window.removeEventListener("scroll", onScroll);
       timer = setTimeout(() => {
         setIsVisible(true);
-      }, 300);
+      }, 150);
     };
 
-    if (document.readyState === "complete") {
-      showAfterLoad();
+    const onScroll = () => {
+      tryShow();
+    };
+
+    const onLoad = () => {
+      isLoaded = true;
+      tryShow();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (isLoaded) {
+      tryShow();
     } else {
-      window.addEventListener("load", showAfterLoad, { once: true });
+      window.addEventListener("load", onLoad, { once: true });
     }
 
     return () => {
-      window.removeEventListener("load", showAfterLoad);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("load", onLoad);
       if (timer) clearTimeout(timer);
     };
   }, [data.active, hasContent]);

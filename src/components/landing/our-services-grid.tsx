@@ -23,7 +23,7 @@ const STATIC_SERVICES: StaticServiceCard[] = [
     title: "Dermatology",
     badge: "Skin & Hair",
     description:
-      "Clinical diagnosis and evidence-based care for skin, hair, nail, and mucous membrane conditions.",
+      "Comprehensive care for skin, hair, and nail conditions, from acne and allergies to chronic skin disorders. We combine accurate diagnosis with personalized treatments to restore healthy, confident skin.",
     href: "/services",
     icon: Sparkles,
   },
@@ -32,25 +32,25 @@ const STATIC_SERVICES: StaticServiceCard[] = [
     title: "Internal Medicine",
     badge: "Adult Care",
     description:
-      "Complete adult medical care for acute fevers, diabetes, blood pressure, thyroid health, and infections.",
+      "Focused prevention, diagnosis, and long-term management of adult health conditions such as diabetes, hypertension, thyroid disorders, and infections. Our physicians take a whole-body approach to keep your everyday health on track.",
     href: "/services",
     icon: Stethoscope,
   },
   {
     id: "psychiatry",
-    title: "Psychiatry / Mental Health",
+    title: "Psychiatry & Mental Health",
     badge: "Wellbeing",
     description:
-      "Confidential evaluation and supportive management for depression, anxiety, stress, and sleep concerns.",
+      "Confidential, judgment-free support for stress, anxiety, depression, sleep disorders, and emotional well-being. We offer compassionate guidance and evidence-based care tailored to your individual journey.",
     href: "/services",
     icon: Brain,
   },
   {
     id: "pediatrics",
-    title: "Pediatrics",
+    title: "Child Health & Pediatrics",
     badge: "Child Health",
     description:
-      "Compassionate, comprehensive medical care for infants, children, and adolescents, including routine check-ups.",
+      "Gentle, attentive medical care for infants, children, and adolescents—covering routine checkups, vaccinations, growth monitoring, and seasonal illnesses. We partner with parents to support every stage of a child's healthy development.",
     href: "/services",
     icon: Baby,
   },
