@@ -38,7 +38,11 @@ export type AdminIconName =
   | "indian-rupee"
   | "calendar-days"
   | "check"
-  | "calendar-plus";
+  | "calendar-plus"
+  | "mail"
+  | "briefcase"
+  | "message-square"
+  | "palette";
 
 export type AdminNavItem = {
   title: string;
@@ -90,6 +94,30 @@ export const adminNav: AdminNavItem[] = [
         href: "/admin/footer",
         icon: "panel-bottom",
         description: "Links and text in the public footer.",
+      },
+      {
+        title: "Promotional Email",
+        href: "/admin/promotional-email",
+        icon: "mail",
+        description: "Manage newsletter subscribers and send promotional emails.",
+      },
+      {
+        title: "Career Applications",
+        href: "/admin/career-applications",
+        icon: "briefcase",
+        description: "Review job applications and applicant résumés.",
+      },
+      {
+        title: "Contact Page Enquiry",
+        href: "/admin/contact-page-enquiry",
+        icon: "message-square",
+        description: "Review enquiries submitted from the contact page.",
+      },
+      {
+        title: "Colour Palette",
+        href: "/admin/color-palette",
+        icon: "palette",
+        description: "Customize landing page buttons, surfaces, backgrounds, and text colors.",
       },
     ],
   },

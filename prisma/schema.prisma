@@ -738,6 +738,35 @@ model Webpage {
   design9MainHeading String @default("") @map("design9_main_heading")
   design9Description String @default("") @db.Text @map("design9_description")
   design9Cards       Json   @default("[]") @map("design9_cards")
+  design9PhilosophyBadge       String @default("") @map("design9_philosophy_badge")
+  design9PhilosophyHeading     String @default("") @map("design9_philosophy_heading")
+  design9PhilosophyDescription String @default("") @db.Text @map("design9_philosophy_description")
+  design9PhilosophyImage       Json?  @map("design9_philosophy_image")
+  design9PhilosophyPrinciples  Json   @default("[]") @map("design9_philosophy_principles")
+  design9PurposeMiniHeading    String @default("") @map("design9_purpose_mini_heading")
+  design9PurposeMainHeading    String @default("") @map("design9_purpose_main_heading")
+  design9VisionHeading         String @default("") @map("design9_vision_heading")
+  design9VisionDescription     String @default("") @db.Text @map("design9_vision_description")
+  design9VisionImage           Json?  @map("design9_vision_image")
+  design9MissionHeading        String @default("") @map("design9_mission_heading")
+  design9MissionDescription    String @default("") @db.Text @map("design9_mission_description")
+  design9MissionFooterLabel    String @default("") @map("design9_mission_footer_label")
+  design9MissionFooterBadge    String @default("") @map("design9_mission_footer_badge")
+  design9ValuesMiniHeading     String @default("") @map("design9_values_mini_heading")
+  design9ValuesMainHeading     String @default("") @map("design9_values_main_heading")
+  design9ValuesDescription     String @default("") @db.Text @map("design9_values_description")
+  design9ValueCards            Json   @default("[]") @map("design9_value_cards")
+  design9PrinciplesMiniHeading String @default("") @map("design9_principles_mini_heading")
+  design9PrinciplesMainHeading String @default("") @map("design9_principles_main_heading")
+  design9PrinciplesDescription String @default("") @db.Text @map("design9_principles_description")
+  design9PrincipleItems        Json   @default("[]") @map("design9_principle_items")
+  design9CtaHeading            String @default("") @map("design9_cta_heading")
+  design9CtaDescription        String @default("") @db.Text @map("design9_cta_description")
+  design9CtaPrimaryLabel       String @default("") @map("design9_cta_primary_label")
+  design9CtaPrimaryHref        String @default("") @map("design9_cta_primary_href")
+  design9CtaSecondaryLabel     String @default("") @map("design9_cta_secondary_label")
+  design9CtaSecondaryHref      String @default("") @map("design9_cta_secondary_href")
+  design9CtaImage              Json?  @map("design9_cta_image")
 
   design10HeroMiniHeading       String @default("") @map("design10_hero_mini_heading")
   design10HeroMainHeading       String @default("") @map("design10_hero_main_heading")
@@ -880,4 +909,95 @@ model CornerPopup {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("corner_popups")
+}
+
+/// Newsletter subscribers collected from the storefront footer.
+model NewsletterSubscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  siteCode         String    @default("IN") @map("site_code")
+  status           String    @default("SUBSCRIBED")
+  unsubscribeToken String    @unique @default(cuid()) @map("unsubscribe_token")
+  subscribedAt     DateTime  @default(now()) @map("subscribed_at")
+  unsubscribedAt   DateTime? @map("unsubscribed_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("newsletter_subscribers")
+}
+
+enum CareerApplicationStatus {
+  PENDING
+  IN_REVIEW
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+/// Public careers-page job applications. Resume files are PDF or Word, max 5 MB.
+model CareerApplication {
+  id                 String                  @id @default(cuid())
+  firstName          String                  @map("first_name")
+  middleName         String                  @default("") @map("middle_name")
+  lastName           String                  @map("last_name")
+  birthMonth         Int                     @map("birth_month")
+  birthDay           Int                     @map("birth_day")
+  birthYear          Int                     @map("birth_year")
+  streetAddress      String                  @map("street_address")
+  streetAddressLine2 String                  @default("") @map("street_address_line_2")
+  city               String
+  state              String
+  postalCode         String                  @map("postal_code")
+  email              String
+  phone              String
+  linkedIn           String                  @default("") @map("linked_in")
+  positionApplied    String                  @map("position_applied")
+  heardAbout         String                  @map("heard_about")
+  availableStartDate DateTime                @map("available_start_date") @db.Date
+  resumeUrl          String                  @map("resume_url")
+  resumePublicId     String                  @map("resume_public_id")
+  resumeFileName     String                  @map("resume_file_name")
+  resumeMimeType     String                  @map("resume_mime_type")
+  status             CareerApplicationStatus @default(PENDING)
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@map("career_applications")
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum EnquirySource {
+  WEBSITE_IN
+  WEBSITE_COM
+  ADMIN
+  OTHER
+}
+
+/// Public contact page enquiries (Design13 Contact Section).
+model Enquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String        @db.Text
+  source    EnquirySource @default(WEBSITE_IN)
+  status    EnquiryStatus @default(NEW)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([source])
+  @@index([createdAt])
+  @@map("enquiries")
 }

@@ -1,5 +1,8 @@
 import type {
   WebpageDesign9Card,
+  WebpageDesign9PrincipleItem,
+  WebpageDesign9PrinciplePoint,
+  WebpageDesign9ValueCard,
   WebpageDesign10DefineCard, WebpageDesign10TimelineItem, WebpageDesign10Leader, WebpageDesign10GlobalCard, WebpageDesign10ExploreCard,
   WebpageDesign11CapabilityCard, WebpageDesign11ProcessCard, WebpageDesign11EngagementCard, WebpageDesign11FaqItem, WebpageDesign11ExploreCard,
   WebpageDesign12ChallengeCard, WebpageDesign12TextCard, WebpageDesign12ProcessCard, WebpageDesign12OutcomeCard, WebpageDesign12RelatedCard, WebpageDesign12ExploreCard,
@@ -73,6 +76,14 @@ export const createEmptyDesign9Card = (): WebpageDesign9Card => ({
   description: "",
   images: [],
 });
+export const createEmptyDesign9PrinciplePoint =
+  (): WebpageDesign9PrinciplePoint => ({ label: "" });
+export const createEmptyDesign9ValueCard = (): WebpageDesign9ValueCard => ({
+  title: "",
+  description: "",
+});
+export const createEmptyDesign9PrincipleItem =
+  (): WebpageDesign9PrincipleItem => ({ title: "", description: "" });
 export const createEmptyDesign10DefineCard = (): WebpageDesign10DefineCard => ({ heading: "", description: "" });
 export const createEmptyDesign10TimelineItem = (): WebpageDesign10TimelineItem => ({ year: "", heading: "", description: "" });
 export const createEmptyDesign10Leader = (): WebpageDesign10Leader => ({ image: emptyImage(), name: "", designation: "" });
@@ -215,6 +226,48 @@ function normalizeDesign9Cards(value: unknown): WebpageDesign9Card[] {
       heading: typeof row.heading === "string" ? row.heading : "",
       description: typeof row.description === "string" ? row.description : "",
       images: Array.isArray(row.images) ? row.images.map(asImage) : [],
+    };
+  });
+}
+
+function normalizeDesign9Principles(
+  value: unknown,
+): WebpageDesign9PrinciplePoint[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return [createEmptyDesign9PrinciplePoint()];
+  }
+  return value.map((item) => {
+    const row = (item ?? {}) as Record<string, unknown>;
+    return { label: typeof row.label === "string" ? row.label : "" };
+  });
+}
+
+function normalizeDesign9ValueCards(
+  value: unknown,
+): WebpageDesign9ValueCard[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return [createEmptyDesign9ValueCard()];
+  }
+  return value.map((item) => {
+    const row = (item ?? {}) as Record<string, unknown>;
+    return {
+      title: typeof row.title === "string" ? row.title : "",
+      description: typeof row.description === "string" ? row.description : "",
+    };
+  });
+}
+
+function normalizeDesign9PrincipleItems(
+  value: unknown,
+): WebpageDesign9PrincipleItem[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return [createEmptyDesign9PrincipleItem()];
+  }
+  return value.map((item) => {
+    const row = (item ?? {}) as Record<string, unknown>;
+    return {
+      title: typeof row.title === "string" ? row.title : "",
+      description: typeof row.description === "string" ? row.description : "",
     };
   });
 }
@@ -366,6 +419,35 @@ export function createEmptyEditValues(
     design9MainHeading: "",
     design9Description: "",
     design9Cards: [createEmptyDesign9Card()],
+    design9PhilosophyBadge: "",
+    design9PhilosophyHeading: "",
+    design9PhilosophyDescription: "",
+    design9PhilosophyImage: emptyImage(),
+    design9PhilosophyPrinciples: [createEmptyDesign9PrinciplePoint()],
+    design9PurposeMiniHeading: "",
+    design9PurposeMainHeading: "",
+    design9VisionHeading: "",
+    design9VisionDescription: "",
+    design9VisionImage: emptyImage(),
+    design9MissionHeading: "",
+    design9MissionDescription: "",
+    design9MissionFooterLabel: "",
+    design9MissionFooterBadge: "",
+    design9ValuesMiniHeading: "",
+    design9ValuesMainHeading: "",
+    design9ValuesDescription: "",
+    design9ValueCards: [createEmptyDesign9ValueCard()],
+    design9PrinciplesMiniHeading: "",
+    design9PrinciplesMainHeading: "",
+    design9PrinciplesDescription: "",
+    design9PrincipleItems: [createEmptyDesign9PrincipleItem()],
+    design9CtaHeading: "",
+    design9CtaDescription: "",
+    design9CtaPrimaryLabel: "",
+    design9CtaPrimaryHref: "",
+    design9CtaSecondaryLabel: "",
+    design9CtaSecondaryHref: "",
+    design9CtaImage: emptyImage(),
     design10HeroMiniHeading: "", design10HeroMainHeading: "", design10HeroDescription: "", design10HeroImage: emptyImage(),
     design10StoryMiniHeading: "", design10StoryDescription: "", design10StoryParagraph: "", design10StorySmallParagraph: "",
     design10DefineMiniHeading: "", design10DefineCards: [createEmptyDesign10DefineCard()],
@@ -528,6 +610,39 @@ export function dtoToEditValues(data: WebpageDto): WebpageEditFormValues {
     design9MainHeading: data.design9MainHeading || "",
     design9Description: data.design9Description || "",
     design9Cards: normalizeDesign9Cards(data.design9Cards),
+    design9PhilosophyBadge: data.design9PhilosophyBadge || "",
+    design9PhilosophyHeading: data.design9PhilosophyHeading || "",
+    design9PhilosophyDescription: data.design9PhilosophyDescription || "",
+    design9PhilosophyImage: asImage(data.design9PhilosophyImage),
+    design9PhilosophyPrinciples: normalizeDesign9Principles(
+      data.design9PhilosophyPrinciples,
+    ),
+    design9PurposeMiniHeading: data.design9PurposeMiniHeading || "",
+    design9PurposeMainHeading: data.design9PurposeMainHeading || "",
+    design9VisionHeading: data.design9VisionHeading || "",
+    design9VisionDescription: data.design9VisionDescription || "",
+    design9VisionImage: asImage(data.design9VisionImage),
+    design9MissionHeading: data.design9MissionHeading || "",
+    design9MissionDescription: data.design9MissionDescription || "",
+    design9MissionFooterLabel: data.design9MissionFooterLabel || "",
+    design9MissionFooterBadge: data.design9MissionFooterBadge || "",
+    design9ValuesMiniHeading: data.design9ValuesMiniHeading || "",
+    design9ValuesMainHeading: data.design9ValuesMainHeading || "",
+    design9ValuesDescription: data.design9ValuesDescription || "",
+    design9ValueCards: normalizeDesign9ValueCards(data.design9ValueCards),
+    design9PrinciplesMiniHeading: data.design9PrinciplesMiniHeading || "",
+    design9PrinciplesMainHeading: data.design9PrinciplesMainHeading || "",
+    design9PrinciplesDescription: data.design9PrinciplesDescription || "",
+    design9PrincipleItems: normalizeDesign9PrincipleItems(
+      data.design9PrincipleItems,
+    ),
+    design9CtaHeading: data.design9CtaHeading || "",
+    design9CtaDescription: data.design9CtaDescription || "",
+    design9CtaPrimaryLabel: data.design9CtaPrimaryLabel || "",
+    design9CtaPrimaryHref: data.design9CtaPrimaryHref || "",
+    design9CtaSecondaryLabel: data.design9CtaSecondaryLabel || "",
+    design9CtaSecondaryHref: data.design9CtaSecondaryHref || "",
+    design9CtaImage: asImage(data.design9CtaImage),
     design10HeroMiniHeading: data.design10HeroMiniHeading || "", design10HeroMainHeading: data.design10HeroMainHeading || "", design10HeroDescription: data.design10HeroDescription || "", design10HeroImage: asImage(data.design10HeroImage),
     design10StoryMiniHeading: data.design10StoryMiniHeading || "", design10StoryDescription: data.design10StoryDescription || "", design10StoryParagraph: data.design10StoryParagraph || "", design10StorySmallParagraph: data.design10StorySmallParagraph || "",
     design10DefineMiniHeading: data.design10DefineMiniHeading || "", design10DefineCards: normalizeD10(data.design10DefineCards, "define") as WebpageEditFormValues["design10DefineCards"],
@@ -664,6 +779,37 @@ export function buildContentPayload(
     design9MainHeading: values.design9MainHeading ?? "",
     design9Description: values.design9Description ?? "",
     design9Cards: values.design9Cards,
+    design9PhilosophyBadge: values.design9PhilosophyBadge ?? "",
+    design9PhilosophyHeading: values.design9PhilosophyHeading ?? "",
+    design9PhilosophyDescription: values.design9PhilosophyDescription ?? "",
+    design9PhilosophyImage: normalizeImageForPayload(
+      values.design9PhilosophyImage,
+    ),
+    design9PhilosophyPrinciples: values.design9PhilosophyPrinciples,
+    design9PurposeMiniHeading: values.design9PurposeMiniHeading ?? "",
+    design9PurposeMainHeading: values.design9PurposeMainHeading ?? "",
+    design9VisionHeading: values.design9VisionHeading ?? "",
+    design9VisionDescription: values.design9VisionDescription ?? "",
+    design9VisionImage: normalizeImageForPayload(values.design9VisionImage),
+    design9MissionHeading: values.design9MissionHeading ?? "",
+    design9MissionDescription: values.design9MissionDescription ?? "",
+    design9MissionFooterLabel: values.design9MissionFooterLabel ?? "",
+    design9MissionFooterBadge: values.design9MissionFooterBadge ?? "",
+    design9ValuesMiniHeading: values.design9ValuesMiniHeading ?? "",
+    design9ValuesMainHeading: values.design9ValuesMainHeading ?? "",
+    design9ValuesDescription: values.design9ValuesDescription ?? "",
+    design9ValueCards: values.design9ValueCards,
+    design9PrinciplesMiniHeading: values.design9PrinciplesMiniHeading ?? "",
+    design9PrinciplesMainHeading: values.design9PrinciplesMainHeading ?? "",
+    design9PrinciplesDescription: values.design9PrinciplesDescription ?? "",
+    design9PrincipleItems: values.design9PrincipleItems,
+    design9CtaHeading: values.design9CtaHeading ?? "",
+    design9CtaDescription: values.design9CtaDescription ?? "",
+    design9CtaPrimaryLabel: values.design9CtaPrimaryLabel ?? "",
+    design9CtaPrimaryHref: values.design9CtaPrimaryHref ?? "",
+    design9CtaSecondaryLabel: values.design9CtaSecondaryLabel ?? "",
+    design9CtaSecondaryHref: values.design9CtaSecondaryHref ?? "",
+    design9CtaImage: normalizeImageForPayload(values.design9CtaImage),
     design10HeroMiniHeading: values.design10HeroMiniHeading, design10HeroMainHeading: values.design10HeroMainHeading, design10HeroDescription: values.design10HeroDescription, design10HeroImage: normalizeImageForPayload(values.design10HeroImage),
     design10StoryMiniHeading: values.design10StoryMiniHeading, design10StoryDescription: values.design10StoryDescription, design10StoryParagraph: values.design10StoryParagraph, design10StorySmallParagraph: values.design10StorySmallParagraph,
     design10DefineMiniHeading: values.design10DefineMiniHeading, design10DefineCards: values.design10DefineCards,

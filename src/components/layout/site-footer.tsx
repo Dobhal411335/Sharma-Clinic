@@ -123,8 +123,8 @@ export function SiteFooter() {
 
     setIsSubscribing(true);
     try {
-      await subscribeNewsletter(cleanEmail);
-      showSuccess("Thank you for subscribing!");
+      const res = await subscribeNewsletter(cleanEmail);
+      showSuccess(res.message || "Thank you for subscribing!");
       setNewsletterEmail("");
     } catch (err: unknown) {
       const msg =

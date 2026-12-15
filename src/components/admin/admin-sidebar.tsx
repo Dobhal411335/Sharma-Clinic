@@ -3,6 +3,7 @@
 import {
   AppWindow,
   BadgePercent,
+  Briefcase,
   BriefcaseMedical,
   Building2,
   CalendarCheck,
@@ -24,9 +25,12 @@ import {
   KeyRound,
   Landmark,
   LayoutDashboard,
+  Mail,
   Megaphone,
   Menu,
+  MessageSquare,
   Newspaper,
+  Palette,
   PanelBottom,
   Share2,
   ShieldCheck,
@@ -95,6 +99,10 @@ const ICONS: Record<AdminIconName, LucideIcon> = {
   "calendar-days": CalendarDays,
   check: Check,
   "calendar-plus": CalendarPlus,
+  mail: Mail,
+  briefcase: Briefcase,
+  "message-square": MessageSquare,
+  palette: Palette,
 };
 
 function NavIcon({ name }: { name?: AdminIconName }) {

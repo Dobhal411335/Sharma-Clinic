@@ -33,6 +33,13 @@ function dtoToStorefrontWebpage(
       : null,
     sideThumbImage: dto.sideThumbImage?.url ? dto.sideThumbImage : null,
     mainProfileImage: dto.mainProfileImage?.url ? dto.mainProfileImage : null,
+    design9PhilosophyImage: dto.design9PhilosophyImage?.url
+      ? dto.design9PhilosophyImage
+      : null,
+    design9VisionImage: dto.design9VisionImage?.url
+      ? dto.design9VisionImage
+      : null,
+    design9CtaImage: dto.design9CtaImage?.url ? dto.design9CtaImage : null,
     design10HeroImage: dto.design10HeroImage?.url ? dto.design10HeroImage : null,
     design10JourneyImage: dto.design10JourneyImage?.url
       ? dto.design10JourneyImage

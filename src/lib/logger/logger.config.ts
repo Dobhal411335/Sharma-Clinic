@@ -22,55 +22,28 @@ export interface FrontendLoggerConfig {
   slow: SlowLogThresholds;
 }
 
-function parseLogLevel(
-  raw: string | undefined,
-  isProduction: boolean,
-): FrontendLogLevel {
-  const value = raw?.trim().toLowerCase();
-  if (value === "debug" || value === "info" || value === "warn" || value === "error") {
-    return value;
-  }
-  // Defaults when LOG_LEVEL unset: debug in dev, info in production.
-  return isProduction ? "info" : "debug";
-}
+const DEFAULT_SLOW_THRESHOLDS: SlowLogThresholds = {
+  requestMs: 1000,
+  databaseMs: 500,
+  externalApiMs: 2000,
+};
 
-function parseLogFormat(raw: string | undefined, isProduction: boolean): LogFormat {
-  const value = raw?.trim().toLowerCase();
-  if (value === "json" || value === "pretty") {
-    return value;
-  }
-  return isProduction ? "json" : "pretty";
-}
-
-function parsePositiveInt(raw: string | undefined, fallback: number): number {
-  if (!raw?.trim()) return fallback;
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
-  return Math.floor(parsed);
-}
-
-export function readSlowLogThresholds(
-  env: NodeJS.ProcessEnv = process.env,
-): SlowLogThresholds {
-  return {
-    requestMs: parsePositiveInt(env.LOG_SLOW_REQUEST_MS, 1000),
-    databaseMs: parsePositiveInt(env.LOG_SLOW_DATABASE_MS, 500),
-    externalApiMs: parsePositiveInt(env.LOG_SLOW_EXTERNAL_API_MS, 2000),
-  };
+export function readSlowLogThresholds(): SlowLogThresholds {
+  return { ...DEFAULT_SLOW_THRESHOLDS };
 }
 
 export function createLoggerConfig(
   service: string,
   nodeEnv: string | undefined = process.env.NODE_ENV,
-  env: NodeJS.ProcessEnv = process.env,
+  _env?: NodeJS.ProcessEnv,
 ): FrontendLoggerConfig {
   const isProduction = nodeEnv === "production";
   return {
     service,
-    minLevel: parseLogLevel(env.LOG_LEVEL, isProduction),
+    minLevel: "info",
     isProduction,
-    format: parseLogFormat(env.LOG_FORMAT, isProduction),
-    slow: readSlowLogThresholds(env),
+    format: "json",
+    slow: readSlowLogThresholds(),
   };
 }
 

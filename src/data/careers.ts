@@ -5,6 +5,10 @@ export const careersPage = {
 } as const;
 
 export const careerPositions = [
+  "Doctor / Dermatologist",
+  "Nurse / Clinical Assistant",
+  "Front Desk / Receptionist",
+  "Pharmacist / Lab Technician",
   "Sales",
   "Marketing",
   "Research",

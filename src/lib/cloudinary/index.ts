@@ -187,6 +187,64 @@ export async function uploadSinglePdf(file: File): Promise<UploadedAsset> {
   });
 }
 
+const RESUME_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+
+/** Public career application résumé — PDF, DOC, or DOCX up to 5 MB. */
+export async function uploadCareerResume(file: File): Promise<UploadedAsset> {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "";
+  assertFile(
+    file,
+    (item) => {
+      const extOk = ["pdf", "doc", "docx"].includes(ext);
+      const mimeOk =
+        !item.type ||
+        item.type === "application/octet-stream" ||
+        RESUME_MIME_TYPES.has(item.type.toLowerCase());
+      return extOk && mimeOk;
+    },
+    MAX_RESUME_BYTES,
+    "Résumé",
+  );
+  const base =
+    file.name
+      .replace(/\.(pdf|docx?)$/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 60) || "resume";
+  return uploadBuffer(await toBuffer(file), {
+    folder: "sharma-clinic/career-resumes",
+    resourceType: "raw",
+    publicId: `${base}-${Date.now().toString(36)}.${ext}`,
+  });
+}
+
+/** Signed 15-minute Cloudinary download/preview URL for raw résumé files. */
+export function buildCareerResumeAccessUrl(
+  publicId: string,
+  mimeType: string,
+): string {
+  client();
+  const format =
+    mimeType === "application/msword"
+      ? "doc"
+      : mimeType ===
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ? "docx"
+        : "pdf";
+
+  return cloudinary.utils.private_download_url(publicId, format, {
+    resource_type: "raw",
+    type: "upload",
+    attachment: false,
+    expires_at: Math.floor(Date.now() / 1000) + 15 * 60,
+  });
+}
+
 export async function uploadSingleVideo(file: File): Promise<UploadedAsset> {
   assertFile(file, (item) => item.type.startsWith("video/"), MAX_VIDEO_BYTES, "Video");
   return uploadBuffer(await toBuffer(file), {

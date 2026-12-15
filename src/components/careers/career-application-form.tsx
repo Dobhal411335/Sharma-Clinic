@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { careerHeardAbout, careerPositions } from "@/data/careers";
-import { publicApiFetch, toApiError } from "@/lib/api/client";
 import { showError, showSuccess } from "@/lib/toast";
 
 const MONTHS = [
@@ -160,14 +159,29 @@ export function CareerApplicationForm() {
 
     setSubmitting(true);
     try {
-      await publicApiFetch("/sites/IN/careers/applications", {
+      const response = await fetch("/api/public/careers/applications", {
         method: "POST",
         body: formData,
       });
+      const payload = (await response.json().catch(() => null)) as
+        | { success?: boolean; error?: { message?: string } | string; message?: string }
+        | null;
+      if (!response.ok || payload?.success === false) {
+        const msg =
+          (typeof payload?.error === "object" && payload.error?.message) ||
+          (typeof payload?.error === "string" && payload.error) ||
+          payload?.message ||
+          "Application could not be submitted";
+        throw new Error(msg);
+      }
       showSuccess("Application received. We will review your résumé.");
       resetForm();
     } catch (error) {
-      showError(toApiError(error).message || "Application could not be submitted");
+      const msg =
+        error instanceof Error && error.message
+          ? error.message
+          : "Application could not be submitted";
+      showError(msg);
     } finally {
       setSubmitting(false);
     }
