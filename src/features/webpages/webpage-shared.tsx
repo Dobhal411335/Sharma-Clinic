@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,14 +16,18 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
 import { companyDisplayName } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { showError, showSuccess } from "@/lib/toast";
 import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
-import type { WebpageImageAsset } from "@/features/webpages/webpage.types";
+import type {
+  StorefrontWebpage,
+  WebpageImageAsset,
+} from "@/features/webpages/webpage.types";
 
-function Facebook({ className }) {
+function Facebook({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -41,7 +45,7 @@ function Facebook({ className }) {
   );
 }
 
-function Instagram({ className }) {
+function Instagram({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +64,7 @@ function Instagram({ className }) {
     </svg>
   );
 }
-function Youtube({ className }) {
+function Youtube({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -73,7 +77,7 @@ function Youtube({ className }) {
     </svg>
   );
 }
-function Linkedin({ className }) {
+function Linkedin({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -86,7 +90,7 @@ function Linkedin({ className }) {
     </svg>
   );
 }
-function Google({ className }) {
+function Google({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -105,13 +109,15 @@ function Google({ className }) {
 const isFilledText = (value: unknown): value is string =>
   typeof value === "string" && value.replace(/<[^>]*>/g, "").trim().length > 0;
 
-const cleanTextArray = (items = []) =>
-  items.filter((item) => isFilledText(item));
+const cleanTextArray = (items: unknown[] = []): string[] =>
+  items.filter((item): item is string => isFilledText(item));
 
-const cleanObjectArray = (items = [], keys = []) =>
-  items.filter((item) => keys.some((key) => isFilledText(item?.[key])));
+const cleanObjectArray = <T extends Record<string, unknown>>(
+  items: T[] = [],
+  keys: (keyof T)[] = [],
+): T[] => items.filter((item) => keys.some((key) => isFilledText(item?.[key])));
 
-const formatDate = (value) => {
+const formatDate = (value?: string | number | Date | null) => {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
@@ -122,7 +128,13 @@ const formatDate = (value) => {
   });
 };
 
-const HtmlBlock = ({ html, className = "" }) => {
+const HtmlBlock = ({
+  html,
+  className = "",
+}: {
+  html?: string | null;
+  className?: string;
+}) => {
   if (!isFilledText(html)) return null;
   return (
     <div
@@ -246,7 +258,7 @@ const ImageDotsCarousel = ({
   images?: WebpageImageAsset[];
   alt?: string;
 }) => {
-  const [api, setApi] = useState(null);
+  const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = images.filter((img) => img?.url);
 
@@ -326,7 +338,7 @@ const ImageDotsCarousel = ({
   );
 };
 
-const StaticSidebarCard = ({ data }) => {
+const StaticSidebarCard = ({ data }: { data: StorefrontWebpage }) => {
   const firstAd = Array.isArray(data.advertisements)
     ? data.advertisements.find((ad) => ad?.image?.url)
     : null;
@@ -431,7 +443,13 @@ const GetInTouchCard = ({ pageTitle = "" }) => {
   );
 };
 
-const AuthorCard = ({ data }) => {
+type SocialItem = {
+  href: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+};
+
+const AuthorCard = ({ data }: { data: StorefrontWebpage }) => {
   const authorName = data.sideThumbName || "";
   const authorRole = data.sideThumbDesignation || "";
   const authorDescription = data.sideThumbDescription || "";
@@ -439,20 +457,22 @@ const AuthorCard = ({ data }) => {
     data.sideThumbImage?.url ||
     data.mainProfileImage?.url ||
     data.bannerImage?.url;
-  const socials = [
-    data.facebookUrl
-      ? { href: data.facebookUrl, label: "Facebook", icon: Facebook }
-      : null,
-    data.instaUrl
-      ? { href: data.instaUrl, label: "Instagram", icon: Instagram }
-      : null,
-    data.youtubeUrl
-      ? { href: data.youtubeUrl, label: "Website", icon: Globe }
-      : null,
-    data.googleUrl
-      ? { href: data.googleUrl, label: "Google", icon: Google }
-      : null,
-  ].filter(Boolean);
+  const socials = (
+    [
+      data.facebookUrl
+        ? { href: data.facebookUrl, label: "Facebook", icon: Facebook }
+        : null,
+      data.instaUrl
+        ? { href: data.instaUrl, label: "Instagram", icon: Instagram }
+        : null,
+      data.youtubeUrl
+        ? { href: data.youtubeUrl, label: "Website", icon: Globe }
+        : null,
+      data.googleUrl
+        ? { href: data.googleUrl, label: "Google", icon: Google }
+        : null,
+    ] as Array<SocialItem | null>
+  ).filter((item): item is SocialItem => Boolean(item));
 
   return (
     <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
@@ -515,7 +535,8 @@ const AuthorCard = ({ data }) => {
   );
 };
 
-const ShareCard = ({ slug }) => {
+const ShareCard = ({ slug }: { slug: string }) => {
+  const company = useCompanyBasicInfo();
   const shareUrl =
     typeof window !== "undefined" ? `${window.location.origin}/${slug}` : "";
 
@@ -525,7 +546,7 @@ const ShareCard = ({ slug }) => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: companyDisplayName,
+          title: companyDisplayName(company?.companyName),
           url: shareUrl,
         });
         return;
@@ -533,7 +554,7 @@ const ShareCard = ({ slug }) => {
       await navigator.clipboard.writeText(shareUrl);
       showSuccess("Link copied for sharing");
     } catch (error) {
-      if (error?.name !== "AbortError") {
+      if (!(error instanceof Error && error.name === "AbortError")) {
         showError("Unable to share this page");
       }
     }
