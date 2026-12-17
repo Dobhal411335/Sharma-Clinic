@@ -88,7 +88,7 @@ export function CornerPopup({ data }: { data: CornerPopupDto }) {
         type="button"
         onClick={handleReopen}
         aria-label="Open clinic hours"
-        className="fixed left-4 bottom-4 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2.5 font-label text-xs font-semibold tracking-wide text-on-primary shadow-lg transition-colors hover:bg-secondary sm:left-1 sm:bottom-6"
+        className="fixed w-fit right-5 bottom-10 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2.5 font-label text-xs font-semibold tracking-wide text-on-primary shadow-lg transition-colors hover:bg-secondary sm:left-1 sm:bottom-6"
       >
         <Clock className="size-4" aria-hidden="true" />
         <span>Clinic Hours</span>
@@ -100,7 +100,7 @@ export function CornerPopup({ data }: { data: CornerPopupDto }) {
     <aside
       role="complementary"
       aria-label={data.title || "Clinic Opening Hours"}
-      className={`fixed left-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-[360px] transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] sm:left-6 sm:bottom-6 ${
+      className={`fixed left-5 bottom-10 z-50 w-[calc(100vw-2rem)] max-w-[360px] transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] sm:left-6 sm:bottom-6 ${
         isVisible
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-4 opacity-0"

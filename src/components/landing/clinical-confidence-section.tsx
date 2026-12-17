@@ -8,11 +8,11 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
   const cards = config.cards.slice(0, 2);
   return (
     <section
-      className="border-y border-border bg-warm-cream py-10 sm:py-12"
+      className="border-y border-border bg-warm-cream py-16 sm:py-12"
       aria-labelledby="clinical-confidence-heading"
     >
       <div className="mx-auto grid max-w-[1290px] gap-6 px-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.75fr)] lg:items-stretch">
-        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-xl bg-primary px-8 py-12 text-on-primary sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
+        <div className="relative flex min-h-[26rem] flex-col justify-center overflow-hidden rounded-xl bg-primary px-5 py-12 text-on-primary sm:col-span-2 sm:px-10 lg:col-span-1 lg:px-12 lg:py-14">
           {config.backgroundImageUrl ? (
             <Image
               src={config.backgroundImageUrl}
@@ -24,14 +24,14 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
           ) : null}
           <div className="relative z-10">
             {config.badgeText ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-on-secondary">
+              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-on-secondary">
                 <span className="size-2 rounded-full bg-soft-mint" />
                 {config.badgeText}
               </span>
             ) : null}
             <h2
               id="clinical-confidence-heading"
-              className="mt-7 max-w-2xl font-display text-4xl font-bold leading-[1.05] line-clamp-3 tracking-tight sm:text-5xl"
+              className="mt-7 max-w-2xl font-display text-4xl font-bold leading-[1.05] line-clamp-5 tracking-tight sm:text-5xl"
             >
               {config.heading}
             </h2>
@@ -54,7 +54,7 @@ export function ClinicalConfidenceSection({ config }: { config: StorefrontClinic
                 <Button
                   asChild
                   variant="ghost"
-                  className="rounded-full border border-white bg-transparent px-7 py-6 font-semibold text-white transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded border border-white bg-transparent px-7 py-6 font-semibold text-white transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <Link href={config.button2Url || "#"}>
                     {config.button2Label}
@@ -106,7 +106,7 @@ function ConfidenceCard({
         {card.buttonLabel ? (
           <Link
             href={card.buttonUrl || "#"}
-            className="mt-auto pt-5 text-xs font-semibold text-[#176e73] hover:underline"
+            className="mt-auto pt-5 text-[13px] font-semibold text-[#176e73] hover:underline"
           >
             {card.buttonLabel} <span aria-hidden>→</span>
           </Link>

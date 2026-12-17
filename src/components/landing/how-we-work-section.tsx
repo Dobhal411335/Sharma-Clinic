@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, CalendarDays, FileText, UserSearch } from "lucide-react";
+import { ArrowUpRight, Building2, CalendarDays, CalendarPlus, FileText, UserSearch } from "lucide-react";
 
 const steps = [
   {
@@ -90,9 +90,14 @@ export function HowWeWorkSection() {
         <div className="mt-12 flex justify-center">
           <Link
             href="/doctors"
-            className="inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+            className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
           >
-            Book Appointment
+            <CalendarPlus className="size-4 shrink-0" aria-hidden="true" />
+            <span>Book Appointment</span>
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

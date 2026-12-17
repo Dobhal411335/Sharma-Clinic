@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Eye } from "lucide-react";
+import { CalendarPlus, Eye, UserRound } from "lucide-react";
 
 import { DoctorQuickViewModal } from "@/components/doctors/doctor-quick-view-modal";
 import {
@@ -86,15 +86,17 @@ export function DoctorShowcaseCard({ doctor }: DoctorShowcaseCardProps) {
           <footer className="grid grid-cols-2 gap-2.5 border-t border-border pt-4">
             <Link
               href={href}
-              className="inline-flex items-center justify-center rounded border border-border px-3 py-2.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded border border-border px-3 py-2.5 text-[12px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
             >
-              View Profile
+              <UserRound className="size-3.5 shrink-0 text-secondary" aria-hidden="true" />
+              <span>View Profile</span>
             </Link>
             <Link
               href={bookHref}
-              className="inline-flex items-center justify-center rounded bg-primary px-3 py-2.5 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded bg-primary px-3 py-2.5 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
             >
-              Book Now
+              <CalendarPlus className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Book Now</span>
             </Link>
           </footer>
         </div>

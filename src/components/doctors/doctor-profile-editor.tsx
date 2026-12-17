@@ -274,6 +274,8 @@ export function DoctorProfileEditor({
     if (!validated.success) {
       setErrors(validated.errors);
       setSection("basic");
+      const firstError = Object.values(validated.errors).find(Boolean);
+      showError(firstError || "Please fill in all required profile fields.");
       return;
     }
     setErrors({});

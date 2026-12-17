@@ -1,19 +1,14 @@
-// @ts-nocheck — ported Hotel helpers; keep visual parity with storefront designs.
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ChevronDown,
   Globe,
   Link as LinkIcon,
   MessageCircle,
   Phone,
-  Quote,
   Share2,
-  AlertTriangle,
-  Check,
 } from "lucide-react";
 import {
   Carousel,
@@ -26,7 +21,7 @@ import { companyDisplayName } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { showError, showSuccess } from "@/lib/toast";
 import { useCompanyBasicInfo } from "@/providers/company-basic-info-provider";
-import type { StorefrontWebpage, WebpageImageAsset } from "@/features/webpages/webpage.types";
+import type { WebpageImageAsset } from "@/features/webpages/webpage.types";
 
 function Facebook({ className }) {
   return (
@@ -211,7 +206,7 @@ const WebpageHero = ({
       <div className="relative max-w-4xl pb-2 lg:pb-8">
         <WebpageHeroMini light>{miniHeading}</WebpageHeroMini>
         {isFilledText(mainHeading) ? (
-          <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-[clamp(3.25rem,5.5vw,4.5rem)]">
+          <h1 className="mt-5 max-w-4xl font-display text-3xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-[clamp(3.25rem,5.5vw,5rem)]">
             {mainHeading}
           </h1>
         ) : null}

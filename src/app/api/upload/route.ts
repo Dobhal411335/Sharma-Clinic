@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { auth } from "@/auth";
 import { requireAdmin } from "@/lib/auth/guards";
+import { isAdmin, isDoctor } from "@/lib/auth/permissions";
 import {
   CloudinaryError,
   deleteSingleImage,
@@ -139,10 +141,18 @@ function handleCloudinaryError(error: unknown): NextResponse<ApiErrorBody> {
 }
 
 async function postHandler(request: Request): Promise<Response> {
-  const auth = await requireUploadAdmin();
-  if (!auth.ok) {
-    return auth.response;
+  const session = await auth();
+  if (!session?.user?.id) {
+    return jsonError(401, "UNAUTHORIZED", "Authentication required.");
   }
+
+  const userIsAdmin = isAdmin(session.user);
+  const userIsDoctor = isDoctor(session.user);
+  if (!userIsAdmin && !userIsDoctor) {
+    return jsonError(403, "FORBIDDEN", "Staff access required.");
+  }
+
+  setRequestUser(session.user.id, session.user.role);
 
   let formData: FormData;
   try {
@@ -158,6 +168,10 @@ async function postHandler(request: Request): Promise<Response> {
       "INVALID_UPLOAD_TYPE",
       "type must be one of: single-image, multiple-images, single-pdf, single-video.",
     );
+  }
+
+  if (!userIsAdmin && typeValue !== "single-image") {
+    return jsonError(403, "FORBIDDEN", "Admin access required.");
   }
 
   try {

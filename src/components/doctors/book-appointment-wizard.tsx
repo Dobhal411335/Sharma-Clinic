@@ -16,12 +16,14 @@ import {
   Check,
   ChevronRight,
   FileUp,
+  Home,
   Loader2,
   Lock,
   MapPin,
   Pencil,
   Phone,
   ShieldCheck,
+  Stethoscope,
   Trash2,
   Wallet,
 } from "lucide-react";
@@ -60,6 +62,31 @@ type FormErrors = Partial<
     string
   >
 >;
+
+const ERROR_FIELD_IDS: Record<keyof FormErrors, string> = {
+  patientName: "book-name",
+  email: "book-email",
+  phone: "book-phone",
+  scheduledAt: "book-slot",
+  medicalHistory: "book-medical-history",
+};
+
+function scrollToFirstErrorField(nextErrors: FormErrors) {
+  const firstKey = (Object.keys(ERROR_FIELD_IDS) as Array<keyof FormErrors>).find(
+    (key) => Boolean(nextErrors[key]),
+  );
+  if (!firstKey) return;
+  const element = document.getElementById(ERROR_FIELD_IDS[firstKey]);
+  if (!element) return;
+  element.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLButtonElement
+  ) {
+    element.focus({ preventScroll: true });
+  }
+}
 
 type Step = 1 | 2 | 3;
 
@@ -225,7 +252,7 @@ function DoctorSummarySidebar({
 }) {
   return (
     <aside className="flex flex-col gap-5 lg:sticky lg:top-24 lg:col-span-4">
-      <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm">
+      <div className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 md:p-6 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-soft-mint">
             {doctor.photoUrl ? (
@@ -374,6 +401,14 @@ export function BookAppointmentWizard({
         : "";
 
   const [step, setStep] = useState<Step>(1);
+  const formTopRef = useRef<HTMLDivElement>(null);
+  const prevStepRef = useRef<Step>(step);
+
+  useEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [step]);
   const [patientName, setPatientName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -492,7 +527,7 @@ export function BookAppointmentWizard({
     }
   };
 
-  const validate = (): boolean => {
+  const validate = (): FormErrors => {
     const next: FormErrors = {};
     if (!patientName.trim()) next.patientName = "Name is required";
     if (!email.trim()) next.email = "Email is required";
@@ -514,7 +549,7 @@ export function BookAppointmentWizard({
       next.scheduledAt = "This doctor is not available for online booking yet.";
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return next;
   };
 
   const openCheckout = async (created: BookingResult) => {
@@ -562,13 +597,23 @@ export function BookAppointmentWizard({
 
   const goToReview = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!validate() || !slot || !staffDoctorId) return;
+    const nextErrors = validate();
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError || !slot || !staffDoctorId) {
+      showError(firstError || "Please fill in all required details");
+      scrollToFirstErrorField(nextErrors);
+      return;
+    }
     setStep(2);
   };
 
   const confirmAndPay = async () => {
-    if (!validate() || !slot || !staffDoctorId) {
+    const nextErrors = validate();
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError || !slot || !staffDoctorId) {
+      showError(firstError || "Please fill in all required details");
       setStep(1);
+      requestAnimationFrame(() => scrollToFirstErrorField(nextErrors));
       return;
     }
 
@@ -678,7 +723,7 @@ export function BookAppointmentWizard({
 
       {/* SECTION 3: Main Two-Column Booking Workspace */}
       <section className="py-12 lg:py-16">
-        <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-start gap-8 px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-[1290px] grid-cols-1 items-start gap-8 px-4 lg:grid-cols-12">
           <DoctorSummarySidebar
             doctor={doctor}
             displayName={displayName}
@@ -688,12 +733,12 @@ export function BookAppointmentWizard({
             clinicPhone={clinicPhone}
           />
 
-          <div className="flex flex-col gap-6 lg:col-span-8">
+          <div ref={formTopRef} className="flex scroll-mt-24 flex-col gap-6 lg:col-span-8">
             {/* STEP 1: PATIENT DETAILS & SLOT SELECTION */}
             {step === 1 ? (
               <section
                 aria-labelledby="step-1-heading"
-                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-4 shadow-sm lg:p-8"
               >
                 <div className="flex flex-col gap-1 border-b border-border pb-4">
                   <span className="text-[12px] font-semibold uppercase tracking-[0.75px] text-secondary">
@@ -713,7 +758,7 @@ export function BookAppointmentWizard({
 
                 <form onSubmit={goToReview} noValidate className="flex flex-col gap-6">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
+                    <div id="book-slot" className="flex flex-col gap-1.5">
                       <label
                         htmlFor="book-name"
                         className="text-[14px] font-semibold text-on-surface"
@@ -735,7 +780,7 @@ export function BookAppointmentWizard({
                       ) : null}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div id="book-slot" className="flex flex-col gap-1.5">
                       <label
                         htmlFor="book-email"
                         className="text-[14px] font-semibold text-on-surface"
@@ -758,7 +803,7 @@ export function BookAppointmentWizard({
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
+                    <div id="book-slot" className="flex flex-col gap-1.5">
                       <label
                         htmlFor="book-phone"
                         className="text-[14px] font-semibold text-on-surface"
@@ -788,7 +833,7 @@ export function BookAppointmentWizard({
                       ) : null}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
+                    <div id="book-slot" className="flex flex-col gap-1.5">
                       <label className="text-[14px] font-semibold text-on-surface">
                         Date &amp; Time <span className="text-error">*</span>
                       </label>
@@ -840,7 +885,10 @@ export function BookAppointmentWizard({
                     />
                   </div>
 
-                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-soft-mint p-5">
+                  <div
+                    id="book-medical-history"
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-soft-mint p-5"
+                  >
                     <div className="flex flex-col gap-1">
                       <span className="text-[14px] font-semibold text-primary">
                         Medical History / Report Upload{" "}
@@ -918,18 +966,18 @@ export function BookAppointmentWizard({
                     ) : null}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
                     <Link
                       href={doctorHref}
-                      className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
+                      className="inline-flex text-nowrap items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                      <span>Back to Doctor</span>
+                      <span>Back</span>
                     </Link>
                     <button
                       type="submit"
                       disabled={medicalHistoryUploading}
-                      className="inline-flex items-center justify-center gap-2 rounded bg-primary px-7 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex text-nowrap items-center justify-center gap-2 rounded bg-primary px-5 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
                     >
                       <span>Continue to Review</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -943,7 +991,7 @@ export function BookAppointmentWizard({
             {step === 2 ? (
               <section
                 aria-labelledby="step-2-heading"
-                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-4 shadow-sm lg:p-8"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                   <div className="flex flex-col gap-1">
@@ -956,19 +1004,7 @@ export function BookAppointmentWizard({
                     >
                       Review &amp; Secure Online Payment
                     </h2>
-                    <p className="text-[13px] leading-5 text-on-surface-muted">
-                      {feePaise > 0
-                        ? "Online payment via Razorpay is required to confirm your consultation slot."
-                        : "Please verify your details below and confirm your appointment."}
-                    </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-soft-mint px-3 py-1.5 text-[12px] font-semibold text-primary">
-                    <ShieldCheck
-                      className="h-4 w-4 text-secondary"
-                      aria-hidden="true"
-                    />
-                    <span>256-Bit SSL Encrypted</span>
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -1108,16 +1144,16 @@ export function BookAppointmentWizard({
                     type="button"
                     disabled={submitting}
                     onClick={() => setStep(1)}
-                    className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream disabled:opacity-50"
+                    className="inline-flex text-nowrap  items-center gap-2 rounded border border-border bg-surface px-4 py-3 text-[14px] font-semibold text-on-surface transition-colors hover:bg-warm-cream disabled:opacity-50"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
-                    <span>Edit Details</span>
+                    <span>Edit</span>
                   </button>
                   <button
                     type="button"
                     disabled={submitting}
                     onClick={() => void confirmAndPay()}
-                    className="inline-flex items-center justify-center gap-2 rounded bg-primary px-8 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
+                    className="inline-flex text-nowrap items-center justify-center gap-2 rounded bg-primary px-4 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -1146,7 +1182,7 @@ export function BookAppointmentWizard({
             {step === 3 && booking ? (
               <section
                 aria-labelledby="step-3-heading"
-                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-6 shadow-sm lg:p-8"
+                className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-4 shadow-sm lg:p-8"
               >
                 <div className="flex flex-col justify-between gap-4 rounded-xl border border-secondary bg-soft-mint p-6 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-4">
@@ -1176,7 +1212,7 @@ export function BookAppointmentWizard({
                     <span className="text-[12px] font-semibold uppercase text-on-soft-mint">
                       Booking Reference
                     </span>
-                    <span className="font-display text-[20px] font-semibold tabular-nums text-primary">
+                    <span className="font-display text-[15px] md:text-[20px] font-semibold tabular-nums text-primary">
                       {booking.bookingReference}
                     </span>
                   </div>
@@ -1232,18 +1268,20 @@ export function BookAppointmentWizard({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
                   <Link
                     href={doctorHref}
-                    className="inline-flex items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+                    className="inline-flex text-nowrap items-center gap-2 rounded border border-border bg-surface px-5 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
                   >
-                    Back to Doctor Profile
+                    <Stethoscope className="size-4 shrink-0 text-secondary" aria-hidden="true" />
+                    <span>Back to Doctor</span>
                   </Link>
                   <Link
                     href="/"
-                    className="inline-flex items-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+                    className="inline-flex text-nowrap items-center gap-2 rounded bg-primary px-6 py-3 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
                   >
-                    Go to Home Page
+                    <Home className="size-4 shrink-0" aria-hidden="true" />
+                    <span>Go to Home</span>
                   </Link>
                 </div>
               </section>

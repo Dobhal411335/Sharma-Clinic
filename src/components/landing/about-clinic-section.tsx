@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import Image from "next/image";
 
 const HIGHLIGHTS = [
@@ -53,10 +53,13 @@ export function AboutClinicSection() {
           <div className="pt-2">
             <Link
               href="/doctors"
-              className="group inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-all duration-300 hover:bg-soft-minp"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
             >
               <span>Meet Our Doctors</span>
-              <ArrowRight className="h-4 w-4 transition-all duration-300 group-hover:ml-2 group-hover:-rotate-45" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>

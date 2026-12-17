@@ -60,14 +60,6 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
               and choose a doctor for your consultation.
             </p>
           </div>
-
-          <Link
-            href="/doctors"
-            className="inline-flex items-center gap-2 self-start rounded-lg border border-gray-300 bg-warm-cream px-5 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:bg-soft-mint lg:self-end"
-          >
-            <span>View All Doctors</span>
-            <ArrowUpRight className="h-4 w-4 text-secondary" aria-hidden="true" />
-          </Link>
         </div>
 
         {specialities.length > 0 ? (
@@ -108,7 +100,7 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
             No doctors found for this speciality.
           </p>
         ) : (
-          <div className="relative py-5">
+          <div className="relative py-2 md:py-5">
             <Carousel
               key={carouselKey}
               opts={{ align: "start", loop: filteredDoctors.length > 3 }}
@@ -118,9 +110,11 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
                 {filteredDoctors.map((doctor) => (
                   <CarouselItem
                     key={doctor.id}
-                    className="basis-[85%] pl-6 sm:basis-1/2 lg:basis-1/3 py-5"
+                    className="basis-full pl-6 py-5 sm:basis-1/2 lg:basis-1/3"
                   >
-                    <DoctorShowcaseCard doctor={doctor} />
+                    <div className="mx-auto w-full max-w-[420px] sm:max-w-none">
+                      <DoctorShowcaseCard doctor={doctor} />
+                    </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
@@ -134,6 +128,16 @@ export function OurDoctorsSection({ doctors, specialities }: OurDoctorsSectionPr
             </Carousel>
           </div>
         )}
+          <Link
+            href="/doctors"
+            className="group inline-flex items-center gap-2 self-center rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
+          >
+            <span>View All Doctors</span>
+            <ArrowUpRight
+              className="h-4 w-4 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </Link>
       </div>
     </section>
   );

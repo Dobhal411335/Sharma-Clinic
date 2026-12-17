@@ -121,7 +121,7 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
             </div>
 
             {visibleReviews.length > 3 ? (
-              <div className="z-10 flex shrink-0 items-center gap-2">
+              <div className="z-10 flex shrink-0 items-end justify-end gap-2">
                 <CarouselPrevious className="static inset-auto size-10 translate-y-0 border-border bg-surface text-primary shadow-sm hover:bg-soft-mint" />
                 <Button
                   type="button"
@@ -159,10 +159,13 @@ export function TestimonialsGrid({ reviews = [] }: TestimonialsGridProps) {
         <div className="mt-10 flex justify-center">
           <Link
             href="/testimonials"
-            className="inline-flex w-fit items-center gap-1.5 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+            className="group inline-flex w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
           >
             <span>View All Testimonials</span>
-            <ArrowUpRight className="size-4" aria-hidden />
+            <ArrowUpRight
+              className="size-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

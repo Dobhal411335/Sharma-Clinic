@@ -31,13 +31,13 @@ function TestimonialCard({ review }: { review: CustomerReview }) {
     .join("");
 
   return (
-    <figure className="group flex h-full flex-col rounded-xl border border-border bg-surface p-7 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md sm:p-8">
+    <figure className="group flex h-full w-full min-w-0 flex-col rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md sm:p-7 md:p-8">
       <QuoteMark />
-      <blockquote className="mt-6 flex-1 font-body text-base leading-relaxed text-on-surface sm:text-[1.05rem]">
+      <blockquote className="mt-5 flex-1 break-words font-body text-[15px] leading-relaxed text-on-surface sm:mt-6 sm:text-[1.05rem]">
         “{review.description}”
       </blockquote>
-      <figcaption className="mt-8 flex items-center gap-3 border-t border-border pt-5">
-        <Avatar size="lg" className="overflow-hidden ring-2 ring-soft-mint transition-transform duration-300 ease-out group-hover:scale-105">
+      <figcaption className="mt-6 flex min-w-0 items-center gap-3 border-t border-border pt-4 sm:mt-8 sm:pt-5">
+        <Avatar size="lg" className="shrink-0 overflow-hidden ring-2 ring-soft-mint transition-transform duration-300 ease-out group-hover:scale-105">
           <AvatarImage src={review.imageUrl} alt={review.customerName} />
           <AvatarFallback className="bg-soft-mint text-xs font-semibold text-primary">
             {initials || "CU"}
@@ -58,9 +58,9 @@ function TestimonialCard({ review }: { review: CustomerReview }) {
 
 export function TestimonialsPageView({ reviews }: TestimonialsPageViewProps) {
   return (
-    <section className="bg-warm-cream" aria-labelledby="all-testimonials-heading">
-      <div className="container-page section-space py-12 sm:py-16 lg:py-20">
-        <nav className="mb-8 font-body text-sm text-on-surface-muted" aria-label="Breadcrumb">
+    <section className="overflow-x-hidden bg-warm-cream" aria-labelledby="all-testimonials-heading">
+      <div className="container-page section-space py-10 sm:py-16 lg:py-20">
+        <nav className="mb-6 font-body text-sm text-on-surface-muted sm:mb-8" aria-label="Breadcrumb">
           <Link href="/" className="transition-colors hover:text-primary">
             Home
           </Link>
@@ -74,17 +74,17 @@ export function TestimonialsPageView({ reviews }: TestimonialsPageViewProps) {
           </span>
           <h1
             id="all-testimonials-heading"
-            className="mt-4 font-display text-4xl leading-[1.05] font-bold tracking-tight text-primary sm:text-5xl"
+            className="mt-4 font-display text-3xl leading-[1.08] font-bold tracking-tight text-primary sm:text-4xl lg:text-5xl"
           >
             What our patients say
           </h1>
-          <div className="mt-5 h-1 w-20 rounded bg-primary" />
+          <div className="mt-4 h-1 w-20 rounded bg-primary sm:mt-5" />
         </div>
 
         {reviews.length === 0 ? (
           <p className="mt-12 font-body text-base text-on-surface-muted">No testimonials to show yet.</p>
         ) : (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {reviews.map((review) => (
               <TestimonialCard key={review.id} review={review} />
             ))}

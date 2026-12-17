@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -454,13 +455,6 @@ export function ClinicGallerySection({ items = [] }: ClinicGallerySectionProps) 
               dedicated to providing compassionate healthcare.
             </p>
           </div>
-          <Link
-            href="/gallery"
-            className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-secondary underline hover:text-primary"
-          >
-            <span>View Complete Gallery</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
 
         <ClinicGalleryInteractive items={items} />
@@ -468,10 +462,13 @@ export function ClinicGallerySection({ items = [] }: ClinicGallerySectionProps) 
         <div className="flex justify-center pt-2">
           <Link
             href="/gallery"
-            className="inline-flex items-center gap-2 rounded bg-primary px-7 py-3.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+            className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
           >
             <span>Explore Complete Gallery</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>

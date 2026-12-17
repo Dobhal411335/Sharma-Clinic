@@ -134,7 +134,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
   return (
     <div className="min-h-screen bg-surface text-on-surface font-body antialiased">
       {/* SECTION 1: HERO SECTION (Full-screen Design10-style editorial hero) */}
-      <section className="relative flex min-h-screen items-end overflow-hidden bg-primary px-6 py-20 text-on-primary sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
+      <section className="relative flex min-h-[75vh] items-end overflow-hidden bg-primary px-6 py-20 text-on-primary sm:px-10 md:px-16 lg:px-[10%] lg:py-28">
         {heroMobileImage ? (
           <Image
             src={heroMobileImage}
@@ -159,7 +159,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
         <div className="relative z-10 max-w-4xl pb-2 lg:pb-8">
           <WebpageHeroMini light>{data.design9MiniHeading}</WebpageHeroMini>
           {isFilledText(data.design9MainHeading) ? (
-            <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[.94] tracking-[-.045em] text-on-primary lg:text-[clamp(4.5rem,7vw,6rem)]">
+            <h1 className="mt-5 max-w-4xl text-5xl font-semibold leading-[.94] tracking-[-.045em] text-on-primary lg:text-[clamp(4.5rem,7vw,6rem)]">
               {data.design9MainHeading}
             </h1>
           ) : null}
@@ -175,7 +175,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
       {hasPhilosophySection && (
         <section
           id="philosophy"
-          className="border-b border-border bg-warm-cream py-16 lg:py-20"
+          className="border-b border-border bg-warm-cream py-10 md:py-16 lg:py-20"
         >
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
             <div className="flex flex-col items-start gap-5 lg:col-span-6">
@@ -223,7 +223,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
             {philosophyImageUrl ? (
               <div className="lg:col-span-6">
                 <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm">
-                  <div className="relative h-[460px] w-full overflow-hidden rounded-xl">
+                  <div className="relative h-[250px] md:h-[460px] w-full overflow-hidden rounded-xl">
                     <Image
                       src={philosophyImageUrl}
                       alt={
@@ -245,7 +245,7 @@ export function Design9Page({ data }: { data: StorefrontWebpage }) {
 
       {/* SECTION 3: VISION AND MISSION SECTION */}
       {hasPurposeSection && (
-        <section className="border-b border-border bg-surface py-16 lg:py-20">
+        <section className="border-b border-border bg-surface py-10 md:py-16 lg:py-20">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6">
             {(isFilledText(data.design9PurposeMiniHeading) ||
               isFilledText(data.design9PurposeMainHeading)) && (

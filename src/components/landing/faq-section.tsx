@@ -35,10 +35,13 @@ export function FaqSection({ items }: FaqSectionProps) {
           </p>
           <Link
             href="/faq"
-            className="inline-flex items-center justify-center gap-2 rounded border border-primary bg-surface px-6 py-3 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+            className="group inline-flex shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-lg border border-primary bg-primary px-6 py-3 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
           >
             <span>View All FAQs</span>
-            <ArrowUpRight className="size-4" aria-hidden="true" />
+            <ArrowUpRight
+              className="size-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
@@ -50,8 +53,8 @@ export function FaqSection({ items }: FaqSectionProps) {
                 value={faq.id}
                 className="overflow-hidden rounded-md border border-border bg-surface"
               >
-                <AccordionTrigger className="cursor-pointer rounded-none px-6 py-4 text-left font-display text-[17px] font-semibold text-on-surface no-underline hover:bg-warm-cream hover:no-underline focus-visible:ring-2 focus-visible:ring-secondary [&>svg]:hidden!">
-                  {faq.question}
+                <AccordionTrigger className="cursor-pointer items-center gap-3 rounded-none px-4 py-4 text-left font-display text-[16px] font-semibold text-on-surface no-underline hover:bg-warm-cream hover:no-underline focus-visible:ring-2 focus-visible:ring-secondary sm:gap-4 sm:px-6 sm:text-[17px] [&>svg]:hidden!">
+                  <span className="min-w-0 flex-1">{faq.question}</span>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-soft-mint text-lg font-medium leading-none text-primary">
                     <span
                       className="group-aria-expanded/accordion-trigger:hidden"

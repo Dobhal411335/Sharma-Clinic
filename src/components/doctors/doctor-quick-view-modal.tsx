@@ -197,11 +197,11 @@ export function DoctorQuickViewModal({
         </div>
 
         {/* Bottom Actions */}
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-warm-cream px-6 py-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-start md:justify-end gap-3 border-t border-border bg-warm-cream px-6 py-4">
           <Link
             href={profileHref}
             onClick={onClose}
-            className="inline-flex items-center justify-center gap-2 rounded border border-border bg-surface px-5 py-2.5 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
+            className="inline-flex w-60 items-center justify-center gap-2 rounded border border-border bg-surface px-5 py-2.5 text-[14px] font-semibold text-primary transition-colors hover:bg-soft-mint"
           >
             <span>View Full Profile</span>
             <ArrowUpRight
@@ -213,7 +213,7 @@ export function DoctorQuickViewModal({
             <Link
               href={bookingHref}
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-2 rounded bg-primary px-6 py-2.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+              className="inline-flex w-full md:w-fit items-center justify-center gap-2 rounded bg-primary px-6 py-2.5 text-[14px] font-semibold text-on-primary transition-colors hover:bg-secondary"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
               <span>Book Appointment</span>

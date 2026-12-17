@@ -27,7 +27,7 @@ export function TrustPillarsBar() {
   return (
     <section
       aria-label="Clinic highlights"
-      className="border-y border-border bg-soft-mint py-10"
+      className="border-y border-border bg-soft-mint py-16"
     >
       <div className="mx-auto grid max-w-[1290px] grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
         {PILLARS.map(({ icon: Icon, title, description }) => (

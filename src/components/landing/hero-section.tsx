@@ -20,7 +20,7 @@ type HeroSectionProps = {
 };
 
 /** Shared frame so every layout matches in the carousel (avoids white gaps). */
-const HERO_FRAME = "h-[32rem] w-full overflow-hidden sm:h-[36rem] lg:h-[40rem]";
+const HERO_FRAME = "h-full min-h-screen w-full overflow-hidden sm:min-h-0 sm:h-[36rem] lg:h-[40rem]";
 
 function useIsMobileViewport() {
   const [isMobile, setIsMobile] = useState(false);
@@ -173,7 +173,7 @@ function SplitDualSlide({ slide, priority }: { slide: StorefrontHeroSlide; prior
       : slide.rightImageClickUrl;
 
     return (
-      <div className={`relative ${HERO_FRAME}`}>
+      <div className={`relative flex flex-col ${HERO_FRAME}`}>
         {mobileSrc ? (
           <HeroClickable
             href={mobileImageClickUrl}
@@ -191,7 +191,7 @@ function SplitDualSlide({ slide, priority }: { slide: StorefrontHeroSlide; prior
           </HeroClickable>
         ) : null}
         <div className="pointer-events-none absolute inset-0 bg-primary/70" />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 py-16 text-center text-primary-foreground">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 py-16 text-center text-primary-foreground">
           <SplitCopy slide={slide} />
         </div>
       </div>
@@ -268,7 +268,7 @@ function DoctorBannerSlide({
   const callHref = telHref(slide.callNumber);
 
   return (
-    <div className={`relative ${HERO_FRAME} bg-primary`}>
+    <div className={`relative flex flex-col ${HERO_FRAME} bg-primary`}>
       {bgSrc ? (
         <Image
           src={bgSrc}
@@ -281,7 +281,7 @@ function DoctorBannerSlide({
       ) : null}
       <div className="absolute inset-0 bg-primary/45" />
 
-      <div className="relative z-10 flex h-full w-full items-end px-4 pb-11 pt-8 sm:px-8 sm:pb-12 sm:pt-16">
+      <div className="relative z-10 flex flex-1 w-full items-end px-4 pb-11 pt-8 sm:px-8 sm:pb-12 sm:pt-16">
         <div className="flex w-full max-w-xl flex-col gap-3 sm:max-w-5xl sm:gap-4 lg:w-1/2 lg:max-w-5xl">
           <article className="rounded-xl border border-border bg-surface/95 p-5 shadow-2xl backdrop-blur-md sm:p-7">
             {slide.miniHeading ? (
@@ -376,23 +376,23 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
     <div
       className={`relative flex ${HERO_FRAME} items-center justify-center border-b border-border bg-primary text-on-primary`}
     >
-      <div className="container-page flex h-full w-full flex-col items-center justify-center gap-10 py-10 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
-        <div className="max-w-xl text-center lg:text-left">
+      <div className="container-page flex h-full w-full flex-col items-center justify-center gap-6 py-8 sm:gap-10 sm:py-10 lg:flex-row lg:justify-center lg:gap-[18%] lg:py-12">
+        <div className="order-2 max-w-xl text-center lg:order-1 lg:text-left">
           {slide.miniHeading ? (
             <div className="flex items-center justify-center gap-3 font-label text-xs font-semibold tracking-[0.75px] text-soft-mint uppercase lg:justify-start">
               <span className="h-px w-8 bg-secondary" aria-hidden />
               <span>{slide.miniHeading}</span>
             </div>
           ) : null}
-          <h2 className="mt-7 font-display text-5xl leading-[0.96] font-bold tracking-tight sm:text-6xl">
+          <h2 className="mt-4 font-display text-4xl leading-[0.98] font-bold tracking-tight sm:mt-7 sm:text-5xl lg:text-6xl">
             {accentLastWord(slide.mainHeading)}
           </h2>
           {slide.description ? (
-            <p className="mt-7 max-w-lg font-body text-base leading-relaxed text-soft-mint/90 sm:text-lg">
+            <p className="mt-4 max-w-lg font-body text-sm leading-relaxed text-soft-mint/90 sm:mt-7 sm:text-lg">
               {slide.description}
             </p>
           ) : null}
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:justify-center lg:justify-start">
             {slide.buttonLabel ? (
               <Button
                 asChild
@@ -449,7 +449,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
         </div>
 
         <div
-          className="grid shrink-0 grid-cols-2 overflow-hidden rounded-[3px] border border-white/40"
+          className="order-1 grid shrink-0 grid-cols-2 overflow-hidden rounded-[3px] border border-white/40 lg:order-2"
           role="list"
           aria-label="Associate brands"
         >
@@ -462,7 +462,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                 key={image.id}
                 role="listitem"
                 className={[
-                  "relative h-[150px] w-[150px] overflow-hidden sm:h-[190px] sm:w-[190px] lg:h-[220px] lg:w-[220px]",
+                  "relative h-[min(42vw,176px)] w-[min(42vw,176px)] overflow-hidden sm:h-[190px] sm:w-[190px] lg:h-[220px] lg:w-[220px]",
                   isLeftCol ? "border-r border-white/40" : "",
                   isNotLastRow ? "border-b border-white/40" : "",
                 ]
@@ -479,7 +479,7 @@ function MultiImageSlide({ slide }: { slide: StorefrontHeroSlide }) {
                       src={image.src}
                       alt={image.alt}
                       fill
-                      className="object-contain p-5 transition-transform duration-300 ease-out hover:scale-[1.04]"
+                      className="object-contain p-3 transition-transform duration-300 ease-out hover:scale-[1.04] sm:p-5"
                       sizes="250px"
                     />
                   ) : (
@@ -533,10 +533,10 @@ function SplitCarouselSlide({
   });
 
   return (
-    <div className="flex min-h-[32rem] w-full items-center bg-warm-cream py-12 sm:min-h-[36rem] lg:min-h-[40rem] lg:py-16">
-      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-12">
+    <div className="flex h-full min-h-screen w-full items-center bg-warm-cream py-8 sm:min-h-[36rem] sm:py-12 lg:min-h-[40rem] lg:py-16">
+      <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-6 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:gap-12">
         {/* Left: Copy + 2 CTAs */}
-        <div className="flex flex-col items-start gap-5 lg:col-span-6">
+        <div className="order-2 flex flex-col items-start gap-4 sm:gap-5 lg:order-1 lg:col-span-6">
           {slide.miniHeading ? (
             <span className="inline-block rounded-sm bg-soft-mint px-3 py-1 font-label text-xs font-semibold tracking-[0.75px] text-primary uppercase">
               {slide.miniHeading}
@@ -576,7 +576,7 @@ function SplitCarouselSlide({
         </div>
 
         {/* Right: Multi-Image Auto-Looping Carousel */}
-        <div className="relative pb-6 lg:col-span-6 lg:pb-0">
+        <div className="relative order-1 pb-2 lg:order-2 lg:col-span-6 lg:pb-0">
           <div className="relative rounded-2xl border border-border bg-surface p-1 shadow-lg">
             {images.length > 0 ? (
               <Carousel
@@ -689,7 +689,7 @@ function HeroCarousel({ slides }: { slides: StorefrontHeroSlide[] }) {
           {slides.map((slide, index) => (
             <CarouselItem
               key={slide.id}
-              className={`pl-0 basis-full ${HERO_FRAME}`}
+              className="flex basis-full pl-0"
             >
               <HeroSlideView slide={slide} priority={index === 0} />
             </CarouselItem>

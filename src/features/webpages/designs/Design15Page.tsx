@@ -49,11 +49,11 @@ export function Design15Page({ data }: { data: StorefrontWebpage }) {
           <Copy html={data.design15HeroDescription} light className="mt-8 max-w-2xl text-base" />
         </div>
       </section>
-      <section className="px-6 py-20 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-24">
+      <section className="px-6 py-10 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-24">
         <div className="mx-auto flex max-w-7xl flex-col gap-14 md:flex-row md:items-start md:gap-20">
           <div className="w-full md:sticky md:top-28 md:w-[42%] md:shrink-0 md:self-start">
             <Mini>{data.design15NoticeMiniHeading}</Mini>
-            <h2 className="mt-6 max-w-xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary sm:text-5xl">
+            <h2 className="mt-6 max-w-xl font-display text-3xl font-bold leading-[1.05] tracking-tight text-primary sm:text-5xl">
               {data.design15NoticeMainHeading}
             </h2>
             <Copy html={data.design15NoticeDescription} className="mt-6 max-w-md text-sm" />
@@ -90,21 +90,23 @@ export function Design15Page({ data }: { data: StorefrontWebpage }) {
       </section>
       <section className="px-6 py-16 sm:px-10 md:px-16 lg:px-[9.5%] lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((card, i) => (
               <Link
                 href={card.url || "#"}
                 key={i}
-                className="group flex min-h-[125px] items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="group grid min-h-[125px] grid-cols-[auto_minmax(0,1fr)_auto] content-start items-center gap-x-3 gap-y-3 rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:gap-x-4"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint font-label text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
+                <span className="col-start-1 row-start-1 flex size-11 shrink-0 items-center justify-center rounded-lg bg-soft-mint font-label text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <h3 className="font-title text-lg font-semibold text-primary">{card.heading}</h3>
-                  <Copy html={card.description} className="mt-1 text-sm" />
-                </span>
-                <ArrowUpRight className="size-5 shrink-0 text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <h3 className="col-start-2 row-start-1 min-w-0 font-title text-lg font-semibold leading-snug text-primary">
+                  {card.heading}
+                </h3>
+                <ArrowUpRight className="col-start-3 row-start-1 size-5 shrink-0 text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <div className="col-span-3 row-start-2 min-w-0">
+                  <Copy html={card.description} className="text-sm" />
+                </div>
               </Link>
             ))}
           </div>

@@ -306,7 +306,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
           </div>
 
           {/* Right 5 cols: Consultation Information Card */}
-          <aside className="flex flex-col gap-6 rounded-xl border border-border bg-soft-mint p-6 lg:sticky lg:top-24 lg:col-span-5 lg:self-start lg:p-8">
+          <aside className="flex flex-col gap-6 rounded-xl border border-border bg-soft-mint p-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start lg:p-8">
             <div>
               <span className="font-label text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
                 CONSULTATION INFORMATION

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { formatBlogDate, getLandingBlogs } from "@/features/blog/blog.service";
 import type { LandingPost } from "@/data/landing";
@@ -115,9 +115,13 @@ export async function BlogGrid() {
           </div>
           <Link
             href="/blog"
-            className="shrink-0 text-[12px] font-semibold text-secondary underline transition-colors hover:text-primary"
+            className="group inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-lg border border-primary bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary hover:bg-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:self-end"
           >
-            View All Articles
+            <span>View All Articles</span>
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-white transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
@@ -126,11 +130,6 @@ export async function BlogGrid() {
             <InsightArticleCard key={post.id} post={post} />
           ))}
         </div>
-
-        <p className="text-[13px] text-on-surface-muted">
-          Educational summaries are intended for general awareness and are
-          medically reviewed prior to publication.
-        </p>
       </div>
     </section>
   );

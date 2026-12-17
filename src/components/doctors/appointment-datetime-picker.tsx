@@ -54,6 +54,17 @@ function formatDateLong(isoDate: string): string {
   }).format(new Date(`${isoDate}T12:00:00+05:30`));
 }
 
+function formatTime12h(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).format(parsed);
+}
+
 function formatValueLabel(value: {
   startsAt: string;
   endsAt: string;
@@ -64,18 +75,8 @@ function formatValueLabel(value: {
     month: "short",
     timeZone: "Asia/Kolkata",
   }).format(new Date(value.startsAt));
-  const start = new Intl.DateTimeFormat("en-IN", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(value.startsAt));
-  const end = new Intl.DateTimeFormat("en-IN", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(value.endsAt));
+  const start = formatTime12h(value.startsAt);
+  const end = formatTime12h(value.endsAt);
   return `${dateLabel} · ${start} – ${end}`;
 }
 
@@ -136,7 +137,7 @@ export function AppointmentDateTimePicker({
         <button
           type="button"
           className={cn(
-            "flex h-10 w-full items-center justify-between rounded-md border border-[#e4ddd0] bg-[#fbf8f2] px-3 text-left text-sm shadow-xs outline-none transition-colors",
+            "flex h-10 w-full items-center justify-between rounded-md border border-[#e4ddd0] bg-warm-cream px-3 text-left text-sm shadow-xs outline-none transition-colors",
             "hover:bg-[#fbf8f2] focus-visible:ring-2 focus-visible:ring-ring",
             open && "ring-2 ring-ring",
           )}
@@ -253,7 +254,7 @@ export function AppointmentDateTimePicker({
                             : "border-[#e4ddd0] bg-[#fbf8f2] hover:border-[#168b91]/50",
                         )}
                       >
-                        {slot.label}
+                        {formatTime12h(slot.startsAt) || slot.label}
                       </button>
                     );
                   })}

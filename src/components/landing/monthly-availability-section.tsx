@@ -3,7 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Search,
+  Stethoscope,
+  UserRound,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -309,26 +318,28 @@ export function MonthlyAvailabilitySection({
               role="tab"
               aria-selected={viewMode === "calendar"}
               onClick={() => setViewMode("calendar")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
                 viewMode === "calendar"
                   ? "bg-primary text-on-primary"
                   : "text-on-surface hover:bg-soft-mint"
               }`}
             >
-              Calendar View
+              <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Calendar View</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={viewMode === "doctor"}
               onClick={() => setViewMode("doctor")}
-              className={`rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded px-4 py-2 text-[12px] font-semibold transition-colors ${
                 viewMode === "doctor"
                   ? "bg-primary text-on-primary"
                   : "text-on-surface hover:bg-soft-mint"
               }`}
             >
-              Doctor View
+              <Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Doctor View</span>
             </button>
           </div>
         </div>
@@ -599,7 +610,10 @@ export function MonthlyAvailabilitySection({
                             size="sm"
                             className="shrink-0 rounded bg-primary px-4 py-2 text-[12px] font-semibold text-on-primary hover:bg-secondary"
                           >
-                            <Link href={bookHref}>Book Now</Link>
+                            <Link href={bookHref} className="inline-flex items-center gap-1.5">
+                              <CalendarPlus className="size-3.5 shrink-0" aria-hidden="true" />
+                              <span>Book Now</span>
+                            </Link>
                           </Button>
                         </div>
 
@@ -647,9 +661,10 @@ export function MonthlyAvailabilitySection({
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href={`/doctors/${doctorProfileSlug(activeDoctor.name)}`}
-                    className="text-[13px] font-semibold text-secondary transition-colors hover:text-primary hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded bg-primary px-4 py-2 text-[13px] font-semibold text-on-primary transition-colors hover:bg-secondary"
                   >
-                    View Doctor Profile
+                    <UserRound className="size-4 shrink-0" aria-hidden="true" />
+                    <span>View Doctor Profile</span>
                   </Link>
                   <Button
                     asChild
@@ -658,8 +673,10 @@ export function MonthlyAvailabilitySection({
                   >
                     <Link
                       href={`/book-appointment/${doctorProfileSlug(activeDoctor.name)}`}
+                      className="inline-flex items-center gap-1.5"
                     >
-                      Book Now
+                      <CalendarPlus className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>Book Now</span>
                     </Link>
                   </Button>
                 </div>

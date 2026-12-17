@@ -96,26 +96,26 @@ export function SiteHeader() {
   return (
     <>
       {showUtilityBar && (
-        <div className="border-b border-on-primary/15 bg-primary text-on-primary">
-          <div className="mx-auto flex max-w-[1450px] flex-wrap items-center justify-between gap-4 px-4 py-2.5 font-body text-[13px] leading-[20px] sm:px-6">
+        <div className="hidden md:flex border-b border-on-primary/15 bg-primary text-on-primary">
+          <div className="mx-auto flex max-w-[1450px] flex-col gap-1.5 px-3 py-2 font-body text-[11px] leading-[16px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5 sm:text-[13px] sm:leading-[20px]">
             {address ? (
               mapHref ? (
                 <Link
                   href={mapHref}
                   aria-label={`Address: ${address}`}
-                  className="inline-flex min-w-0 items-center gap-2 text-soft-mint transition-colors hover:text-on-primary"
+                  className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-soft-mint transition-colors hover:text-on-primary sm:gap-2"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                  <MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
                   <span className="truncate">{address}</span>
                 </Link>
               ) : (
                 <span
-                  className="inline-flex min-w-0 items-center gap-2 text-soft-mint"
+                  className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-soft-mint sm:gap-2"
                   aria-label={`Address: ${address}`}
                 >
-                  <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                  <MapPin className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
                   <span className="truncate">{address}</span>
                 </span>
               )
@@ -124,18 +124,18 @@ export function SiteHeader() {
             )}
 
             {utilityContacts.length > 0 && (
-              <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:shrink-0 sm:gap-5">
                 {utilityContacts.map(({ href, icon: Icon, label, text }) => (
                   <Link
                     key={`${label}-${text}`}
                     href={href}
                     aria-label={`${label}: ${text}`}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap text-soft-mint tabular-nums transition-colors hover:text-on-primary"
+                    className="inline-flex min-w-0 max-w-full items-center gap-1 text-soft-mint tabular-nums transition-colors hover:text-on-primary sm:gap-1.5"
                     {...(href.startsWith("https://")
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
                   >
-                    <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                    <Icon className="size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
                     <span className="truncate">{text}</span>
                   </Link>
                 ))}
@@ -146,16 +146,16 @@ export function SiteHeader() {
       )}
 
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur transition-shadow duration-180">
-        <div className="relative mx-auto flex h-20 max-w-[1450px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="relative mx-auto flex h-16 max-w-[1450px] items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileNav />
 
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-3 rounded transition-opacity duration-200 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
+              className="flex min-w-0 items-center gap-2 rounded transition-opacity duration-200 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none sm:shrink-0 sm:gap-3"
               aria-label={brandName}
             >
-              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface p-1 shadow-xs">
+              <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface p-1 shadow-xs sm:size-10">
                 <Image
                   src="/images/sharma-logo-emblem.jpg"
                   alt={brandName}
@@ -165,11 +165,11 @@ export function SiteHeader() {
                   preload
                 />
               </span>
-              <div className="flex flex-col">
-                <span className="font-title text-[16px] leading-tight font-semibold text-primary">
+              <div className="hidden min-w-0 flex-col md:flex">
+                <span className="truncate font-title text-[16px] leading-tight font-semibold text-primary">
                   {brandName}
                 </span>
-                <span className="font-body text-[12px] leading-tight text-on-surface-muted sm:text-[13px]">
+                <span className="truncate font-body text-[13px] leading-tight text-on-surface-muted">
                   Multispeciality Clinic
                 </span>
               </div>
@@ -317,19 +317,19 @@ export function SiteHeader() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/doctors"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-primary bg-surface px-4 py-2 font-label text-[13px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary shadow-sm transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-primary bg-surface px-2.5 py-1.5 font-label text-[12px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary shadow-sm transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:px-4 sm:py-2 sm:text-[13px]"
             >
-              <CalendarPlus className="size-4 shrink-0 text-secondary" aria-hidden="true" />
+              <CalendarPlus className="size-3.5 shrink-0 text-secondary sm:size-4" aria-hidden="true" />
               <span>Book Appointment</span>
             </Link>
             <Link
               href="/login"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-warm-cream px-4 py-2 font-label text-[13px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-warm-cream px-2.5 py-1.5 font-label text-[12px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:px-4 sm:py-2 sm:text-[13px]"
             >
-              <LogIn className="size-4 shrink-0 text-secondary" aria-hidden="true" />
+              <LogIn className="size-3.5 shrink-0 text-secondary sm:size-4" aria-hidden="true" />
               <span>Login</span>
             </Link>
           </div>

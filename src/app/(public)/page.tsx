@@ -116,7 +116,7 @@ export default async function HomePage() {
       {/* Section 2: Trust Indicators */}
       <TrustPillarsBar />
 
-      <ClinicalConfidenceSection config={clinicalConfidence}/>
+      <ClinicalConfidenceSection config={clinicalConfidence} />
       {/* Section 3: About Our Clinic */}
       <AboutClinicSection />
 
@@ -157,16 +157,6 @@ export default async function HomePage() {
 
       {/* Section 13: Contact and Clinic Location */}
       <ContactLocationSection />
-      {/* <OurServices
-        servicesHeading={
-          aboutUsBanner.servicesHeading ?? "Caring for your child, every step of the way"
-        }
-        servicesViewAll={
-          aboutUsBanner.servicesViewAll ?? { label: "View all services", href: "/services" }
-        }
-        services={aboutUsBanner.services ?? []}
-      /> 
-      <CollectionBannerSection banner={collectionBanner} /> */}
       <CornerPopup data={cornerPopup} />
       <CookieConsentBanner />
     </div>

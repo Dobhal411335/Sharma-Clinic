@@ -158,7 +158,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
       {/* Leadership Section */}
       {leaders.length > 0 && (
         <section className="w-full bg-white py-12 lg:py-16">
-          <div className="mx-auto max-w-8xl space-y-16 px-4 sm:px-6 lg:px-25">
+          <div className="mx-auto max-w-8xl space-y-16 px-5 sm:px-6 lg:px-25">
             {leaders.map((leader, idx) => {
               const imageOnLeft = idx % 2 === 1;
               const highlights = (leader.highlights || []).filter(isFilledText);
@@ -371,7 +371,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
             isFilledText(data.design6TeamMainHeading)) && (
             <div>
               {isFilledText(data.design6TeamMiniHeading) && (
-                <p className="inline-flex items-center gap-3 border-b border-secondary/60 pb-2 font-label text-sm font-semibold uppercase tracking-[0.14em] text-secondary">
+                <p className="inline-flex items-center gap-3 border-b border-secondary/60 pb-2 font-label text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
                   <span
                     className="h-px w-8 bg-secondary"
                     aria-hidden="true"
@@ -412,7 +412,7 @@ export function Design6Page({ data }: { data: StorefrontWebpage }) {
                     {/* Bottom gradient + Name & Designation */}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-primary via-primary/75 to-transparent px-4 pb-5 pt-14 text-center">
                       {isFilledText(card.name) && (
-                        <h3 className="font-title text-base font-bold text-on-primary">
+                        <h3 className="font-title text-2xl md:text-xl font-bold text-on-primary">
                           {card.name}
                         </h3>
                       )}
