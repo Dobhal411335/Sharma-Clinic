@@ -1001,3 +1001,34 @@ model Enquiry {
   @@index([createdAt])
   @@map("enquiries")
 }
+
+enum MedicineRequestStatus {
+  NEW
+  IN_REVIEW
+  COMPLETED
+  CLOSED
+}
+
+/// Public medicine requirement and prescription support requests.
+model MedicineRequest {
+  id                   String                @id @default(cuid())
+  firstName            String                @map("first_name")
+  lastName             String                @map("last_name")
+  contactNumber        String                @map("contact_number")
+  email                String
+  contactAddress       String                @map("contact_address") @db.Text
+  requiredMedicine     String                @map("required_medicine") @db.Text
+  additionalInfo       String                @default("") @map("additional_info") @db.Text
+  prescriptionUrl      String                @map("prescription_url")
+  prescriptionPublicId String                @map("prescription_public_id")
+  prescriptionFileName String                @map("prescription_file_name")
+  prescriptionMimeType String                @map("prescription_mime_type")
+  status               MedicineRequestStatus @default(NEW)
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@map("medicine_requests")
+}

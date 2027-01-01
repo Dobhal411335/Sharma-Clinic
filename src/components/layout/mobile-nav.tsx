@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarPlus, LogIn, Menu } from "lucide-react";
+import { CalendarPlus, LogIn, Menu, Pill } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { companyDisplayName } from "@/data/site";
@@ -98,6 +98,14 @@ export function MobileNav() {
             </div>
           ))}
           <div className="mt-4 flex flex-col gap-2.5 border-t border-border pt-4 pb-8">
+            <Link
+              href="/medicine-request"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center justify-center gap-2 rounded border border-border bg-soft-mint px-4 py-2.5 font-label text-sm font-semibold text-primary shadow-sm transition-colors hover:border-primary hover:bg-surface focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none"
+            >
+              <Pill className="size-4 shrink-0 text-secondary" aria-hidden="true" />
+              <span>Medicine Request</span>
+            </Link>
             <Link
               href="/doctors"
               onClick={() => setOpen(false)}

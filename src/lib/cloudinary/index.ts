@@ -245,6 +245,44 @@ export function buildCareerResumeAccessUrl(
   });
 }
 
+const PRESCRIPTION_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+]);
+const PRESCRIPTION_EXTENSIONS = new Set(["jpg", "jpeg", "png", "pdf"]);
+const MAX_PRESCRIPTION_BYTES = 5 * 1024 * 1024;
+
+/** Public medicine request prescription — JPG, PNG, or PDF up to 5 MB. */
+export async function uploadMedicinePrescription(file: File): Promise<UploadedAsset> {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "";
+  assertFile(
+    file,
+    (item) => {
+      const extOk = PRESCRIPTION_EXTENSIONS.has(ext);
+      const mimeOk =
+        !item.type ||
+        item.type === "application/octet-stream" ||
+        PRESCRIPTION_MIME_TYPES.has(item.type.toLowerCase());
+      return extOk && mimeOk;
+    },
+    MAX_PRESCRIPTION_BYTES,
+    "Prescription",
+  );
+  const isPdf = ext === "pdf" || file.type.toLowerCase() === "application/pdf";
+  const base =
+    file.name
+      .replace(/\.(pdf|jpe?g|png)$/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 60) || "prescription";
+  return uploadBuffer(await toBuffer(file), {
+    folder: "sharma-clinic/medicine-prescriptions",
+    resourceType: isPdf ? "raw" : "image",
+    publicId: isPdf ? `${base}-${Date.now().toString(36)}.pdf` : `${base}-${Date.now().toString(36)}`,
+  });
+}
+
 export async function uploadSingleVideo(file: File): Promise<UploadedAsset> {
   assertFile(file, (item) => item.type.startsWith("video/"), MAX_VIDEO_BYTES, "Video");
   return uploadBuffer(await toBuffer(file), {

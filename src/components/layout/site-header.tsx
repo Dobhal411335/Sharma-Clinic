@@ -12,6 +12,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Pill,
   type LucideIcon,
 } from "lucide-react";
 
@@ -97,7 +98,7 @@ export function SiteHeader() {
     <>
       {showUtilityBar && (
         <div className="hidden md:flex border-b border-on-primary/15 bg-primary text-on-primary">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-3 py-2 font-body text-[11px] leading-[16px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5 sm:text-[13px] sm:leading-[20px]">
+          <div className="mx-auto flex w-full max-w-[1540px] flex-col gap-1.5 px-3 py-2 font-body text-[11px] leading-[16px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5 sm:text-[13px] sm:leading-[20px]">
             {address ? (
               mapHref ? (
                 <Link
@@ -146,7 +147,7 @@ export function SiteHeader() {
       )}
 
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur transition-shadow duration-180">
-        <div className="relative mx-auto flex h-16 max-w-[1450px] items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-6">
+        <div className="relative mx-auto flex h-16 max-w-[1700px] items-center justify-between gap-2 px-3 sm:h-20 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileNav />
 
@@ -166,10 +167,10 @@ export function SiteHeader() {
                 />
               </span>
               <div className="hidden min-w-0 flex-col md:flex">
-                <span className="truncate font-title text-[16px] leading-tight font-semibold text-primary">
+                <span className="truncate font-title text-[14px] leading-tight font-semibold text-primary">
                   {brandName}
                 </span>
-                <span className="truncate font-body text-[13px] leading-tight text-on-surface-muted">
+                <span className="truncate font-body text-[11px] leading-tight text-on-surface-muted">
                   Multispeciality Clinic
                 </span>
               </div>
@@ -319,6 +320,13 @@ export function SiteHeader() {
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
+              href="/medicine-request"
+              className="hidden cursor-pointer items-center gap-1.5 rounded border border-border bg-soft-mint px-2.5 py-1.5 font-label text-[12px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary shadow-sm transition-colors duration-180 ease-out hover:border-primary hover:bg-surface focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:inline-flex sm:px-3.5 sm:py-2 sm:text-[13px]"
+            >
+              <Pill className="size-3.5 shrink-0 text-secondary sm:size-4" aria-hidden="true" />
+              <span>Medicine Request</span>
+            </Link>
+            <Link
               href="/doctors"
               className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-primary bg-surface px-2.5 py-1.5 font-label text-[12px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary shadow-sm transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:px-4 sm:py-2 sm:text-[13px]"
             >
@@ -329,9 +337,7 @@ export function SiteHeader() {
               href="/login"
               className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-warm-cream px-2.5 py-1.5 font-label text-[12px] font-semibold tracking-[0.25px] whitespace-nowrap text-primary transition-colors duration-180 ease-out hover:bg-soft-mint focus-visible:ring-2 focus-visible:ring-secondary focus-visible:outline-none active:scale-[0.98] sm:px-4 sm:py-2 sm:text-[13px]"
             >
-              <LogIn className="size-3.5 shrink-0 text-secondary sm:size-4" aria-hidden="true" />
-              <span>Login</span>
-            </Link>
+              <LogIn className="size-3.5 shrink-0 text-secondary sm:size-4" aria-hidden="true" /></Link>
           </div>
         </div>
       </header>

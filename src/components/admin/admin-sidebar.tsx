@@ -32,6 +32,7 @@ import {
   Newspaper,
   Palette,
   PanelBottom,
+  Pill,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -103,6 +104,7 @@ const ICONS: Record<AdminIconName, LucideIcon> = {
   briefcase: Briefcase,
   "message-square": MessageSquare,
   palette: Palette,
+  pill: Pill,
 };
 
 function NavIcon({ name }: { name?: AdminIconName }) {

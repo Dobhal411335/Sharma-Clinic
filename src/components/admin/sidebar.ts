@@ -42,7 +42,8 @@ export type AdminIconName =
   | "mail"
   | "briefcase"
   | "message-square"
-  | "palette";
+  | "palette"
+  | "pill";
 
 export type AdminNavItem = {
   title: string;
@@ -112,6 +113,12 @@ export const adminNav: AdminNavItem[] = [
         href: "/admin/contact-page-enquiry",
         icon: "message-square",
         description: "Review enquiries submitted from the contact page.",
+      },
+      {
+        title: "Medicine Requests",
+        href: "/admin/medicine-requests",
+        icon: "pill",
+        description: "Review medicine requirement submissions and prescriptions.",
       },
       {
         title: "Colour Palette",
