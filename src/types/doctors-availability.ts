@@ -89,3 +89,50 @@ export type DoctorWeekSchedule = {
   }>;
   timeRows: string[];
 };
+
+export type DoctorCalendarBookingSummary = {
+  id: string;
+  bookingReference: string;
+  patientName: string;
+  startsAt: string;
+  endsAt: string;
+  status: string;
+};
+
+export type DoctorCalendarDayWindow = {
+  startTimeLocal: string;
+  endTimeLocal: string;
+  slotDurationMinutes: number;
+  scope: AvailabilityScopeValue;
+  isInactive: boolean;
+  capacity: number;
+  bookedCount: number;
+  bookings: DoctorCalendarBookingSummary[];
+};
+
+export type DoctorCalendarDay = {
+  date: string;
+  weekday: WeekdayValue;
+  isFullDayOff: boolean;
+  totalBookings: number;
+  totalCapacity: number;
+  windows: DoctorCalendarDayWindow[];
+};
+
+export type DoctorMonthCalendarDto = {
+  doctorId: string;
+  /** YYYY-MM */
+  month: string;
+  days: DoctorCalendarDay[];
+};
+
+export type ToggleAvailabilityExceptionPayload = {
+  /** YYYY-MM-DD clinic-local */
+  date: string;
+  /** Omit or null with endTimeLocal to toggle the entire day. */
+  startTimeLocal?: string | null;
+  endTimeLocal?: string | null;
+  /** true = active (bookable), false = inactive (off / hidden). */
+  isActive: boolean;
+  reason?: string;
+};

@@ -1,3 +1,5 @@
+export type ReviewTargetType = "LANDING" | "DOCTOR";
+
 export type CustomerReview = {
   id: string;
   siteCode: "IN" | "COM";
@@ -9,6 +11,9 @@ export type CustomerReview = {
   imagePublicId: string;
   active: boolean;
   order: number;
+  targetType?: ReviewTargetType;
+  doctorId?: string;
+  doctorName?: string;
   createdAt: string;
   updatedAt: string;
 };

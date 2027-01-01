@@ -1,4 +1,5 @@
 import type { SiteCode } from "@/types/admin/auth";
+import type { ReviewTargetType } from "@/types/customer-reviews";
 
 export type CustomerReviewDto = {
   id: string;
@@ -11,6 +12,9 @@ export type CustomerReviewDto = {
   imagePublicId: string;
   active: boolean;
   order: number;
+  targetType?: ReviewTargetType;
+  doctorId?: string;
+  doctorName?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -24,6 +28,9 @@ export type CustomerReviewFormValues = {
   imagePublicId: string;
   active: boolean;
   order: string;
+  targetType: ReviewTargetType;
+  doctorId: string;
+  doctorName: string;
 };
 
 export type CustomerReviewPayload = {
@@ -35,4 +42,7 @@ export type CustomerReviewPayload = {
   imagePublicId: string;
   active: boolean;
   order?: number;
+  targetType: ReviewTargetType;
+  doctorId: string;
+  doctorName: string;
 };

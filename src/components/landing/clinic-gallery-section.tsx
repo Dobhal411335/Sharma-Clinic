@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
@@ -61,6 +60,65 @@ function GalleryImageCard({
   );
 }
 
+function VideoCarouselCard({
+  video,
+  onPlay,
+  className = "",
+}: {
+  video: GalleryItem;
+  onPlay: () => void;
+  className?: string;
+}) {
+  const thumbnail =
+    video.videoSource === "youtube"
+      ? getYouTubeThumbnailUrl(video.mediaUrl)
+      : null;
+
+  return (
+    <button
+      type="button"
+      onClick={onPlay}
+      aria-label={video.heading ? `Play ${video.heading}` : "Play video"}
+      className={`group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary ${className}`}
+    >
+      <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-soft-mint">
+        {thumbnail ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={thumbnail}
+            alt={video.heading || "Clinic video thumbnail"}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <video
+            src={video.mediaUrl}
+            muted
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        )}
+        <div className="absolute inset-0 flex items-center justify-center bg-primary/20 transition-colors duration-200 group-hover:bg-primary/35">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface/95 text-primary shadow-md transition-transform duration-200 group-hover:scale-110">
+            <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
+        <h4 className="font-display text-[15px] font-semibold leading-snug text-primary line-clamp-2 group-hover:text-secondary">
+          {video.heading || "Watch Video"}
+        </h4>
+        {video.description?.trim() ? (
+          <p className="text-[13px] leading-5 text-on-surface-muted line-clamp-2">
+            {video.description}
+          </p>
+        ) : null}
+      </div>
+    </button>
+  );
+}
+
 export function ClinicGalleryInteractive({
   items = [],
   showCountBadge = false,
@@ -76,13 +134,19 @@ export function ClinicGalleryInteractive({
     [items],
   );
 
-  const videoItem = useMemo(
+  const videoItems = useMemo(
     () =>
-      items.find(
+      items.filter(
         (item) => item.mediaType === "video" && Boolean(item.mediaUrl?.trim()),
-      ) ?? null,
+      ),
     [items],
   );
+
+  const primaryVideo = videoItems[0] ?? null;
+  const extraVideos = useMemo(() => videoItems.slice(1), [videoItems]);
+  const walkthroughLabel =
+    videoItems.find((v) => Boolean(v.sectionLabel?.trim()))?.sectionLabel?.trim() ||
+    "Clinic Walkthrough";
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -97,7 +161,35 @@ export function ClinicGalleryInteractive({
 
   const [activeCategory, setActiveCategory] = useState<string>("All Photos");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [videoOpen, setVideoOpen] = useState(false);
+  const [activeVideo, setActiveVideo] = useState<GalleryItem | null>(null);
+
+  const videoTrackRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateCarouselButtons = useCallback(() => {
+    const el = videoTrackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    if (extraVideos.length <= 4) return;
+    updateCarouselButtons();
+    window.addEventListener("resize", updateCarouselButtons);
+    return () => window.removeEventListener("resize", updateCarouselButtons);
+  }, [extraVideos.length, updateCarouselButtons]);
+
+  const scrollVideos = (direction: "left" | "right") => {
+    const el = videoTrackRef.current;
+    if (!el) return;
+    const distance = Math.max(el.clientWidth * 0.75, 280);
+    el.scrollBy({
+      left: direction === "left" ? -distance : distance,
+      behavior: "smooth",
+    });
+  };
 
   const visibleImages = useMemo(() => {
     if (activeCategory === "All Photos") return imageItems;
@@ -113,7 +205,7 @@ export function ClinicGalleryInteractive({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightboxIndex(null);
-        setVideoOpen(false);
+        setActiveVideo(null);
       } else if (
         lightboxIndex !== null &&
         imageItems.length > 0 &&
@@ -140,13 +232,14 @@ export function ClinicGalleryInteractive({
   const topSide = useEditorialHero ? visibleImages.slice(1, 3) : [];
   const restImages = useEditorialHero ? visibleImages.slice(3) : visibleImages;
 
-  const youtubeEmbedUrl =
-    videoItem?.videoSource === "youtube"
-      ? getYouTubeEmbedUrl(videoItem.mediaUrl)
+  const primaryYoutubeThumbnail =
+    primaryVideo?.videoSource === "youtube"
+      ? getYouTubeThumbnailUrl(primaryVideo.mediaUrl)
       : null;
-  const youtubeThumbnail =
-    videoItem?.videoSource === "youtube"
-      ? getYouTubeThumbnailUrl(videoItem.mediaUrl)
+
+  const activeYoutubeEmbedUrl =
+    activeVideo?.videoSource === "youtube"
+      ? getYouTubeEmbedUrl(activeVideo.mediaUrl)
       : null;
 
   return (
@@ -236,62 +329,137 @@ export function ClinicGalleryInteractive({
         </div>
       ) : null}
 
-      {/* Clinic Walkthrough Video Card */}
-      {videoItem ? (
-        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-2xl border border-border bg-warm-cream p-6 shadow-sm lg:grid-cols-12 lg:p-8">
-          <div className="flex flex-col items-start gap-3 lg:col-span-5">
-            <span className="rounded-sm bg-soft-mint px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
-              CLINIC WALKTHROUGH
-            </span>
-            <h3 className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary">
-              {videoItem.heading || "Take a Look Inside Sharma Clinic."}
-            </h3>
-            <p className="text-[15px] leading-6 text-on-surface-muted">
-              {videoItem.description ||
-                "Explore our clinic environment and facilities."}
-            </p>
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              className="mt-2 inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
-            >
-              <Play className="h-4 w-4" aria-hidden="true" />
-              <span>Play Walkthrough Video</span>
-            </button>
+      {/* Clinic Walkthrough Featured Video + Additional Videos Carousel */}
+      {primaryVideo ? (
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-2xl border border-border bg-warm-cream p-6 shadow-sm lg:grid-cols-12 lg:p-8">
+            <div className="flex flex-col items-start gap-3 lg:col-span-5">
+              <span className="rounded-sm bg-soft-mint px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.75px] text-primary">
+                {walkthroughLabel}
+              </span>
+              <h3 className="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.25px] text-primary">
+                {primaryVideo.heading || "Take a Look Inside Sharma Clinic."}
+              </h3>
+              <p className="text-[15px] leading-6 text-on-surface-muted">
+                {primaryVideo.description ||
+                  "Explore our clinic environment and facilities."}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(primaryVideo)}
+                className="mt-2 inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-[12px] font-semibold text-on-primary transition-colors hover:bg-secondary"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                <span>Play Video</span>
+              </button>
+            </div>
+
+            <div className="lg:col-span-7">
+              <button
+                type="button"
+                onClick={() => setActiveVideo(primaryVideo)}
+                aria-label={
+                  primaryVideo.heading
+                    ? `Play ${primaryVideo.heading}`
+                    : "Play clinic walkthrough video"
+                }
+                className="group relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-soft-mint"
+              >
+                {primaryYoutubeThumbnail ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={primaryYoutubeThumbnail}
+                    alt={
+                      primaryVideo.heading ||
+                      "Clinic walkthrough video thumbnail"
+                    }
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <video
+                    src={primaryVideo.mediaUrl}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                )}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-primary/25 p-4 transition-colors group-hover:bg-primary/35">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-primary shadow-lg transition-transform group-hover:scale-110">
+                    <Play className="ml-0.5 h-7 w-7" aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
+            </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              aria-label="Play clinic walkthrough video"
-              className="group relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-soft-mint"
-            >
-              {youtubeThumbnail ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={youtubeThumbnail}
-                  alt={
-                    videoItem.heading || "Clinic walkthrough video thumbnail"
-                  }
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              ) : (
-                <video
-                  src={videoItem.mediaUrl}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-cover"
-                />
-              )}
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-primary/25 p-4 transition-colors group-hover:bg-primary/35">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-surface text-primary shadow-lg transition-transform group-hover:scale-110">
-                  <Play className="ml-0.5 h-7 w-7" aria-hidden="true" />
-                </span>
+          {extraVideos.length > 0 ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <h4 className="font-display text-[18px] font-semibold text-primary">
+                    More Videos
+                  </h4>
+                  <span className="rounded-full bg-soft-mint px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary">
+                    {extraVideos.length}
+                  </span>
+                </div>
+
+                {extraVideos.length > 4 ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => scrollVideos("left")}
+                      disabled={!canScrollLeft}
+                      aria-label="Scroll videos left"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-primary shadow-xs transition-colors hover:bg-soft-mint disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollVideos("right")}
+                      disabled={!canScrollRight}
+                      aria-label="Scroll videos right"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-primary shadow-xs transition-colors hover:bg-soft-mint disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : null}
               </div>
-            </button>
-          </div>
+
+              {extraVideos.length > 4 ? (
+                <div
+                  ref={videoTrackRef}
+                  onScroll={updateCarouselButtons}
+                  className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {extraVideos.map((video) => (
+                    <div
+                      key={video.id}
+                      className="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]"
+                    >
+                      <VideoCarouselCard
+                        video={video}
+                        onPlay={() => setActiveVideo(video)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {extraVideos.map((video) => (
+                    <VideoCarouselCard
+                      key={video.id}
+                      video={video}
+                      onPlay={() => setActiveVideo(video)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -379,48 +547,57 @@ export function ClinicGalleryInteractive({
       ) : null}
 
       {/* Video Lightbox Modal */}
-      {videoOpen && videoItem ? (
+      {activeVideo ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Clinic Walkthrough Video"
+          aria-label={activeVideo.heading || "Clinic Video"}
           className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/85 p-6"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setVideoOpen(false);
+            if (e.target === e.currentTarget) setActiveVideo(null);
           }}
         >
           <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border bg-warm-cream px-5 py-3.5">
-              <span className="font-display text-[17px] font-semibold text-primary">
-                {videoItem.heading || "Take a Look Inside Sharma Clinic"}
-              </span>
+            <div className="flex items-center justify-between gap-4 border-b border-border bg-warm-cream px-5 py-3.5">
+              <div className="min-w-0">
+                <span className="block truncate font-display text-[17px] font-semibold text-primary">
+                  {activeVideo.heading || "Take a Look Inside Sharma Clinic"}
+                </span>
+              </div>
               <button
                 type="button"
-                onClick={() => setVideoOpen(false)}
+                onClick={() => setActiveVideo(null)}
                 aria-label="Close video"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-on-surface hover:bg-soft-mint"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-on-surface hover:bg-soft-mint"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
             <div className="aspect-video w-full bg-black">
-              {youtubeEmbedUrl ? (
+              {activeYoutubeEmbedUrl ? (
                 <iframe
-                  src={`${youtubeEmbedUrl}&autoplay=1`}
-                  title={videoItem.heading || "Clinic Walkthrough Video"}
+                  src={`${activeYoutubeEmbedUrl}&autoplay=1`}
+                  title={activeVideo.heading || "Clinic Video"}
                   className="h-full w-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               ) : (
                 <video
-                  src={videoItem.mediaUrl}
+                  src={activeVideo.mediaUrl}
                   controls
                   autoPlay
                   className="h-full w-full"
                 />
               )}
             </div>
+            {activeVideo.description?.trim() ? (
+              <div className="border-t border-border bg-surface px-5 py-3.5">
+                <p className="text-[14px] leading-6 text-on-surface-muted">
+                  {activeVideo.description}
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

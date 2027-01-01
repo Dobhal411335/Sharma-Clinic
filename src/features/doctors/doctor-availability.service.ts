@@ -10,13 +10,25 @@ import type {
   DoctorAvailabilityDtoWindow,
   DoctorAvailabilityPayload,
   DoctorAvailabilityWindow,
+  DoctorCalendarBookingSummary,
+  DoctorCalendarDay,
+  DoctorCalendarDayWindow,
+  DoctorMonthCalendarDto,
   DoctorWeekSchedule,
+  ToggleAvailabilityExceptionPayload,
   WeekdayValue,
 } from "@/types/doctors-availability";
 import { WEEKDAY_VALUES } from "@/types/doctors-availability";
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+const ACTIVE_BOOKING_STATUSES = [
+  "PENDING_PAYMENT",
+  "PENDING",
+  "ACCEPTED",
+] as const;
 
 const SCOPE_PRIORITY: Record<AvailabilityScopeValue, number> = {
   CUSTOM: 3,
@@ -98,6 +110,38 @@ function parseIsoDate(value: string, label: string): Date {
   }
   const [y, m, d] = value.split("-").map(Number);
   return startOfLocalDay(new Date(y, m - 1, d));
+}
+
+/** Convert clinic-local `YYYY-MM-DD` to a UTC midnight `Date` matching PostgreSQL `@db.Date`. */
+export function isoDateToDbDate(isoDate: string): Date {
+  if (!DATE_RE.test(isoDate)) {
+    throw new Error("date must be YYYY-MM-DD.");
+  }
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function dbDateToIso(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/** Clinic-local wall clock (Asia/Kolkata +05:30) → UTC instant. */
+function clinicLocalToUtc(isoDate: string, hhmm: string): Date {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const [hour, minute] = hhmm.split(":").map(Number);
+  const offsetMinutes = 5 * 60 + 30;
+  return new Date(
+    Date.UTC(year, month - 1, day, hour, minute, 0) - offsetMinutes * 60 * 1000,
+  );
+}
+
+function clinicLocalDateFromInstant(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 }
 
 function clinicTodayIso(): string {
@@ -383,12 +427,15 @@ export async function listPublicDoctorAvailability(
 
 /**
  * Windows that apply to a specific clinic-local date, after scope priority
- * (Custom > Temporary > Fixed).
+ * (Custom > Temporary > Fixed). Excludes `UNAVAILABLE` exceptions by default
+ * so public pages and booking validation only see active windows.
  */
 export async function listWindowsForDate(input: {
   doctorId: string;
   /** YYYY-MM-DD clinic-local */
   date: string;
+  /** Set true only when callers need to inspect inactive windows as well. */
+  includeExceptions?: boolean;
 }): Promise<DoctorAvailabilityDtoWindow[]> {
   if (!DATE_RE.test(input.date)) {
     throw new Error("date must be YYYY-MM-DD.");
@@ -397,20 +444,350 @@ export async function listWindowsForDate(input: {
   const dayEnd = endOfLocalDay(dayStart);
   const weekday = weekdayFromIsoDate(input.date);
 
-  const rows = await prisma.weeklyAvailability.findMany({
-    where: {
-      doctorId: input.doctorId,
-      weekday: weekday as Weekday,
-      isActive: true,
-    },
-    orderBy: { startTimeLocal: "asc" },
-  });
+  const [rows, exceptions] = await Promise.all([
+    prisma.weeklyAvailability.findMany({
+      where: {
+        doctorId: input.doctorId,
+        weekday: weekday as Weekday,
+        isActive: true,
+      },
+      orderBy: { startTimeLocal: "asc" },
+    }),
+    input.includeExceptions
+      ? Promise.resolve([])
+      : prisma.availabilityException.findMany({
+          where: {
+            doctorId: input.doctorId,
+            date: isoDateToDbDate(input.date),
+            type: "UNAVAILABLE",
+          },
+          select: { startTimeLocal: true, endTimeLocal: true },
+        }),
+  ]);
 
   const covering = rows.filter((row) => coversDate(row, dayStart, dayEnd));
   const winner = pickWinningScope(covering);
   if (!winner) return [];
 
-  return covering.filter((row) => row.scope === winner).map(mapWindow);
+  const winningRows = covering.filter((row) => row.scope === winner);
+
+  if (input.includeExceptions) {
+    return winningRows.map(mapWindow);
+  }
+
+  const isFullDayOff = exceptions.some(
+    (item) => !item.startTimeLocal && !item.endTimeLocal,
+  );
+  if (isFullDayOff) return [];
+
+  const offKeys = new Set(
+    exceptions
+      .filter((item) => item.startTimeLocal && item.endTimeLocal)
+      .map((item) => `${item.startTimeLocal}-${item.endTimeLocal}`),
+  );
+
+  return winningRows
+    .filter((row) => !offKeys.has(`${row.startTimeLocal}-${row.endTimeLocal}`))
+    .map(mapWindow);
+}
+
+function buildCalendarDay(input: {
+  isoDate: string;
+  weeklyRows: Array<{
+    id: string;
+    weekday: Weekday;
+    startTimeLocal: string;
+    endTimeLocal: string;
+    slotDurationMinutes: number;
+    scope: AvailabilityScope;
+    effectiveFrom: Date | null;
+    effectiveUntil: Date | null;
+    isActive: boolean;
+  }>;
+  dayExceptions: Array<{
+    startTimeLocal: string | null;
+    endTimeLocal: string | null;
+  }>;
+  dayBookings: Array<{
+    id: string;
+    bookingReference: string;
+    patientName: string;
+    startsAt: Date;
+    endsAt: Date;
+    status: string;
+  }>;
+}): DoctorCalendarDay {
+  const dayStart = parseIsoDate(input.isoDate, "date");
+  const dayEnd = endOfLocalDay(dayStart);
+  const weekday = weekdayFromIsoDate(input.isoDate);
+
+  const weekdayRows = input.weeklyRows.filter(
+    (row) =>
+      row.weekday === weekday && coversDate(row, dayStart, dayEnd),
+  );
+  const winner = pickWinningScope(weekdayRows);
+  const winningRows = winner
+    ? weekdayRows
+        .filter((row) => row.scope === winner)
+        .sort((a, b) => toMinutes(a.startTimeLocal) - toMinutes(b.startTimeLocal))
+    : [];
+
+  const isFullDayOff = input.dayExceptions.some(
+    (item) => !item.startTimeLocal && !item.endTimeLocal,
+  );
+  const offKeys = new Set(
+    input.dayExceptions
+      .filter((item) => item.startTimeLocal && item.endTimeLocal)
+      .map((item) => `${item.startTimeLocal}-${item.endTimeLocal}`),
+  );
+
+  const windows: DoctorCalendarDayWindow[] = winningRows.map((row) => {
+    const winStart = clinicLocalToUtc(input.isoDate, row.startTimeLocal);
+    const winEnd = clinicLocalToUtc(input.isoDate, row.endTimeLocal);
+    const matchingBookings: DoctorCalendarBookingSummary[] = input.dayBookings
+      .filter((booking) => booking.startsAt < winEnd && booking.endsAt > winStart)
+      .map((booking) => ({
+        id: booking.id,
+        bookingReference: booking.bookingReference,
+        patientName: booking.patientName,
+        startsAt: booking.startsAt.toISOString(),
+        endsAt: booking.endsAt.toISOString(),
+        status: booking.status,
+      }));
+    const span = toMinutes(row.endTimeLocal) - toMinutes(row.startTimeLocal);
+    const capacity =
+      row.slotDurationMinutes > 0 && span > 0
+        ? Math.floor(span / row.slotDurationMinutes)
+        : 0;
+    const isInactive =
+      isFullDayOff || offKeys.has(`${row.startTimeLocal}-${row.endTimeLocal}`);
+
+    return {
+      startTimeLocal: row.startTimeLocal,
+      endTimeLocal: row.endTimeLocal,
+      slotDurationMinutes: row.slotDurationMinutes,
+      scope: row.scope as AvailabilityScopeValue,
+      isInactive,
+      capacity,
+      bookedCount: matchingBookings.length,
+      bookings: matchingBookings,
+    };
+  });
+
+  const totalCapacity = windows.reduce(
+    (sum, win) => sum + (win.isInactive ? 0 : win.capacity),
+    0,
+  );
+
+  return {
+    date: input.isoDate,
+    weekday,
+    isFullDayOff,
+    totalBookings: input.dayBookings.length,
+    totalCapacity,
+    windows,
+  };
+}
+
+/**
+ * Full-month schedule calendar for a doctor with per-window active/inactive
+ * exception state and active appointment counts.
+ */
+export async function getDoctorMonthCalendar(input: {
+  doctorId: string;
+  /** YYYY-MM */
+  month: string;
+}): Promise<DoctorMonthCalendarDto> {
+  if (!MONTH_RE.test(input.month)) {
+    throw new Error("month must be YYYY-MM.");
+  }
+
+  const doctor = await prisma.doctor.findUnique({
+    where: { id: input.doctorId },
+    select: { id: true },
+  });
+  if (!doctor) throw new Error("Doctor not found.");
+
+  const [year, monthNum] = input.month.split("-").map(Number);
+  const totalDays = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
+  const firstIso = `${input.month}-01`;
+  const lastIso = `${input.month}-${String(totalDays).padStart(2, "0")}`;
+
+  const [weeklyRows, exceptions, appointments] = await Promise.all([
+    prisma.weeklyAvailability.findMany({
+      where: { doctorId: input.doctorId, isActive: true },
+      orderBy: [{ weekday: "asc" }, { startTimeLocal: "asc" }],
+    }),
+    prisma.availabilityException.findMany({
+      where: {
+        doctorId: input.doctorId,
+        type: "UNAVAILABLE",
+        date: {
+          gte: isoDateToDbDate(firstIso),
+          lte: isoDateToDbDate(lastIso),
+        },
+      },
+      select: {
+        date: true,
+        startTimeLocal: true,
+        endTimeLocal: true,
+      },
+    }),
+    prisma.appointment.findMany({
+      where: {
+        doctorId: input.doctorId,
+        status: { in: [...ACTIVE_BOOKING_STATUSES] },
+        startsAt: { lt: clinicLocalToUtc(lastIso, "23:59") },
+        endsAt: { gt: clinicLocalToUtc(firstIso, "00:00") },
+      },
+      orderBy: { startsAt: "asc" },
+      select: {
+        id: true,
+        bookingReference: true,
+        patientName: true,
+        startsAt: true,
+        endsAt: true,
+        status: true,
+      },
+    }),
+  ]);
+
+  const exceptionsByDate = new Map<
+    string,
+    Array<{ startTimeLocal: string | null; endTimeLocal: string | null }>
+  >();
+  for (const row of exceptions) {
+    const key = dbDateToIso(row.date);
+    const list = exceptionsByDate.get(key) ?? [];
+    list.push({
+      startTimeLocal: row.startTimeLocal,
+      endTimeLocal: row.endTimeLocal,
+    });
+    exceptionsByDate.set(key, list);
+  }
+
+  const bookingsByDate = new Map<string, typeof appointments>();
+  for (const appt of appointments) {
+    const key = clinicLocalDateFromInstant(appt.startsAt);
+    const list = bookingsByDate.get(key) ?? [];
+    list.push(appt);
+    bookingsByDate.set(key, list);
+  }
+
+  const days: DoctorCalendarDay[] = Array.from({ length: totalDays }, (_, i) => {
+    const isoDate = `${input.month}-${String(i + 1).padStart(2, "0")}`;
+    return buildCalendarDay({
+      isoDate,
+      weeklyRows,
+      dayExceptions: exceptionsByDate.get(isoDate) ?? [],
+      dayBookings: bookingsByDate.get(isoDate) ?? [],
+    });
+  });
+
+  return {
+    doctorId: input.doctorId,
+    month: input.month,
+    days,
+  };
+}
+
+/**
+ * Toggle a single date (full day) or single time window active/inactive
+ * via `AvailabilityException` (`type: UNAVAILABLE`).
+ */
+export async function setDoctorDateAvailabilityException(input: {
+  doctorId: string;
+  payload: ToggleAvailabilityExceptionPayload;
+}): Promise<DoctorCalendarDay> {
+  const { doctorId, payload } = input;
+  if (!DATE_RE.test(payload.date)) {
+    throw new Error("date must be YYYY-MM-DD.");
+  }
+
+  const doctor = await prisma.doctor.findUnique({
+    where: { id: doctorId },
+    select: { id: true },
+  });
+  if (!doctor) throw new Error("Doctor not found.");
+
+  const startTimeLocal = payload.startTimeLocal?.trim() || null;
+  const endTimeLocal = payload.endTimeLocal?.trim() || null;
+  if (Boolean(startTimeLocal) !== Boolean(endTimeLocal)) {
+    throw new Error("Provide both start and end time, or neither for a full day.");
+  }
+
+  const dbDate = isoDateToDbDate(payload.date);
+
+  if (payload.isActive) {
+    await prisma.availabilityException.deleteMany({
+      where: {
+        doctorId,
+        date: dbDate,
+        type: "UNAVAILABLE",
+        startTimeLocal,
+        endTimeLocal,
+      },
+    });
+  } else {
+    const existing = await prisma.availabilityException.findFirst({
+      where: {
+        doctorId,
+        date: dbDate,
+        type: "UNAVAILABLE",
+        startTimeLocal,
+        endTimeLocal,
+      },
+      select: { id: true },
+    });
+    if (!existing) {
+      await prisma.availabilityException.create({
+        data: {
+          doctorId,
+          date: dbDate,
+          type: "UNAVAILABLE",
+          startTimeLocal,
+          endTimeLocal,
+          reason: payload.reason?.trim() || null,
+        },
+      });
+    }
+  }
+
+  const weekday = weekdayFromIsoDate(payload.date);
+  const [weeklyRows, dayExceptions, dayBookings] = await Promise.all([
+    prisma.weeklyAvailability.findMany({
+      where: { doctorId, weekday: weekday as Weekday, isActive: true },
+      orderBy: { startTimeLocal: "asc" },
+    }),
+    prisma.availabilityException.findMany({
+      where: { doctorId, date: dbDate, type: "UNAVAILABLE" },
+      select: { startTimeLocal: true, endTimeLocal: true },
+    }),
+    prisma.appointment.findMany({
+      where: {
+        doctorId,
+        status: { in: [...ACTIVE_BOOKING_STATUSES] },
+        startsAt: { lt: clinicLocalToUtc(payload.date, "23:59") },
+        endsAt: { gt: clinicLocalToUtc(payload.date, "00:00") },
+      },
+      orderBy: { startsAt: "asc" },
+      select: {
+        id: true,
+        bookingReference: true,
+        patientName: true,
+        startsAt: true,
+        endsAt: true,
+        status: true,
+      },
+    }),
+  ]);
+
+  return buildCalendarDay({
+    isoDate: payload.date,
+    weeklyRows,
+    dayExceptions,
+    dayBookings,
+  });
 }
 
 function clinicLocalHmmFromIso(iso: string): string {

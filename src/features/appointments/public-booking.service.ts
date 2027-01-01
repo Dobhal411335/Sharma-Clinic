@@ -1,7 +1,19 @@
 import "server-only";
 
+import { randomInt } from "node:crypto";
+
 import { prisma } from "@/lib/db/prisma";
 import { assertSlotIsBookable } from "@/features/doctors/bookable-slots.service";
+
+const BOOKING_REF_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function generateShortBookingReference(): string {
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += BOOKING_REF_ALPHABET[randomInt(BOOKING_REF_ALPHABET.length)];
+  }
+  return `SC-${code}`;
+}
 
 export type CreatePublicAppointmentInput = {
   doctorId: string;
@@ -109,8 +121,19 @@ export async function createPublicAppointment(
         });
       }
 
+      let bookingReference = generateShortBookingReference();
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const exists = await tx.appointment.findUnique({
+          where: { bookingReference },
+          select: { id: true },
+        });
+        if (!exists) break;
+        bookingReference = generateShortBookingReference();
+      }
+
       return tx.appointment.create({
         data: {
+          bookingReference,
           doctorId: doctor.id,
           patientId: patient.id,
           patientName,

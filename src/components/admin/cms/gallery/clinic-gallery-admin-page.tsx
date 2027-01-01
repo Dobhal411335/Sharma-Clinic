@@ -64,6 +64,7 @@ type ImageDraft = {
 };
 
 type VideoDraft = {
+  localKey: string;
   id: string | null;
   videoSource: GalleryVideoSource;
   mediaUrl: string;
@@ -76,12 +77,15 @@ type VideoDraft = {
   isDeleting: boolean;
 };
 
+function makeLocalKey(prefix: string): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function createEmptyImageDraft(): ImageDraft {
   return {
-    localKey:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    localKey: makeLocalKey("img"),
     id: null,
     mediaUrl: "",
     mediaPublicId: "",
@@ -109,10 +113,13 @@ function dtoToImageDraft(item: GalleryItemDto): ImageDraft {
   };
 }
 
-function createEmptyVideoDraft(): VideoDraft {
+function createEmptyVideoDraft(
+  videoSource: GalleryVideoSource = "youtube",
+): VideoDraft {
   return {
+    localKey: makeLocalKey("vid"),
     id: null,
-    videoSource: "youtube",
+    videoSource,
     mediaUrl: "",
     mediaPublicId: "",
     heading: "",
@@ -126,6 +133,7 @@ function createEmptyVideoDraft(): VideoDraft {
 
 function dtoToVideoDraft(item: GalleryItemDto): VideoDraft {
   return {
+    localKey: item.id,
     id: item.id,
     videoSource: item.videoSource ?? "upload",
     mediaUrl: item.mediaUrl ?? "",
@@ -139,11 +147,20 @@ function dtoToVideoDraft(item: GalleryItemDto): VideoDraft {
   };
 }
 
+const DEFAULT_VIDEO_SECTION_LABEL = "Clinic Walkthrough";
+
 export function ClinicGalleryAdminPage() {
   const [imageDrafts, setImageDrafts] = useState<ImageDraft[]>([]);
-  const [videoDraft, setVideoDraft] = useState<VideoDraft>(
-    createEmptyVideoDraft,
+  const [videoDrafts, setVideoDrafts] = useState<VideoDraft[]>([
+    createEmptyVideoDraft("youtube"),
+  ]);
+  const [videoSectionLabel, setVideoSectionLabel] = useState<string>(
+    DEFAULT_VIDEO_SECTION_LABEL,
   );
+  const [savedVideoSectionLabel, setSavedVideoSectionLabel] = useState<string>(
+    DEFAULT_VIDEO_SECTION_LABEL,
+  );
+  const [isSavingSectionLabel, setIsSavingSectionLabel] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -155,10 +172,24 @@ export function ClinicGalleryAdminPage() {
       const images = data
         .filter((item) => item.mediaType === "image")
         .map(dtoToImageDraft);
-      const video = data.find((item) => item.mediaType === "video");
+      const videos = data
+        .filter((item) => item.mediaType === "video")
+        .map(dtoToVideoDraft);
+      const firstLabel =
+        data
+          .find(
+            (item) =>
+              item.mediaType === "video" &&
+              Boolean(item.sectionLabel?.trim()),
+          )
+          ?.sectionLabel?.trim() || DEFAULT_VIDEO_SECTION_LABEL;
 
       setImageDrafts(images);
-      setVideoDraft(video ? dtoToVideoDraft(video) : createEmptyVideoDraft());
+      setVideoDrafts(
+        videos.length > 0 ? videos : [createEmptyVideoDraft("youtube")],
+      );
+      setVideoSectionLabel(firstLabel);
+      setSavedVideoSectionLabel(firstLabel);
     } catch (error) {
       const msg =
         error instanceof ApiError ? error.message : "Failed to load gallery";
@@ -261,108 +292,159 @@ export function ClinicGalleryAdminPage() {
     }
   };
 
-  const handleVideoFileChange = async (file: File | undefined) => {
+  const updateVideoDraft = (localKey: string, patch: Partial<VideoDraft>) => {
+    setVideoDrafts((prev) =>
+      prev.map((d) => (d.localKey === localKey ? { ...d, ...patch } : d)),
+    );
+  };
+
+  const handleAddVideoSlot = () => {
+    setVideoDrafts((prev) => [...prev, createEmptyVideoDraft("youtube")]);
+  };
+
+  const handleVideoFileChange = async (
+    localKey: string,
+    file: File | undefined,
+  ) => {
     if (!file) return;
-    setVideoDraft((prev) => ({ ...prev, isUploading: true }));
+    updateVideoDraft(localKey, { isUploading: true });
     try {
       const uploaded = await uploadGalleryVideo(file);
-      setVideoDraft((prev) => ({
-        ...prev,
+      updateVideoDraft(localKey, {
         videoSource: "upload",
         mediaUrl: uploaded.url,
         mediaPublicId: uploaded.publicId,
         isUploading: false,
-      }));
+      });
       showSuccess("Video uploaded");
     } catch (error) {
-      setVideoDraft((prev) => ({ ...prev, isUploading: false }));
+      updateVideoDraft(localKey, { isUploading: false });
       showError(
         error instanceof ApiError ? error.message : "Video upload failed",
       );
     }
   };
 
-  const handleSaveVideo = async () => {
-    const url = videoDraft.mediaUrl.trim();
+  const buildVideoPayload = (
+    draft: VideoDraft,
+    sectionLabelOverride?: string,
+  ): GalleryItemPayload => ({
+    mediaType: "video",
+    mediaUrl: draft.mediaUrl.trim(),
+    mediaPublicId:
+      draft.videoSource === "upload" ? draft.mediaPublicId.trim() : "",
+    category: "",
+    sectionLabel: (sectionLabelOverride ?? videoSectionLabel).trim(),
+    videoSource: draft.videoSource,
+    clickUrl: "",
+    heading: draft.heading.trim(),
+    description: draft.description.trim(),
+    buttonLabel: "",
+    buttonUrl: "",
+    active: draft.active,
+  });
+
+  const handleSaveSectionLabel = async () => {
+    const cleanLabel = videoSectionLabel.trim() || DEFAULT_VIDEO_SECTION_LABEL;
+    const primarySaved = videoDrafts.find((v) => Boolean(v.id));
+    if (!primarySaved?.id) {
+      setVideoSectionLabel(cleanLabel);
+      showSuccess("Section name ready — save a video to publish it");
+      return;
+    }
+
+    setIsSavingSectionLabel(true);
+    try {
+      const saved = await updateGalleryItem(
+        primarySaved.id,
+        buildVideoPayload(primarySaved, cleanLabel),
+      );
+      updateVideoDraft(primarySaved.localKey, {
+        ...dtoToVideoDraft(saved),
+        localKey: primarySaved.localKey,
+      });
+      setVideoSectionLabel(cleanLabel);
+      setSavedVideoSectionLabel(cleanLabel);
+      showSuccess("Section name updated");
+    } catch (error) {
+      showError(
+        error instanceof ApiError
+          ? error.message
+          : "Failed to update section name",
+      );
+    } finally {
+      setIsSavingSectionLabel(false);
+    }
+  };
+
+  const handleSaveVideo = async (draft: VideoDraft) => {
+    const url = draft.mediaUrl.trim();
     if (!url) {
       showError(
-        videoDraft.videoSource === "youtube"
+        draft.videoSource === "youtube"
           ? "Please enter a YouTube video URL"
           : "Please upload a video file",
       );
       return;
     }
-    if (videoDraft.videoSource === "youtube" && !getYouTubeEmbedUrl(url)) {
+    if (draft.videoSource === "youtube" && !getYouTubeEmbedUrl(url)) {
       showError("Please enter a valid YouTube URL");
       return;
     }
 
-    setVideoDraft((prev) => ({ ...prev, isSaving: true }));
-    const payload: GalleryItemPayload = {
-      mediaType: "video",
-      mediaUrl: url,
-      mediaPublicId:
-        videoDraft.videoSource === "upload" ? videoDraft.mediaPublicId : "",
-      category: "",
-      videoSource: videoDraft.videoSource,
-      clickUrl: "",
-      heading: videoDraft.heading.trim(),
-      description: videoDraft.description.trim(),
-      buttonLabel: "",
-      buttonUrl: "",
-      active: videoDraft.active,
-    };
+    const cleanLabel = videoSectionLabel.trim() || DEFAULT_VIDEO_SECTION_LABEL;
+    updateVideoDraft(draft.localKey, { isSaving: true });
+    const payload = buildVideoPayload(draft, cleanLabel);
 
     try {
-      const saved = videoDraft.id
-        ? await updateGalleryItem(videoDraft.id, payload)
+      const saved = draft.id
+        ? await updateGalleryItem(draft.id, payload)
         : await createGalleryItem(payload);
-      setVideoDraft(dtoToVideoDraft(saved));
-      showSuccess("Gallery video saved");
+      updateVideoDraft(draft.localKey, {
+        ...dtoToVideoDraft(saved),
+        localKey: draft.localKey,
+      });
+      setVideoSectionLabel(cleanLabel);
+      setSavedVideoSectionLabel(cleanLabel);
+      showSuccess(draft.id ? "Video updated" : "Gallery video saved");
     } catch (error) {
-      setVideoDraft((prev) => ({ ...prev, isSaving: false }));
+      updateVideoDraft(draft.localKey, { isSaving: false });
       showError(
         error instanceof ApiError ? error.message : "Failed to save video",
       );
     }
   };
 
-  const handleDeleteVideo = async () => {
-    if (!videoDraft.id) {
-      setVideoDraft(createEmptyVideoDraft());
+  const handleDeleteVideo = async (draft: VideoDraft) => {
+    if (!draft.id) {
+      setVideoDrafts((prev) => {
+        const next = prev.filter((d) => d.localKey !== draft.localKey);
+        return next.length > 0 ? next : [createEmptyVideoDraft("youtube")];
+      });
       return;
     }
-    setVideoDraft((prev) => ({ ...prev, isDeleting: true }));
+    updateVideoDraft(draft.localKey, { isDeleting: true });
     try {
-      await deleteGalleryItem(videoDraft.id);
-      setVideoDraft(createEmptyVideoDraft());
+      await deleteGalleryItem(draft.id);
+      setVideoDrafts((prev) => {
+        const next = prev.filter((d) => d.localKey !== draft.localKey);
+        return next.length > 0 ? next : [createEmptyVideoDraft("youtube")];
+      });
       showSuccess("Gallery video removed");
     } catch (error) {
-      setVideoDraft((prev) => ({ ...prev, isDeleting: false }));
+      updateVideoDraft(draft.localKey, { isDeleting: false });
       showError(
         error instanceof ApiError ? error.message : "Failed to delete video",
       );
     }
   };
 
-  const youtubeEmbedPreview =
-    videoDraft.videoSource === "youtube"
-      ? getYouTubeEmbedUrl(videoDraft.mediaUrl)
-      : null;
+  const isSectionLabelDirty =
+    videoSectionLabel.trim() !== savedVideoSectionLabel.trim();
 
   return (
     <AdminAppShell>
       <div className="mx-auto w-full max-w-[1290px] space-y-8">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-primary">
-            Clinic Gallery
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage categorized clinic photos and the walkthrough video shown on
-            the landing page. Gallery images are optional by default.
-          </p>
-        </div>
-
         {loadError ? (
           <Alert variant="destructive">
             <AlertTitle>Could not load gallery</AlertTitle>
@@ -606,213 +688,305 @@ export function ClinicGalleryAdminPage() {
               </CardContent>
             </Card>
 
-            {/* Section 2: Video */}
+            {/* Section 2: Videos */}
             <Card>
-              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
-                <div>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Video className="h-5 w-5 text-primary" />
-                    <span>2. Clinic Walkthrough Video</span>
-                  </CardTitle>
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Video className="h-5 w-5 shrink-0 text-primary" />
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      2.
+                    </span>
+                    <Input
+                      id="video-section-label"
+                      value={videoSectionLabel}
+                      onChange={(e) => setVideoSectionLabel(e.target.value)}
+                      placeholder="e.g. Clinic Walkthrough"
+                      aria-label="Video section name"
+                      className="h-9 max-w-xs font-semibold text-foreground"
+                    />
+                    {isSectionLabelDirty &&
+                    videoDrafts.some((v) => Boolean(v.id)) ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isSavingSectionLabel}
+                        onClick={() => void handleSaveSectionLabel()}
+                      >
+                        {isSavingSectionLabel ? (
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Save className="mr-1.5 h-3.5 w-3.5" />
+                        )}
+                        Save Name
+                      </Button>
+                    ) : null}
+                  </div>
                   <CardDescription>
-                    Provide either a YouTube video link or upload a video file.
+                    Edit the walkthrough label shown on the gallery page, and
+                    add one or more YouTube or uploaded videos. The first video
+                    is featured; additional videos appear in a carousel below.
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Label
-                    htmlFor="video-active"
-                    className="text-xs text-muted-foreground"
-                  >
-                    Active
-                  </Label>
-                  <Switch
-                    id="video-active"
-                    checked={videoDraft.active}
-                    onCheckedChange={(checked) =>
-                      setVideoDraft((prev) => ({ ...prev, active: checked }))
-                    }
-                  />
-                </div>
+
+                <Button type="button" onClick={handleAddVideoSlot}>
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Add More Video
+                </Button>
               </CardHeader>
 
-              <CardContent className="space-y-5">
-                {/* Video Source Toggle */}
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant={
-                      videoDraft.videoSource === "youtube"
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    onClick={() =>
-                      setVideoDraft((prev) => ({
-                        ...prev,
-                        videoSource: "youtube",
-                        mediaUrl:
-                          prev.videoSource === "youtube" ? prev.mediaUrl : "",
-                        mediaPublicId: "",
-                      }))
-                    }
-                  >
-                    <PlaySquare className="mr-1.5 h-4 w-4" />
-                    YouTube Video
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={
-                      videoDraft.videoSource === "upload"
-                        ? "default"
-                        : "outline"
-                    }
-                    size="sm"
-                    onClick={() =>
-                      setVideoDraft((prev) => ({
-                        ...prev,
-                        videoSource: "upload",
-                        mediaUrl:
-                          prev.videoSource === "upload" ? prev.mediaUrl : "",
-                      }))
-                    }
-                  >
-                    <Upload className="mr-1.5 h-4 w-4" />
-                    Upload Video
-                  </Button>
-                </div>
+              <CardContent className="space-y-6">
+                {videoDrafts.map((videoDraft, index) => {
+                  const isFeatured = index === 0;
+                  const youtubeEmbedPreview =
+                    videoDraft.videoSource === "youtube"
+                      ? getYouTubeEmbedUrl(videoDraft.mediaUrl)
+                      : null;
 
-                {videoDraft.videoSource === "youtube" ? (
-                  <div className="space-y-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="youtube-url">YouTube Video URL</Label>
-                      <Input
-                        id="youtube-url"
-                        value={videoDraft.mediaUrl}
-                        onChange={(e) =>
-                          setVideoDraft((prev) => ({
-                            ...prev,
-                            mediaUrl: e.target.value,
-                          }))
-                        }
-                        placeholder="https://www.youtube.com/watch?v=..."
-                      />
-                    </div>
-                    {youtubeEmbedPreview ? (
-                      <div className="aspect-video w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-black">
-                        <iframe
-                          src={youtubeEmbedPreview}
-                          title="YouTube preview"
-                          className="h-full w-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <Label>Upload Video File</Label>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
-                        {videoDraft.isUploading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Upload className="h-4 w-4" />
-                        )}
-                        <span>
-                          {videoDraft.isUploading
-                            ? "Uploading Video..."
-                            : videoDraft.mediaUrl
-                              ? "Replace Video"
-                              : "Select Video File"}
-                        </span>
-                        <input
-                          type="file"
-                          accept="video/*"
-                          className="hidden"
-                          disabled={videoDraft.isUploading}
-                          onChange={(e) => {
-                            void handleVideoFileChange(e.target.files?.[0]);
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
-                    </div>
-                    {videoDraft.mediaUrl ? (
-                      <video
-                        src={videoDraft.mediaUrl}
-                        controls
-                        className="aspect-video w-full max-w-2xl rounded-xl border border-border bg-black"
-                      />
-                    ) : null}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="video-title">Video Title (Optional)</Label>
-                    <Input
-                      id="video-title"
-                      value={videoDraft.heading}
-                      onChange={(e) =>
-                        setVideoDraft((prev) => ({
-                          ...prev,
-                          heading: e.target.value,
-                        }))
-                      }
-                      placeholder="Take a Look Inside Sharma Clinic."
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="video-desc">Description (Optional)</Label>
-                    <Textarea
-                      id="video-desc"
-                      rows={2}
-                      value={videoDraft.description}
-                      onChange={(e) =>
-                        setVideoDraft((prev) => ({
-                          ...prev,
-                          description: e.target.value,
-                        }))
-                      }
-                      placeholder="Explore our clinic environment and facilities."
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-                  {videoDraft.id ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      disabled={videoDraft.isDeleting || videoDraft.isSaving}
-                      onClick={() => void handleDeleteVideo()}
+                  return (
+                    <div
+                      key={videoDraft.localKey}
+                      className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-xs"
                     >
-                      {videoDraft.isDeleting ? (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                      )}
-                      Remove Video
-                    </Button>
-                  ) : (
-                    <div />
-                  )}
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            {isFeatured
+                              ? "Featured Video #1"
+                              : `Video #${index + 1}`}
+                            {videoDraft.id ? "" : " (Unsaved)"}
+                          </span>
+                          {isFeatured ? (
+                            <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                              Primary Walkthrough
+                            </span>
+                          ) : (
+                            <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                              Carousel Card
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label
+                            htmlFor={`video-active-${videoDraft.localKey}`}
+                            className="text-xs text-muted-foreground"
+                          >
+                            Active
+                          </Label>
+                          <Switch
+                            id={`video-active-${videoDraft.localKey}`}
+                            checked={videoDraft.active}
+                            onCheckedChange={(checked) =>
+                              updateVideoDraft(videoDraft.localKey, {
+                                active: checked,
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
 
-                  <Button
-                    type="button"
-                    disabled={videoDraft.isSaving || videoDraft.isUploading}
-                    onClick={() => void handleSaveVideo()}
-                  >
-                    {videoDraft.isSaving ? (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Save className="mr-1.5 h-4 w-4" />
-                    )}
-                    Save Video
-                  </Button>
-                </div>
+                      {/* Video Source Toggle */}
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant={
+                            videoDraft.videoSource === "youtube"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            updateVideoDraft(videoDraft.localKey, {
+                              videoSource: "youtube",
+                              mediaUrl:
+                                videoDraft.videoSource === "youtube"
+                                  ? videoDraft.mediaUrl
+                                  : "",
+                              mediaPublicId: "",
+                            })
+                          }
+                        >
+                          <PlaySquare className="mr-1.5 h-4 w-4" />
+                          YouTube Video
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={
+                            videoDraft.videoSource === "upload"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() =>
+                            updateVideoDraft(videoDraft.localKey, {
+                              videoSource: "upload",
+                              mediaUrl:
+                                videoDraft.videoSource === "upload"
+                                  ? videoDraft.mediaUrl
+                                  : "",
+                            })
+                          }
+                        >
+                          <Upload className="mr-1.5 h-4 w-4" />
+                          Upload Video
+                        </Button>
+                      </div>
+
+                      {videoDraft.videoSource === "youtube" ? (
+                        <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <Label htmlFor={`youtube-url-${videoDraft.localKey}`}>
+                              YouTube Video URL
+                            </Label>
+                            <Input
+                              id={`youtube-url-${videoDraft.localKey}`}
+                              value={videoDraft.mediaUrl}
+                              onChange={(e) =>
+                                updateVideoDraft(videoDraft.localKey, {
+                                  mediaUrl: e.target.value,
+                                })
+                              }
+                              placeholder="https://www.youtube.com/watch?v=..."
+                            />
+                          </div>
+                          {youtubeEmbedPreview ? (
+                            <div className="aspect-video w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-black">
+                              <iframe
+                                src={youtubeEmbedPreview}
+                                title={
+                                  videoDraft.heading ||
+                                  `YouTube preview ${index + 1}`
+                                }
+                                className="h-full w-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                              />
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <Label>Upload Video File</Label>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
+                              {videoDraft.isUploading ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Upload className="h-4 w-4" />
+                              )}
+                              <span>
+                                {videoDraft.isUploading
+                                  ? "Uploading Video..."
+                                  : videoDraft.mediaUrl
+                                    ? "Replace Video"
+                                    : "Select Video File"}
+                              </span>
+                              <input
+                                type="file"
+                                accept="video/*"
+                                className="hidden"
+                                disabled={videoDraft.isUploading}
+                                onChange={(e) => {
+                                  void handleVideoFileChange(
+                                    videoDraft.localKey,
+                                    e.target.files?.[0],
+                                  );
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                          </div>
+                          {videoDraft.mediaUrl ? (
+                            <video
+                              src={videoDraft.mediaUrl}
+                              controls
+                              className="aspect-video w-full max-w-2xl rounded-xl border border-border bg-black"
+                            />
+                          ) : null}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor={`video-title-${videoDraft.localKey}`}>
+                            Video Title (Optional)
+                          </Label>
+                          <Input
+                            id={`video-title-${videoDraft.localKey}`}
+                            value={videoDraft.heading}
+                            onChange={(e) =>
+                              updateVideoDraft(videoDraft.localKey, {
+                                heading: e.target.value,
+                              })
+                            }
+                            placeholder={
+                              isFeatured
+                                ? "Take a Look Inside Sharma Clinic."
+                                : "e.g. Patient Care Overview"
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor={`video-desc-${videoDraft.localKey}`}>
+                            Description (Optional)
+                          </Label>
+                          <Textarea
+                            id={`video-desc-${videoDraft.localKey}`}
+                            rows={2}
+                            value={videoDraft.description}
+                            onChange={(e) =>
+                              updateVideoDraft(videoDraft.localKey, {
+                                description: e.target.value,
+                              })
+                            }
+                            placeholder={
+                              isFeatured
+                                ? "Explore our clinic environment and facilities."
+                                : "Brief description of this video."
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+                        {videoDraft.id || videoDrafts.length > 1 ? (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            disabled={
+                              videoDraft.isDeleting || videoDraft.isSaving
+                            }
+                            onClick={() => void handleDeleteVideo(videoDraft)}
+                          >
+                            {videoDraft.isDeleting ? (
+                              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                            )}
+                            Remove Video
+                          </Button>
+                        ) : (
+                          <div />
+                        )}
+
+                        <Button
+                          type="button"
+                          disabled={videoDraft.isSaving || videoDraft.isUploading}
+                          onClick={() => void handleSaveVideo(videoDraft)}
+                        >
+                          {videoDraft.isSaving ? (
+                            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Save className="mr-1.5 h-4 w-4" />
+                          )}
+                          {videoDraft.id ? "Update Video" : "Save Video"}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
               </CardContent>
             </Card>
           </>

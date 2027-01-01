@@ -9,6 +9,7 @@ export type GalleryItem = {
   mediaUrl: string;
   mediaPublicId: string;
   category?: string;
+  sectionLabel?: string;
   videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;

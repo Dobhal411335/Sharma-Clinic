@@ -30,6 +30,7 @@ import {
   patchCustomerReview,
   updateCustomerReview,
 } from "@/services/api/customer-review";
+import { fetchDoctorAccounts } from "@/services/api/doctor-accounts";
 import { ApiError } from "@/services/api/errors";
 import type {
   CustomerReviewDto,
@@ -46,6 +47,9 @@ function createEmptyFormValues(): CustomerReviewFormValues {
     imagePublicId: "",
     active: true,
     order: "",
+    targetType: "LANDING",
+    doctorId: "",
+    doctorName: "",
   };
 }
 
@@ -59,14 +63,19 @@ function dtoToFormValues(review: CustomerReviewDto): CustomerReviewFormValues {
     imagePublicId: review.imagePublicId,
     active: review.active,
     order: String(review.order ?? ""),
+    targetType: review.targetType ?? "LANDING",
+    doctorId: review.doctorId ?? "",
+    doctorName: review.doctorName ?? "",
   };
 }
 
 export function CustomerReviewPage() {
   const [reviews, setReviews] = useState<CustomerReviewDto[]>([]);
+  const [doctors, setDoctors] = useState<Array<{ id: string; name: string }>>([]);
   const [values, setValues] = useState<CustomerReviewFormValues>(createEmptyFormValues);
   const [errors, setErrors] = useState<CustomerReviewFormErrors>({});
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<CustomerReviewDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -77,8 +86,17 @@ export function CustomerReviewPage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const data = await fetchCustomerReviews();
-      setReviews(data);
+      const [reviewData, doctorAccounts] = await Promise.all([
+        fetchCustomerReviews(),
+        fetchDoctorAccounts("APPROVED").catch(() => []),
+      ]);
+      setReviews(reviewData);
+      setDoctors(
+        doctorAccounts.map((doc) => ({
+          id: doc.doctorId || doc.cmsProfileId || doc.id,
+          name: doc.name,
+        })),
+      );
     } catch (error) {
       setLoadError(
         error instanceof ApiError ? error.message : "Failed to load customer reviews",
@@ -101,6 +119,15 @@ export function CustomerReviewPage() {
     setValues(createEmptyFormValues());
     setEditingId(null);
     setErrors({});
+    setShowForm(false);
+  };
+
+  const handleAddNew = () => {
+    setValues(createEmptyFormValues());
+    setEditingId(null);
+    setErrors({});
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -139,6 +166,7 @@ export function CustomerReviewPage() {
     setEditingId(review.id);
     setValues(dtoToFormValues(review));
     setErrors({});
+    setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -212,22 +240,26 @@ export function CustomerReviewPage() {
         ) : null}
 
         <div className="space-y-8">
-          <CustomerReviewForm
-            values={values}
-            errors={errors}
-            isSubmitting={isSubmitting}
-            isEditing={Boolean(editingId)}
-            editingId={editingId}
-            onChange={setValues}
-            onSubmit={(event) => void handleSubmit(event)}
-            onReset={resetForm}
-          />
+          {showForm ? (
+            <CustomerReviewForm
+              values={values}
+              errors={errors}
+              doctors={doctors}
+              isSubmitting={isSubmitting}
+              isEditing={Boolean(editingId)}
+              editingId={editingId}
+              onChange={setValues}
+              onSubmit={(event) => void handleSubmit(event)}
+              onReset={resetForm}
+            />
+          ) : null}
 
           {isLoading ? (
             <div className="h-80 animate-pulse rounded-xl border border-border bg-muted/40" />
           ) : (
             <CustomerReviewTable
               reviews={reviews}
+              onAddNew={showForm ? undefined : handleAddNew}
               onEdit={handleEdit}
               onDelete={(review) => setPendingDelete(review)}
               onToggleActive={(review) => void handleToggleActive(review)}

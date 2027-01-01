@@ -13,6 +13,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { showError, showSuccess } from "@/lib/toast";
 import { uploadCustomerReviewImage } from "@/services/api/customer-review";
@@ -22,9 +29,9 @@ import type { CustomerReviewFormErrors } from "@/schemas/customer-review-schema"
 import { cn } from "@/lib/utils";
 
 type CustomerReviewFormProps = {
-  
   values: CustomerReviewFormValues;
   errors: CustomerReviewFormErrors;
+  doctors?: Array<{ id: string; name: string }>;
   isSubmitting: boolean;
   isEditing: boolean;
   editingId: string | null;
@@ -36,6 +43,7 @@ type CustomerReviewFormProps = {
 export function CustomerReviewForm({
   values,
   errors,
+  doctors = [],
   isSubmitting,
   isEditing,
   editingId,
@@ -87,7 +95,8 @@ export function CustomerReviewForm({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="space-y-3">
               <Label className="text-sm font-semibold">
-                Customer Image <span className="text-destructive">*</span>
+                Customer Image{" "}
+                <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <input
                 ref={fileInputRef}
@@ -183,8 +192,78 @@ export function CustomerReviewForm({
               </div>
 
               <div className="space-y-2">
+                <Label className="text-sm font-semibold">Review For</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...values,
+                        targetType: "LANDING",
+                        doctorId: "",
+                        doctorName: "",
+                      })
+                    }
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                      values.targetType === "LANDING"
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted/40",
+                    )}
+                  >
+                    Landing Page
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...values,
+                        targetType: "DOCTOR",
+                      })
+                    }
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                      values.targetType === "DOCTOR"
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted/40",
+                    )}
+                  >
+                    Specific Doctor
+                  </button>
+                </div>
+                {values.targetType === "DOCTOR" ? (
+                  <Select
+                    value={values.doctorId}
+                    onValueChange={(doctorId) => {
+                      const matched = doctors.find((d) => d.id === doctorId);
+                      onChange({
+                        ...values,
+                        doctorId,
+                        doctorName: matched?.name ?? "",
+                      });
+                    }}
+                  >
+                    <SelectTrigger className="w-full data-[size=default]:h-11">
+                      <SelectValue placeholder="Select a doctor" />
+                    </SelectTrigger>
+                    <SelectContent position="popper">
+                      {doctors.map((doc) => (
+                        <SelectItem key={doc.id} value={doc.id}>
+                          {doc.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : null}
+                {errors.doctorId ? (
+                  <p className="text-sm text-destructive">{errors.doctorId}</p>
+                ) : null}
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="customer-designation" className="text-sm font-semibold">
-                  Designation <span className="text-destructive">*</span>
+                  Designation{" "}
+                  <span className="font-normal text-muted-foreground">(optional)</span>
                 </Label>
                 <Input
                   id="customer-designation"
@@ -300,15 +379,13 @@ export function CustomerReviewForm({
                   ? "Update Review"
                   : "Add Review"}
             </Button>
-            {isEditing ? (
-              <Button type="button" variant="outline" onClick={onReset}>
-                Cancel
-              </Button>
-            ) : null}
+            <Button type="button" variant="outline" onClick={onReset}>
+              Cancel
+            </Button>
             {!values.imageUrl ? (
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                 <ImageIcon className="size-3.5" />
-                Image required before save
+                Optional — initials shown if omitted
               </span>
             ) : null}
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   CalendarClock,
@@ -15,6 +15,7 @@ import {
 
 import { DoctorProfileForm } from "@/components/admin/cms/doctors/doctor-profile-form";
 import { DoctorEmailOtpField } from "@/components/doctors/doctor-email-otp-field";
+import { DoctorScheduleCalendar } from "@/components/doctors/doctor-schedule-calendar";
 import { DoctorScheduleForm } from "@/components/doctors/doctor-schedule-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,9 @@ import type { DoctorProfileFormValues } from "@/types/admin/doctor-profile";
 import type {
   DoctorAvailabilityDto,
   DoctorAvailabilityPayload,
+  DoctorCalendarDay,
+  DoctorMonthCalendarDto,
+  ToggleAvailabilityExceptionPayload,
 } from "@/types/doctors-availability";
 
 type EditorSection = "login" | "basic" | "schedule";
@@ -58,6 +62,10 @@ type DoctorProfileEditorProps = {
   confirmEmailOtp?: (email: string, otp: string) => Promise<{ verificationToken: string }>;
   loadAvailability: () => Promise<DoctorAvailabilityDto>;
   saveAvailability: (payload: DoctorAvailabilityPayload) => Promise<void>;
+  loadMonthCalendar: (month: string) => Promise<DoctorMonthCalendarDto>;
+  toggleAvailabilityException: (
+    payload: ToggleAvailabilityExceptionPayload,
+  ) => Promise<DoctorCalendarDay>;
 };
 
 function phoneDigits(value: string): string {
@@ -103,6 +111,8 @@ export function DoctorProfileEditor({
   confirmEmailOtp,
   loadAvailability,
   saveAvailability,
+  loadMonthCalendar,
+  toggleAvailabilityException,
 }: DoctorProfileEditorProps) {
   const credentialsEditable = mode === "admin";
   const [section, setSection] = useState<EditorSection>("login");
@@ -128,6 +138,25 @@ export function DoctorProfileEditor({
     null,
   );
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [scheduleMode, setScheduleMode] = useState<"calendar" | "form">(
+    "calendar",
+  );
+  const hasExistingSchedule = Boolean(
+    availability && availability.windows.length > 0,
+  );
+  const loadCalendarRef = useRef(loadMonthCalendar);
+  loadCalendarRef.current = loadMonthCalendar;
+  const toggleExceptionRef = useRef(toggleAvailabilityException);
+  toggleExceptionRef.current = toggleAvailabilityException;
+  const stableLoadCalendar = useCallback(
+    (month: string) => loadCalendarRef.current(month),
+    [],
+  );
+  const stableToggleException = useCallback(
+    (payload: ToggleAvailabilityExceptionPayload) =>
+      toggleExceptionRef.current(payload),
+    [],
+  );
 
   const hydrateAccount = useCallback(async () => {
     const account = await loadAccount();
@@ -562,14 +591,33 @@ export function DoctorProfileEditor({
             ) : null}
 
             {section === "schedule" ? (
-              <DoctorScheduleForm
-                initial={availability}
-                isLoading={availabilityLoading}
-                onSave={async (payload) => {
-                  await saveAvailability(payload);
-                  await hydrateAvailability();
-                }}
-              />
+              availabilityLoading && !availability ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  Loading schedule…
+                </div>
+              ) : hasExistingSchedule && scheduleMode === "calendar" ? (
+                <DoctorScheduleCalendar
+                  fetchMonthCalendar={stableLoadCalendar}
+                  toggleException={stableToggleException}
+                  onAddSchedule={() => setScheduleMode("form")}
+                />
+              ) : (
+                <DoctorScheduleForm
+                  initial={availability}
+                  isLoading={availabilityLoading}
+                  onBackToCalendar={
+                    hasExistingSchedule
+                      ? () => setScheduleMode("calendar")
+                      : undefined
+                  }
+                  onSave={async (payload) => {
+                    await saveAvailability(payload);
+                    await hydrateAvailability();
+                    setScheduleMode("calendar");
+                  }}
+                />
+              )
             ) : null}
           </div>
         </div>

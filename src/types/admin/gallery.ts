@@ -11,6 +11,7 @@ export type GalleryItemDto = {
   mediaUrl: string;
   mediaPublicId: string;
   category?: string;
+  sectionLabel?: string;
   videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;
@@ -27,6 +28,7 @@ export type GalleryItemFormValues = {
   mediaUrl: string;
   mediaPublicId: string;
   category?: string;
+  sectionLabel?: string;
   videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;
@@ -41,6 +43,7 @@ export type GalleryItemPayload = {
   mediaUrl: string;
   mediaPublicId: string;
   category?: string;
+  sectionLabel?: string;
   videoSource?: GalleryVideoSource;
   clickUrl: string;
   heading: string;

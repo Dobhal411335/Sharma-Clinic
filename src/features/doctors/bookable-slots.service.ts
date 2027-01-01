@@ -1,6 +1,9 @@
 import "server-only";
 
-import { listWindowsForDate } from "@/features/doctors/doctor-availability.service";
+import {
+  isoDateToDbDate,
+  listWindowsForDate,
+} from "@/features/doctors/doctor-availability.service";
 import { prisma } from "@/lib/db/prisma";
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -58,7 +61,6 @@ export async function listBookableSlots(input: {
   });
   if (!doctor) throw new Error("Doctor not found.");
 
-  const dayStart = clinicLocalToUtc(date, "00:00");
   const now = new Date();
   const windows = await listWindowsForDate({
     doctorId: doctor.id,
@@ -70,7 +72,8 @@ export async function listBookableSlots(input: {
   const exceptions = await prisma.availabilityException.findMany({
     where: {
       doctorId: doctor.id,
-      date: dayStart,
+      date: isoDateToDbDate(date),
+      type: "UNAVAILABLE",
     },
   });
   // Full-day unavailability: UNAVAILABLE with no partial time window.

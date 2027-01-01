@@ -93,6 +93,7 @@ export const galleryBodySchema = z
     mediaUrl: z.string().trim().max(2000).default(""),
     mediaPublicId: z.string().trim().max(500).default(""),
     category: z.string().trim().max(120).default(""),
+    sectionLabel: z.string().trim().max(120).default(""),
     videoSource: z.enum(["upload", "youtube"]).default("upload"),
     clickUrl: navUrl.default(""),
     heading: z.string().trim().max(300).default(""),
@@ -141,6 +142,9 @@ export const reviewBodySchema = z.object({
   imagePublicId: z.string().trim().max(500).default(""),
   active: z.boolean().default(true),
   order: z.coerce.number().int().min(0).max(10_000).optional(),
+  targetType: z.enum(["LANDING", "DOCTOR"]).default("LANDING"),
+  doctorId: z.string().trim().max(120).default(""),
+  doctorName: z.string().trim().max(200).default(""),
 });
 
 const doctorQualificationCardSchema = z.object({

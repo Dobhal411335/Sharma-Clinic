@@ -3,7 +3,9 @@
 import { DoctorProfileEditor } from "@/components/doctors/doctor-profile-editor";
 import {
   fetchDoctorSelfAvailability,
+  fetchDoctorSelfMonthCalendar,
   saveDoctorSelfAvailability,
+  toggleDoctorSelfAvailabilityException,
 } from "@/services/api/doctor-availability";
 import {
   confirmDoctorSelfEmailVerification,
@@ -36,6 +38,10 @@ export function DoctorSelfProfilePage() {
       loadAvailability={() => fetchDoctorSelfAvailability()}
       saveAvailability={(payload) =>
         saveDoctorSelfAvailability(payload).then(() => undefined)
+      }
+      loadMonthCalendar={(month) => fetchDoctorSelfMonthCalendar(month)}
+      toggleAvailabilityException={(payload) =>
+        toggleDoctorSelfAvailabilityException(payload)
       }
     />
   );

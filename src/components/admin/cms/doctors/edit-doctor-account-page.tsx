@@ -6,7 +6,9 @@ import { DoctorProfileEditor } from "@/components/doctors/doctor-profile-editor"
 import { AdminAppShell } from "@/components/layout/admin-app-shell";
 import {
   fetchAdminDoctorAvailability,
+  fetchAdminDoctorMonthCalendar,
   saveAdminDoctorAvailability,
+  toggleAdminDoctorAvailabilityException,
 } from "@/services/api/doctor-availability";
 import {
   confirmDoctorEmailVerification,
@@ -41,6 +43,12 @@ export function EditDoctorAccountPage() {
         loadAvailability={() => fetchAdminDoctorAvailability(userId)}
         saveAvailability={(payload) =>
           saveAdminDoctorAvailability(userId, payload).then(() => undefined)
+        }
+        loadMonthCalendar={(month) =>
+          fetchAdminDoctorMonthCalendar(userId, month)
+        }
+        toggleAvailabilityException={(payload) =>
+          toggleAdminDoctorAvailabilityException(userId, payload)
         }
       />
     </AdminAppShell>

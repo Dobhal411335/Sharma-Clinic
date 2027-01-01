@@ -40,3 +40,52 @@ export async function uploadCustomerReviewImage(
 ): Promise<{ url: string; publicId: string }> {
   return uploadMedia(file, "single-image");
 }
+
+export async function uploadPublicReviewImage(
+  file: File,
+): Promise<{ url: string; publicId: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch("/api/reviews/upload", {
+    method: "POST",
+    body: formData,
+  });
+  const json = (await res.json()) as {
+    success?: boolean;
+    message?: string;
+    data?: { url: string; publicId: string };
+  };
+  if (!res.ok || !json.success || !json.data) {
+    throw new Error(json.message || "Could not upload image.");
+  }
+  return json.data;
+}
+
+export type SubmitPublicReviewInput = {
+  customerName: string;
+  designation: string;
+  description: string;
+  rating: number;
+  imageUrl: string;
+  imagePublicId: string;
+  targetType: "LANDING" | "DOCTOR";
+  doctorId: string;
+  website?: string;
+};
+
+export async function submitPublicReview(
+  body: SubmitPublicReviewInput,
+): Promise<void> {
+  const res = await fetch("/api/reviews", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json()) as {
+    success?: boolean;
+    message?: string;
+  };
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || "Could not submit review.");
+  }
+}

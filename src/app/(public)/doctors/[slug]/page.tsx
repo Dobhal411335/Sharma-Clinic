@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { DoctorDetailsHero } from "@/components/doctors/doctor-details-hero";
+import { DoctorReviewsSection } from "@/components/doctors/doctor-reviews-section";
 import { DoctorWeekScheduleSection } from "@/components/doctors/doctor-week-schedule";
 import { OtherDoctorsSection } from "@/components/doctors/other-doctors-section";
 import { pageSeo } from "@/data/site";
+import { getDoctorCustomerReviews } from "@/features/customer-reviews/customer-reviews.service";
 import { buildDoctorWeekSchedule } from "@/features/doctors/doctor-availability.service";
 import {
   getDoctorBySlug,
@@ -66,14 +68,20 @@ export default async function DoctorDetailsPage({
 
   const otherDoctors = allDoctors.filter((item) => item.id !== doctor.id);
 
-  const weekSchedule =
+  const [weekSchedule, doctorReviews] = await Promise.all([
     doctor.staffDoctorId
-      ? await buildDoctorWeekSchedule({
+      ? buildDoctorWeekSchedule({
           doctorId: doctor.staffDoctorId,
           doctorSlug: doctorProfileSlug(doctor.name),
           daysCount: 30,
         })
-      : null;
+      : Promise.resolve(null),
+    getDoctorCustomerReviews(
+      [doctor.staffDoctorId ?? "", doctor.id].filter(Boolean),
+    ),
+  ]);
+
+  const displayName = formatDoctorDisplayName(doctor.name);
 
   return (
     <div className="bg-background">
@@ -82,6 +90,12 @@ export default async function DoctorDetailsPage({
       {weekSchedule ? (
         <DoctorWeekScheduleSection doctor={doctor} schedule={weekSchedule} />
       ) : null}
+
+      <DoctorReviewsSection
+        doctorId={doctor.staffDoctorId || doctor.id}
+        doctorName={displayName}
+        reviews={doctorReviews}
+      />
 
       <OtherDoctorsSection doctors={otherDoctors} />
     </div>

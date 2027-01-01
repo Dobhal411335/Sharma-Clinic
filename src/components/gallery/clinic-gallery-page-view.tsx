@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Images } from "lucide-react";
+import { ChevronRight, Images, Video } from "lucide-react";
 
 import { ClinicGalleryInteractive } from "@/components/landing/clinic-gallery-section";
 import type { GalleryItem } from "@/types/gallery";
@@ -16,11 +16,10 @@ export function ClinicGalleryPageView({
   const imageCount = items.filter(
     (item) => item.mediaType === "image" && Boolean(item.mediaUrl?.trim()),
   ).length;
-  const hasContent = items.some(
-    (item) =>
-      (item.mediaType === "image" || item.mediaType === "video") &&
-      Boolean(item.mediaUrl?.trim()),
-  );
+  const videoCount = items.filter(
+    (item) => item.mediaType === "video" && Boolean(item.mediaUrl?.trim()),
+  ).length;
+  const hasContent = imageCount > 0 || videoCount > 0;
 
   return (
     <div id="gallery-main">
@@ -54,12 +53,33 @@ export function ClinicGalleryPageView({
               </p>
             </div>
 
-            {imageCount > 0 ? (
+            {imageCount > 0 || videoCount > 0 ? (
               <div className="flex shrink-0 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
-                <Images className="h-5 w-5 text-secondary" aria-hidden="true" />
-                <span className="text-[12px] font-semibold tabular-nums text-primary">
-                  {imageCount} {imageCount === 1 ? "photo" : "photos"}
-                </span>
+                {imageCount > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <Images
+                      className="h-5 w-5 text-secondary"
+                      aria-hidden="true"
+                    />
+                    <span className="text-[12px] font-semibold tabular-nums text-primary">
+                      {imageCount} {imageCount === 1 ? "photo" : "photos"}
+                    </span>
+                  </div>
+                ) : null}
+                {imageCount > 0 && videoCount > 0 ? (
+                  <span className="h-4 w-px bg-border" aria-hidden="true" />
+                ) : null}
+                {videoCount > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <Video
+                      className="h-5 w-5 text-secondary"
+                      aria-hidden="true"
+                    />
+                    <span className="text-[12px] font-semibold tabular-nums text-primary">
+                      {videoCount} {videoCount === 1 ? "video" : "videos"}
+                    </span>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>

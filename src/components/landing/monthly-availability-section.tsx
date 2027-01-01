@@ -496,7 +496,7 @@ export function MonthlyAvailabilitySection({
                 <Select value={selectedSpec} onValueChange={setSelectedSpec}>
                   <SelectTrigger
                     aria-label="Speciality filter"
-                    className="h-10 w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface"
+                    className="w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface data-[size=default]:h-10"
                   >
                     <SelectValue placeholder="All Specialities" />
                   </SelectTrigger>
@@ -520,7 +520,7 @@ export function MonthlyAvailabilitySection({
                 >
                   <SelectTrigger
                     aria-label="Time of day filter"
-                    className="h-10 w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface"
+                    className="w-full rounded border-border bg-warm-cream py-2 text-[13px] text-on-surface data-[size=default]:h-10"
                   >
                     <SelectValue placeholder="All Day Timings" />
                   </SelectTrigger>

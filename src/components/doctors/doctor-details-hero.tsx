@@ -81,7 +81,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
             <span className="font-medium text-primary">{displayName}</span>
           </nav>
 
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left: Framed Doctor Portrait */}
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-border bg-surface p-2.5 shadow-md">
@@ -90,7 +90,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
                     src={doctor.photoUrl}
                     alt={displayName}
                     fill
-                    priority
+                    preload
                     className="object-cover object-top"
                     sizes="(max-width: 1024px) 92vw, 38vw"
                   />
@@ -114,7 +114,7 @@ export function DoctorDetailsHero({ doctor }: DoctorDetailsHeroProps) {
               </h1>
 
               {/* 2x2 Key Information Card */}
-              <div className="grid w-full grid-cols-1 gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2">
+              <div className="grid w-full grid-cols-1 gap-4 rounded-xl border border-border bg-surface px-4 py-5 sm:grid-cols-2">
                 {specialty.length > 0 ? (
                   <div className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft-mint text-primary">

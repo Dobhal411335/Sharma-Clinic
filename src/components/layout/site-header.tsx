@@ -97,7 +97,7 @@ export function SiteHeader() {
     <>
       {showUtilityBar && (
         <div className="hidden md:flex border-b border-on-primary/15 bg-primary text-on-primary">
-          <div className="mx-auto flex max-w-[1450px] flex-col gap-1.5 px-3 py-2 font-body text-[11px] leading-[16px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5 sm:text-[13px] sm:leading-[20px]">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-3 py-2 font-body text-[11px] leading-[16px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5 sm:text-[13px] sm:leading-[20px]">
             {address ? (
               mapHref ? (
                 <Link

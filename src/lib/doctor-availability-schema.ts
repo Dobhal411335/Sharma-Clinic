@@ -85,3 +85,38 @@ export const doctorAvailabilityBodySchema = z
       }
     }
   });
+
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export const toggleAvailabilityExceptionSchema = z
+  .object({
+    date: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD."),
+    startTimeLocal: z
+      .string()
+      .trim()
+      .regex(TIME_RE, "Start time must be HH:mm.")
+      .nullable()
+      .optional(),
+    endTimeLocal: z
+      .string()
+      .trim()
+      .regex(TIME_RE, "End time must be HH:mm.")
+      .nullable()
+      .optional(),
+    isActive: z.boolean(),
+    reason: z.string().trim().max(300).optional(),
+  })
+  .superRefine((value, ctx) => {
+    const hasStart = Boolean(value.startTimeLocal);
+    const hasEnd = Boolean(value.endTimeLocal);
+    if (hasStart !== hasEnd) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["startTimeLocal"],
+        message: "Provide both start and end time, or neither for a full day.",
+      });
+    }
+  });

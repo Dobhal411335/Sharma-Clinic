@@ -22,6 +22,7 @@ import { SocialPostsSection } from "@/components/landing/social-posts-section";
 import { SpecialsHeader } from "@/components/landing/specials-header";
 import { StyleGallery } from "@/components/landing/style-gallery";
 import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
+import { TrustmaryReviewsWidget } from "@/components/landing/trustmary-reviews-widget";
 import { TrustPillarsBar } from "@/components/landing/trust-pillars-bar";
 import { WhyChooseSection } from "@/components/landing/why-choose-section";
 import { getAboutUsBanner } from "@/features/about-us-banner/about-us-banner.service";
@@ -47,6 +48,9 @@ import { getPromoBanners } from "@/features/promo-banner/promo-banner.service";
 // } from "@/features/products/product.service";
 import { getSocialPosts } from "@/features/social-posts/social-posts.service";
 import { buildFaqJsonLd } from "@/lib/faq-jsonld";
+
+/** Landing page availability must reflect live schedule exceptions immediately. */
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [
@@ -139,8 +143,17 @@ export default async function HomePage() {
       {/* Section 7: Why Choose Sharma Clinic */}
       <WhyChooseSection />
 
+      {/* Google Profile Reviews (Trustmary) */}
+      <TrustmaryReviewsWidget />
+
       {/* Section 8: Patient Testimonials */}
-      <TestimonialsGrid reviews={customerReviews} />
+      <TestimonialsGrid
+        reviews={customerReviews}
+        doctors={doctors.map((doc) => ({
+          id: doc.staffDoctorId || doc.id,
+          name: doc.name,
+        }))}
+      />
 
       {/* Section 9: Appointment Booking Process */}
       <HowWeWorkSection />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Loader2, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,6 +67,7 @@ type DoctorScheduleFormProps = {
   initial: DoctorAvailabilityDto | null;
   isLoading?: boolean;
   onSave: (payload: DoctorAvailabilityPayload) => Promise<void>;
+  onBackToCalendar?: () => void;
 };
 
 function emptyWindow(): DraftWindow {
@@ -126,6 +127,7 @@ export function DoctorScheduleForm({
   initial,
   isLoading = false,
   onSave,
+  onBackToCalendar,
 }: DoctorScheduleFormProps) {
   const [scope, setScope] = useState<AvailabilityScopeValue>("FIXED");
   const [selectedDays, setSelectedDays] = useState<WeekdayValue[]>([
@@ -317,11 +319,29 @@ export function DoctorScheduleForm({
   return (
     <Card className="border-border shadow-sm">
       <CardHeader className="border-b">
-        <CardTitle className="text-lg">Doctor schedule</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Set Fixed lifetime hours, Temporary periods, or Custom date ranges.
-          Temporary/Custom expire without clearing Fixed.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle className="text-lg">
+              {onBackToCalendar ? "Add / edit schedule" : "Doctor schedule"}
+            </CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Set Fixed lifetime hours, Temporary periods, or Custom date ranges.
+              Temporary/Custom expire without clearing Fixed.
+            </p>
+          </div>
+          {onBackToCalendar ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onBackToCalendar}
+              className="shrink-0"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Back to Calendar
+            </Button>
+          ) : null}
+        </div>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
         <div className="grid gap-2 sm:grid-cols-3">

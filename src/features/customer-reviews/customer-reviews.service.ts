@@ -2,24 +2,18 @@ import { cache } from "react";
 
 import type { CustomerReview } from "@/types/customer-reviews";
 
-type ApiSuccess<T> = {
-  success: true;
-  message: string;
-  data: T;
-};
-
-const STOREFRONT_SITE_CODE = "IN" as const;
-
-function apiBaseUrl(): string {
-  const value = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (!value) {
-    return "";
-  }
-  return value.replace(/\/$/, "");
+function isDisplayableReview(item: CustomerReview): boolean {
+  return (
+    Boolean(item.active) &&
+    Boolean(item.customerName) &&
+    Boolean(item.description) &&
+    item.rating >= 1 &&
+    item.rating <= 5
+  );
 }
 
 /**
- * Server-side fetch of active site-scoped customer reviews for the .in storefront.
+ * Active landing-page customer reviews (legacy items without targetType default to LANDING).
  */
 export const getCustomerReviews = cache(async (): Promise<CustomerReview[]> => {
   try {
@@ -27,14 +21,38 @@ export const getCustomerReviews = cache(async (): Promise<CustomerReview[]> => {
     const items = (await listItems("review")) as unknown as CustomerReview[];
     return items.filter(
       (item) =>
-        item.active &&
-        item.customerName &&
-        item.description &&
-        item.imageUrl &&
-        item.rating >= 1 &&
-        item.rating <= 5,
+        isDisplayableReview(item) &&
+        (item.targetType ?? "LANDING") === "LANDING",
     );
   } catch {
     return [];
   }
 });
+
+/**
+ * Active reviews targeted to a specific doctor profile.
+ */
+export const getDoctorCustomerReviews = cache(
+  async (doctorIds: string | string[]): Promise<CustomerReview[]> => {
+    const idSet = new Set(
+      (Array.isArray(doctorIds) ? doctorIds : [doctorIds])
+        .map((id) => id.trim())
+        .filter(Boolean),
+    );
+    if (idSet.size === 0) return [];
+
+    try {
+      const { listItems } = await import("@/features/cms/store");
+      const items = (await listItems("review")) as unknown as CustomerReview[];
+      return items.filter(
+        (item) =>
+          isDisplayableReview(item) &&
+          item.targetType === "DOCTOR" &&
+          Boolean(item.doctorId) &&
+          idSet.has(item.doctorId!),
+      );
+    } catch {
+      return [];
+    }
+  },
+);
